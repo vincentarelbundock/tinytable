@@ -102,3 +102,11 @@ expect_snapshot_print(
   print_html(tab),
   "theme-issue531_style_colors_override_stripes.html"
 )
+
+
+# theme_typst(repeat_footer)
+tab <- tt(head(iris), notes = "A note")
+expect_true(grepl("repeat: false", print(tab, "typst"), fixed = TRUE))
+tab <- theme_typst(tab, repeat_footer = TRUE)
+expect_true(grepl("repeat: true", print(tab, "typst"), fixed = TRUE))
+expect_false(grepl("table.footer(\n      repeat: false", print(tab, "typst"), fixed = TRUE))

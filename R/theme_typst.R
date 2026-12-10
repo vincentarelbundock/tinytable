@@ -43,6 +43,7 @@ typst_resize_table <- function(table_string, resize_width, resize_height, resize
 #'
 #' @param x A `tinytable` object.
 #' @param multipage Logical. When `TRUE`, emits a Typst show rule that allows figures to break across pages. When `FALSE` (default), tables are kept on a single page. When `NULL`, no show rule is emitted.
+#' @param repeat_footer Logical. When `TRUE`, the footer holding the table `notes` is repeated on every page of a multipage table. When `FALSE` (default), the footer appears only once, at the end of the table.
 #' @param figure Logical, whether to wrap the table in a Typst figure environment and block.
 #' @param portable Logical. Sets whether to create portable Typst output with base64-encoded local images embedded directly in the Typst code. Remote image URLs are not downloaded.
 #' @param align_figure Character string indicating horizontal alignment: "l", "c", or "r".
@@ -61,6 +62,7 @@ typst_resize_table <- function(table_string, resize_width, resize_height, resize
 #' @export
 theme_typst <- function(x,
                         multipage = get_option("tinytable_typst_multipage", default = FALSE),
+                        repeat_footer = get_option("tinytable_typst_repeat_footer", default = FALSE),
                         figure = get_option("tinytable_typst_figure", default = TRUE),
                         portable = get_option("tinytable_typst_portable", default = NULL),
                         align_figure = get_option("tinytable_typst_align_figure", NULL),
@@ -68,6 +70,7 @@ theme_typst <- function(x,
                         resize_height = get_option("tinytable_typst_resize_height", default = NULL),
                         resize_direction = get_option("tinytable_typst_resize_direction", default = NULL), ...) {
   assert_flag(multipage, null.ok = TRUE)
+  assert_flag(repeat_footer)
   assert_flag(figure)
   assert_flag(portable, null.ok = TRUE)
   assert_choice(align_figure, c("l", "c", "r"), null.ok = TRUE)
@@ -92,6 +95,14 @@ theme_typst <- function(x,
     return(table)
   }
   x <- build_finalize(x, fn, output = "typst")
+
+  if (isTRUE(repeat_footer)) {
+    fn <- function(table) {
+      table@table_string <- sub("repeat: false", "repeat: true", table@table_string, fixed = TRUE)
+      return(table)
+    }
+    x <- build_finalize(x, fn, output = "typst")
+  }
 
   if (!figure) {
     fn <- function(table) {

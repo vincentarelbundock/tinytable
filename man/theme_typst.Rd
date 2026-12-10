@@ -7,6 +7,7 @@
 theme_typst(
   x,
   multipage = get_option("tinytable_typst_multipage", default = FALSE),
+  repeat_footer = get_option("tinytable_typst_repeat_footer", default = FALSE),
   figure = get_option("tinytable_typst_figure", default = TRUE),
   portable = get_option("tinytable_typst_portable", default = NULL),
   align_figure = get_option("tinytable_typst_align_figure", NULL),
@@ -20,6 +21,8 @@ theme_typst(
 \item{x}{A \code{tinytable} object.}
 
 \item{multipage}{Logical. When \code{TRUE}, emits a Typst show rule that allows figures to break across pages. When \code{FALSE} (default), tables are kept on a single page. When \code{NULL}, no show rule is emitted.}
+
+\item{repeat_footer}{Logical. When \code{TRUE}, the footer holding the table \code{notes} is repeated on every page of a multipage table. When \code{FALSE} (default), the footer appears only once, at the end of the table.}
 
 \item{figure}{Logical, whether to wrap the table in a Typst figure environment and block.}
 
