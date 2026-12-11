@@ -7,13 +7,13 @@
 theme_typst(
   x,
   multipage = get_option("tinytable_typst_multipage", default = FALSE),
-  repeat_footer = get_option("tinytable_typst_repeat_footer", default = FALSE),
   figure = get_option("tinytable_typst_figure", default = TRUE),
   portable = get_option("tinytable_typst_portable", default = NULL),
   align_figure = get_option("tinytable_typst_align_figure", NULL),
   resize_width = get_option("tinytable_typst_resize_width", 1),
   resize_height = get_option("tinytable_typst_resize_height", default = NULL),
   resize_direction = get_option("tinytable_typst_resize_direction", default = NULL),
+  repeat_footer = get_option("tinytable_typst_repeat_footer", default = NULL),
   ...
 )
 }
@@ -21,8 +21,6 @@ theme_typst(
 \item{x}{A \code{tinytable} object.}
 
 \item{multipage}{Logical. When \code{TRUE}, emits a Typst show rule that allows figures to break across pages. When \code{FALSE} (default), tables are kept on a single page. When \code{NULL}, no show rule is emitted.}
-
-\item{repeat_footer}{Logical. When \code{TRUE}, the footer holding the table \code{notes} is repeated on every page of a multipage table. When \code{FALSE} (default), the footer appears only once, at the end of the table.}
 
 \item{figure}{Logical, whether to wrap the table in a Typst figure environment and block.}
 
@@ -42,6 +40,8 @@ height controls the scaling and width scales proportionally.}
 \item{resize_direction}{Character string specifying how to resize tables. Options
 are: "down" to shrink oversized tables, "up" to expand undersized tables,
 and "both" to always scale to the target size.}
+
+\item{repeat_footer}{Logical. When \code{TRUE}, the footer holding the table \code{notes} is repeated on every page of a multipage table. When \code{FALSE}, the footer appears only once, at the end of the table. When \code{NULL} (default), the setting is left as it is: the footer appears only once, unless an earlier \code{theme_typst()} call set \code{repeat_footer = TRUE}.}
 
 \item{...}{Additional arguments.}
 }
