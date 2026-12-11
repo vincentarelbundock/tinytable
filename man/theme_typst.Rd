@@ -13,6 +13,7 @@ theme_typst(
   resize_width = get_option("tinytable_typst_resize_width", 1),
   resize_height = get_option("tinytable_typst_resize_height", default = NULL),
   resize_direction = get_option("tinytable_typst_resize_direction", default = NULL),
+  repeat_footer = get_option("tinytable_typst_repeat_footer", default = NULL),
   ...
 )
 }
@@ -39,6 +40,9 @@ height controls the scaling and width scales proportionally.}
 \item{resize_direction}{Character string specifying how to resize tables. Options
 are: "down" to shrink oversized tables, "up" to expand undersized tables,
 and "both" to always scale to the target size.}
+
+\item{repeat_footer}{Logical. When \code{TRUE}, the footer holding the table \code{notes} is repeated on every page of a multipage table. When \code{FALSE}, the footer appears only once, at the end of the table. When \code{NULL}, the setting is left as it is: the footer appears only once, unless an earlier \code{theme_typst()} call set \code{repeat_footer = TRUE}.
+Defaults to \code{get_option("tinytable_typst_repeat_footer", NULL)}. When that option is set, every \code{theme_typst()} call that does not supply \code{repeat_footer} applies the option again.}
 
 \item{...}{Additional arguments.}
 }
