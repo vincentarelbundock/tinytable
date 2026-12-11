@@ -72,7 +72,8 @@ typst_repeat_footer <- function(table_string, repeat_footer) {
 #' @param resize_direction Character string specifying how to resize tables. Options
 #'   are: "down" to shrink oversized tables, "up" to expand undersized tables,
 #'   and "both" to always scale to the target size.
-#' @param repeat_footer Logical. When `TRUE`, the footer holding the table `notes` is repeated on every page of a multipage table. When `FALSE`, the footer appears only once, at the end of the table. When `NULL` (default), the setting is left as it is: the footer appears only once, unless an earlier `theme_typst()` call set `repeat_footer = TRUE`.
+#' @param repeat_footer Logical. When `TRUE`, the footer holding the table `notes` is repeated on every page of a multipage table. When `FALSE`, the footer appears only once, at the end of the table. When `NULL`, the setting is left as it is: the footer appears only once, unless an earlier `theme_typst()` call set `repeat_footer = TRUE`.
+#'   Defaults to `get_option("tinytable_typst_repeat_footer", NULL)`. When that option is set, every `theme_typst()` call that does not supply `repeat_footer` applies the option again.
 #' @param ... Additional arguments.
 #'
 #' @export
@@ -114,7 +115,9 @@ theme_typst <- function(x,
 
   # Both TRUE and FALSE rewrite the footer, so that the last explicit call
   # wins. NULL registers nothing, so that an unrelated later call such as
-  # theme_typst(multipage = TRUE) does not undo an earlier choice.
+  # theme_typst(multipage = TRUE) does not undo an earlier choice. That holds
+  # while the global option is unset: the default is read from it, so when it
+  # is set, such a call applies the option again, as for the other arguments.
   if (!is.null(repeat_footer)) {
     fn <- function(table) {
       table@table_string <- typst_repeat_footer(table@table_string, repeat_footer)
