@@ -64,13 +64,21 @@ def check_interactive(page, case, scripts):
     click("Clear search")
     panel = page.locator(".tt-panel:popover-open")
     click("Filter p")
-    field("Maximum p").fill("0.05")
+    assert panel.get_by_placeholder("Min").count() == 1
+    assert panel.get_by_placeholder("Max").count() == 1
+    assert panel.locator(".tt-bound option").all_text_contents() == ["≥", ">", "≤", "<"]
+    field("Maximum p").fill("0.051")
+    assert ids() == "AB"
     panel.get_by_label("Maximum comparison").select_option("strict")
     assert ids() == "B"
     escape()
     click("Clear filter p")
     click("Filter day")
     field("Minimum day").fill("2026-01-01")
+    assert ids() == "DE"
+    panel.get_by_label("Minimum comparison").select_option("strict")
+    assert ids() == "EF"
+    panel.get_by_label("Minimum comparison").select_option(value="")
     escape()
     assert ids() == "DE"
     click("Filter flag")

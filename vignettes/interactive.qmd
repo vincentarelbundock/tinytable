@@ -45,9 +45,12 @@ tt(results) |>
   interactive_tt(filter = "p", raw = "p")
 ```
 
-Sort by `p`. Age comes first because sorting uses the unrounded values. Search for `0.05` to find both rows, or `0.049` to find Age alone.
+Open the filter on `p`. Choose `<` and enter `0.05` in the **Max** field. Only Age remains.
 
-By default, search and filters use the displayed values. `raw = "p"` adds the original p-values to the HTML file for search and filtering. Anyone with the file can read them. Sorting alone uses ranks.
+* `filter = "p"` adds a filter to the `p` column. By default, it compares the displayed values. Neither displayed value of 0.05 is below 0.05.
+* `raw = "p"` makes the filter compare the original values instead. Age passes because its p-value is 0.049.
+
+`raw` also lets readers search for the original values. Anyone with the HTML file can read them. Sorting uses ranks and works without `raw`.
 
 ## Select and export
 

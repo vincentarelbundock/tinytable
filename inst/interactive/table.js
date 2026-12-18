@@ -214,10 +214,14 @@
     }
     function sync() { fields.forEach(fn => fn(current())); }
     const trigger = menu(headers[j], "▽", "Filter " + labels[j], panel => {
-      function choices(name, items) {
-        const label = el("label", panel, name);
-        const box = el("select", label, null, "tt-control");
-        items.forEach(([v, title]) => { el("option", box, title).value = v; });
+      function choices(name, items, parent = el("label", panel, name)) {
+        const box = el("select", parent, null, "tt-control");
+        box.setAttribute("aria-label", name);
+        items.forEach(([v, title, description]) => {
+          const option = el("option", box, title);
+          option.value = v;
+          if (description) option.setAttribute("aria-label", description);
+        });
         box.onchange = () => change(name, box.value);
         fields.push(f => { box.value = f[name] || ""; });
       }
@@ -239,11 +243,17 @@
         const textFilter = type === "text";
         const kind = type === "range" ? "number" : type === "datetime" ? "datetime-local" : type;
         for (const name of textFilter ? ["Contains"] : ["Minimum", "Maximum"]) {
-          const label = el("label", panel, name);
-          const field = input(label, kind, name + " " + labels[j], () => change(name, field.value));
+          const row = textFilter ? el("label", panel, name) : el("div", panel, null, "tt-bound");
+          const min = name === "Minimum";
+          if (!textFilter) {
+            choices(name + " comparison", min
+              ? [["", "≥", "Greater than or equal to"], ["strict", ">", "Greater than"]]
+              : [["", "≤", "Less than or equal to"], ["strict", "<", "Less than"]], row);
+          }
+          const field = input(row, kind, name + " " + labels[j], () => change(name, field.value));
+          if (kind === "number") field.placeholder = min ? "Min" : "Max";
           if (kind === "number" || kind === "datetime-local") field.step = "any";
           fields.push(f => { field.value = f[name] || ""; });
-          if (!textFilter) choices(name + " comparison", [["", "Inclusive"], ["strict", "Exclusive"]]);
         }
       }
       if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
