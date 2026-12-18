@@ -467,7 +467,7 @@ format_tt_lazy <- function(
     # assert at the call site because `apply_format()` swallows errors raised
     # by the formatter, which would silently skip the cells
     if (isTRUE(x@output == "latex")) {
-      assert_dependency("base64enc")
+      assert_dependency("xfun")
     }
     if (isTRUE(x@output %in% c("html", "bootstrap", "tabulator"))) {
       fun <- function(z) {

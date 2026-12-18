@@ -92,7 +92,7 @@ The \code{tt} function renders a table in different formats with various styling
 \itemize{
 \item \code{.pdf} output requires a full LaTeX installation on the local computer.
 \item \code{.png} output requires the \code{webshot2} package.
-\item \code{.html} self-contained files and \code{theme_typst(portable = TRUE)} require the \code{base64enc} package.
+\item Embedding images in portable HTML or Typst tables and encoding Quarto Markdown for LaTeX require the \code{xfun} package.
 \item Standalone \code{.docx} files use the system \code{zip} command via \code{utils::zip()} or the optional \code{zip} package. Pandoc is unnecessary for standalone Word export.
 }
 }

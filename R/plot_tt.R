@@ -236,7 +236,7 @@ plot_tt_lazy <- function(
 
   # paths are tricky in Quarto HTML (website vs single file)
   is_portable <- is_html && (isTRUE(x@html_portable) || is_quarto)
-  if (is_portable || is_typst_portable) assert_dependency("base64enc")
+  if (is_portable || is_typst_portable) assert_dependency("xfun")
 
   # Normalize user-provided image paths to full paths
   if (!is.null(images)) {
@@ -262,7 +262,6 @@ plot_tt_lazy <- function(
   }
 
   if (!is.null(data)) {
-    assert_dependency("ggplot2")
     images <- NULL
 
     # path_assets directory stores dynamically generated plots
@@ -595,14 +594,14 @@ tiny_line <- function(d, xlim = 0:1, color = "black", ...) {
 }
 
 encode <- function(images) {
-  assert_dependency("base64enc")
+  assert_dependency("xfun")
   ext <- tools::file_ext(images)
 
   if (any(ext == "")) {
     stop("Empty image extensions are not allowed", call. = FALSE)
   }
 
-  encoded <- sapply(images, base64enc::base64encode)
+  encoded <- sapply(images, xfun::base64_encode)
   base::sprintf("data:image/%s;base64, %s", ext, encoded)
 }
 
