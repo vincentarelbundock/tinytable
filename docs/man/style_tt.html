@@ -184,7 +184,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li>
     <a class="dropdown-item" href="../vignettes/tabulator.html">
  <span class="dropdown-text">Tabulator</span></a>
-  </li>
+  </li>  
         <li>
     <a class="dropdown-item" href="../vignettes/tips.html">
  <span class="dropdown-text">Tips and Tricks</span></a>
@@ -314,7 +314,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </div>
 </li>
           <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="../vignettes/tabulator.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Tabulator</span></a>
   </div>
@@ -663,7 +663,7 @@ A table object created by <code>tt()</code>.
 <code id="i">i</code>
 </td>
 <td>
-<p>Numeric vector, logical matrix, string, or unquoted expression.</p>
+<p>Numeric vector, logical matrix, string, unquoted expression, or function.</p>
 <ul>
 <li>
 <p>Numeric vector: Row indices where the styling should be applied. Can be a single value or a vector.</p>
@@ -677,6 +677,9 @@ A table object created by <code>tt()</code>.
 <li>
 <p>Unquoted expression: When supplying an unquoted expression, it is first evaluated in the calling environment, then in the data frame passed to <code>tt()</code>.</p>
 </li>
+<li>
+<p>A function such as <code>complete.cases</code> receives the original data frame and returns one logical value per row. Only <code>TRUE</code> selects a row. Group headings are excluded. If the function name is also a column name, qualify it, e.g., <code>stats::complete.cases</code>.</p>
+</li>
 </ul>
 </td>
 </tr>
@@ -685,7 +688,7 @@ A table object created by <code>tt()</code>.
 <code id="j">j</code>
 </td>
 <td>
-<p>Column indices where the styling should be applied. Can be:</p>
+<p>Column selectors can be:</p>
 <ul>
 <li>
 <p>Integer vectors indicating column positions.</p>
@@ -697,7 +700,10 @@ A table object created by <code>tt()</code>.
 <p>A single string specifying a Perl-style regular expression matched against display labels.</p>
 </li>
 <li>
-<p>Unquoted names such as <code>mpg</code> or <code>c(mpg, cyl)</code> refer to original data columns even when their display labels change. Objects in the calling environment take precedence.</p>
+<p>Unquoted names such as <code>mpg</code> or <code>c(mpg, cyl)</code> refer to original data columns even when their display labels change. Non-function objects in the calling environment take precedence. Use separate calls for bare column names and caller variables instead of mixing them in one vector.</p>
+</li>
+<li>
+<p>A function such as <code>is.numeric</code> receives each original column once and must return one non-missing logical value. A bare name that matches both a function and a source column selects the column. Use <code>base::is.numeric</code> to select numeric columns in that case.</p>
 </li>
 </ul>
 </td>
@@ -946,18 +952,18 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_dxno8lwlyzninw6ys56j");
+        window.TinyTableRules.tables.add("tinytable_6eew9rvvjrs3qys7xezl");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_dxno8lwlyzninw6ys56j td.tinytable_css_1, #tinytable_dxno8lwlyzninw6ys56j th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_dxno8lwlyzninw6ys56j td.tinytable_css_2, #tinytable_dxno8lwlyzninw6ys56j th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_6eew9rvvjrs3qys7xezl td.tinytable_css_1, #tinytable_6eew9rvvjrs3qys7xezl th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_6eew9rvvjrs3qys7xezl td.tinytable_css_2, #tinytable_6eew9rvvjrs3qys7xezl th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_dxno8lwlyzninw6ys56j" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_6eew9rvvjrs3qys7xezl" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -989,27 +995,27 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_0z7yvidwksi8lw9ekbvn");
+        window.TinyTableRules.tables.add("tinytable_3xu1627izuc3emlv9d2j");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_0z7yvidwksi8lw9ekbvn td.tinytable_css_1, #tinytable_0z7yvidwksi8lw9ekbvn th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_0z7yvidwksi8lw9ekbvn td.tinytable_css_2, #tinytable_0z7yvidwksi8lw9ekbvn th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_0z7yvidwksi8lw9ekbvn td.tinytable_css_3, #tinytable_0z7yvidwksi8lw9ekbvn th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: right }
-    #tinytable_0z7yvidwksi8lw9ekbvn td.tt-s4, #tinytable_0z7yvidwksi8lw9ekbvn th.tt-s4 { position: relative; text-align: right }
-    #tinytable_0z7yvidwksi8lw9ekbvn td.tinytable_css_5, #tinytable_0z7yvidwksi8lw9ekbvn th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: right }
-    #tinytable_0z7yvidwksi8lw9ekbvn td.tinytable_css_6, #tinytable_0z7yvidwksi8lw9ekbvn th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_0z7yvidwksi8lw9ekbvn td.tt-s7, #tinytable_0z7yvidwksi8lw9ekbvn th.tt-s7 { position: relative; text-align: center }
-    #tinytable_0z7yvidwksi8lw9ekbvn td.tinytable_css_8, #tinytable_0z7yvidwksi8lw9ekbvn th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_0z7yvidwksi8lw9ekbvn td.tinytable_css_9, #tinytable_0z7yvidwksi8lw9ekbvn th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_0z7yvidwksi8lw9ekbvn td.tt-s10, #tinytable_0z7yvidwksi8lw9ekbvn th.tt-s10 { position: relative; text-align: left }
-    #tinytable_0z7yvidwksi8lw9ekbvn td.tinytable_css_11, #tinytable_0z7yvidwksi8lw9ekbvn th.tinytable_css_11 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_3xu1627izuc3emlv9d2j td.tinytable_css_1, #tinytable_3xu1627izuc3emlv9d2j th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_3xu1627izuc3emlv9d2j td.tinytable_css_2, #tinytable_3xu1627izuc3emlv9d2j th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_3xu1627izuc3emlv9d2j td.tinytable_css_3, #tinytable_3xu1627izuc3emlv9d2j th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: right }
+    #tinytable_3xu1627izuc3emlv9d2j td.tt-s4, #tinytable_3xu1627izuc3emlv9d2j th.tt-s4 { position: relative; text-align: right }
+    #tinytable_3xu1627izuc3emlv9d2j td.tinytable_css_5, #tinytable_3xu1627izuc3emlv9d2j th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: right }
+    #tinytable_3xu1627izuc3emlv9d2j td.tinytable_css_6, #tinytable_3xu1627izuc3emlv9d2j th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_3xu1627izuc3emlv9d2j td.tt-s7, #tinytable_3xu1627izuc3emlv9d2j th.tt-s7 { position: relative; text-align: center }
+    #tinytable_3xu1627izuc3emlv9d2j td.tinytable_css_8, #tinytable_3xu1627izuc3emlv9d2j th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_3xu1627izuc3emlv9d2j td.tinytable_css_9, #tinytable_3xu1627izuc3emlv9d2j th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_3xu1627izuc3emlv9d2j td.tt-s10, #tinytable_3xu1627izuc3emlv9d2j th.tt-s10 { position: relative; text-align: left }
+    #tinytable_3xu1627izuc3emlv9d2j td.tinytable_css_11, #tinytable_3xu1627izuc3emlv9d2j th.tinytable_css_11 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_0z7yvidwksi8lw9ekbvn" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_3xu1627izuc3emlv9d2j" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1041,19 +1047,19 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_b92uyfn5xtf8jze0neo9");
+        window.TinyTableRules.tables.add("tinytable_7ltoi38kwdgzaeba8twp");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_b92uyfn5xtf8jze0neo9 td.tinytable_css_1, #tinytable_b92uyfn5xtf8jze0neo9 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_b92uyfn5xtf8jze0neo9 td.tt-s2, #tinytable_b92uyfn5xtf8jze0neo9 th.tt-s2 { position: relative; font-weight: bold; color: #FFA500; background-color: black; --tt-line-color: var(--tt-print-line, white) }
-    #tinytable_b92uyfn5xtf8jze0neo9 td.tinytable_css_3, #tinytable_b92uyfn5xtf8jze0neo9 th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_7ltoi38kwdgzaeba8twp td.tinytable_css_1, #tinytable_7ltoi38kwdgzaeba8twp th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_7ltoi38kwdgzaeba8twp td.tt-s2, #tinytable_7ltoi38kwdgzaeba8twp th.tt-s2 { position: relative; font-weight: bold; color: #FFA500; background-color: black; --tt-line-color: var(--tt-print-line, white) }
+    #tinytable_7ltoi38kwdgzaeba8twp td.tinytable_css_3, #tinytable_7ltoi38kwdgzaeba8twp th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_b92uyfn5xtf8jze0neo9" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_7ltoi38kwdgzaeba8twp" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1085,21 +1091,21 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_d2pgknlfvukg3g6r4n2l");
+        window.TinyTableRules.tables.add("tinytable_we13k3jp1p6ajhvf7lw3");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_d2pgknlfvukg3g6r4n2l td.tinytable_css_1, #tinytable_d2pgknlfvukg3g6r4n2l th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
-    #tinytable_d2pgknlfvukg3g6r4n2l td.tt-s2, #tinytable_d2pgknlfvukg3g6r4n2l th.tt-s2 { position: relative; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
-    #tinytable_d2pgknlfvukg3g6r4n2l td.tinytable_css_3, #tinytable_d2pgknlfvukg3g6r4n2l th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
-    #tinytable_d2pgknlfvukg3g6r4n2l td.tinytable_css_4, #tinytable_d2pgknlfvukg3g6r4n2l th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_d2pgknlfvukg3g6r4n2l td.tinytable_css_5, #tinytable_d2pgknlfvukg3g6r4n2l th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_we13k3jp1p6ajhvf7lw3 td.tinytable_css_1, #tinytable_we13k3jp1p6ajhvf7lw3 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
+    #tinytable_we13k3jp1p6ajhvf7lw3 td.tt-s2, #tinytable_we13k3jp1p6ajhvf7lw3 th.tt-s2 { position: relative; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
+    #tinytable_we13k3jp1p6ajhvf7lw3 td.tinytable_css_3, #tinytable_we13k3jp1p6ajhvf7lw3 th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
+    #tinytable_we13k3jp1p6ajhvf7lw3 td.tinytable_css_4, #tinytable_we13k3jp1p6ajhvf7lw3 th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_we13k3jp1p6ajhvf7lw3 td.tinytable_css_5, #tinytable_we13k3jp1p6ajhvf7lw3 th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_d2pgknlfvukg3g6r4n2l" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_we13k3jp1p6ajhvf7lw3" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1130,21 +1136,21 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_hrhbtbl80q6fau9p4zrg");
+        window.TinyTableRules.tables.add("tinytable_t2ji2m7je5n9tfo8ikji");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_hrhbtbl80q6fau9p4zrg td.tinytable_css_1, #tinytable_hrhbtbl80q6fau9p4zrg th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
-    #tinytable_hrhbtbl80q6fau9p4zrg td.tt-s2, #tinytable_hrhbtbl80q6fau9p4zrg th.tt-s2 { position: relative; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
-    #tinytable_hrhbtbl80q6fau9p4zrg td.tinytable_css_3, #tinytable_hrhbtbl80q6fau9p4zrg th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
-    #tinytable_hrhbtbl80q6fau9p4zrg td.tinytable_css_4, #tinytable_hrhbtbl80q6fau9p4zrg th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_hrhbtbl80q6fau9p4zrg td.tinytable_css_5, #tinytable_hrhbtbl80q6fau9p4zrg th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_t2ji2m7je5n9tfo8ikji td.tinytable_css_1, #tinytable_t2ji2m7je5n9tfo8ikji th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
+    #tinytable_t2ji2m7je5n9tfo8ikji td.tt-s2, #tinytable_t2ji2m7je5n9tfo8ikji th.tt-s2 { position: relative; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
+    #tinytable_t2ji2m7je5n9tfo8ikji td.tinytable_css_3, #tinytable_t2ji2m7je5n9tfo8ikji th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
+    #tinytable_t2ji2m7je5n9tfo8ikji td.tinytable_css_4, #tinytable_t2ji2m7je5n9tfo8ikji th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_t2ji2m7je5n9tfo8ikji td.tinytable_css_5, #tinytable_t2ji2m7je5n9tfo8ikji th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_hrhbtbl80q6fau9p4zrg" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_t2ji2m7je5n9tfo8ikji" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1175,21 +1181,21 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_5qjpjgf31tofrrbaw45k");
+        window.TinyTableRules.tables.add("tinytable_p15xe7327fsigg8vj6iz");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_5qjpjgf31tofrrbaw45k td.tinytable_css_1, #tinytable_5qjpjgf31tofrrbaw45k th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
-    #tinytable_5qjpjgf31tofrrbaw45k td.tt-s2, #tinytable_5qjpjgf31tofrrbaw45k th.tt-s2 { position: relative; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
-    #tinytable_5qjpjgf31tofrrbaw45k td.tinytable_css_3, #tinytable_5qjpjgf31tofrrbaw45k th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
-    #tinytable_5qjpjgf31tofrrbaw45k td.tinytable_css_4, #tinytable_5qjpjgf31tofrrbaw45k th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_5qjpjgf31tofrrbaw45k td.tinytable_css_5, #tinytable_5qjpjgf31tofrrbaw45k th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_p15xe7327fsigg8vj6iz td.tinytable_css_1, #tinytable_p15xe7327fsigg8vj6iz th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
+    #tinytable_p15xe7327fsigg8vj6iz td.tt-s2, #tinytable_p15xe7327fsigg8vj6iz th.tt-s2 { position: relative; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
+    #tinytable_p15xe7327fsigg8vj6iz td.tinytable_css_3, #tinytable_p15xe7327fsigg8vj6iz th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
+    #tinytable_p15xe7327fsigg8vj6iz td.tinytable_css_4, #tinytable_p15xe7327fsigg8vj6iz th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_p15xe7327fsigg8vj6iz td.tinytable_css_5, #tinytable_p15xe7327fsigg8vj6iz th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_5qjpjgf31tofrrbaw45k" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_p15xe7327fsigg8vj6iz" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1228,17 +1234,17 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_rxksrq7vsdnfkbgp5f2s");
+        window.TinyTableRules.tables.add("tinytable_cpkoftaorq5988b65qdg");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_rxksrq7vsdnfkbgp5f2s td.tt-s1, #tinytable_rxksrq7vsdnfkbgp5f2s th.tt-s1 { position: relative; font-weight: bold; text-align: center; vertical-align: middle; color: white; background-color: black; --tt-line-color: var(--tt-print-line, white) }
+    #tinytable_cpkoftaorq5988b65qdg td.tt-s1, #tinytable_cpkoftaorq5988b65qdg th.tt-s1 { position: relative; font-weight: bold; text-align: center; vertical-align: middle; color: white; background-color: black; --tt-line-color: var(--tt-print-line, white) }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_rxksrq7vsdnfkbgp5f2s" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_cpkoftaorq5988b65qdg" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1274,17 +1280,17 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_d8f9i3lhn486jnej283f");
+        window.TinyTableRules.tables.add("tinytable_a723ol4odeotojq82sdx");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_d8f9i3lhn486jnej283f td.tinytable_css_1, #tinytable_d8f9i3lhn486jnej283f th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 1; --border-right: 1; --border-top: 1; --line-color-bottom: #008080; --line-color-left: #008080; --line-color-right: #008080; --line-color-top: #008080; --line-width-bottom: 0.4em; --line-width-left: 0.4em; --line-width-right: 0.4em; --line-width-top: 0.4em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_a723ol4odeotojq82sdx td.tinytable_css_1, #tinytable_a723ol4odeotojq82sdx th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 1; --border-right: 1; --border-top: 1; --line-color-bottom: #008080; --line-color-left: #008080; --line-color-right: #008080; --line-color-top: #008080; --line-width-bottom: 0.4em; --line-width-left: 0.4em; --line-width-right: 0.4em; --line-width-top: 0.4em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_d8f9i3lhn486jnej283f" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_a723ol4odeotojq82sdx" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1319,19 +1325,19 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_sksckrcc99bqosd8n93o");
+        window.TinyTableRules.tables.add("tinytable_7bn0tqv3lyqg9lr2sphg");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_sksckrcc99bqosd8n93o td.tt-s1, #tinytable_sksckrcc99bqosd8n93o th.tt-s1 { position: relative; font-size: 0.7em; background-color: var(--tt-striped-bg, rgba(128, 128, 128, .14)); text-decoration: line-through }
-    #tinytable_sksckrcc99bqosd8n93o td.tt-s2, #tinytable_sksckrcc99bqosd8n93o th.tt-s2 { position: relative; font-size: 0.7em; text-decoration: line-through }
-    #tinytable_sksckrcc99bqosd8n93o td.tt-s3, #tinytable_sksckrcc99bqosd8n93o th.tt-s3 { position: relative; background-color: var(--tt-striped-bg, rgba(128, 128, 128, .14)) }
+    #tinytable_7bn0tqv3lyqg9lr2sphg td.tt-s1, #tinytable_7bn0tqv3lyqg9lr2sphg th.tt-s1 { position: relative; font-size: 0.7em; background-color: var(--tt-striped-bg, rgba(128, 128, 128, .14)); text-decoration: line-through }
+    #tinytable_7bn0tqv3lyqg9lr2sphg td.tt-s2, #tinytable_7bn0tqv3lyqg9lr2sphg th.tt-s2 { position: relative; font-size: 0.7em; text-decoration: line-through }
+    #tinytable_7bn0tqv3lyqg9lr2sphg td.tt-s3, #tinytable_7bn0tqv3lyqg9lr2sphg th.tt-s3 { position: relative; background-color: var(--tt-striped-bg, rgba(128, 128, 128, .14)) }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_sksckrcc99bqosd8n93o" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_7bn0tqv3lyqg9lr2sphg" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1370,19 +1376,19 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_q44i548xoueqqs6dwxk2");
+        window.TinyTableRules.tables.add("tinytable_twv70f6szsq61ygk4j6x");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_q44i548xoueqqs6dwxk2 td.tinytable_css_1, #tinytable_q44i548xoueqqs6dwxk2 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_q44i548xoueqqs6dwxk2 td.tt-s2, #tinytable_q44i548xoueqqs6dwxk2 th.tt-s2 { position: relative; color: white; background-color: black; --tt-line-color: var(--tt-print-line, white) }
-    #tinytable_q44i548xoueqqs6dwxk2 td.tinytable_css_3, #tinytable_q44i548xoueqqs6dwxk2 th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_twv70f6szsq61ygk4j6x td.tinytable_css_1, #tinytable_twv70f6szsq61ygk4j6x th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_twv70f6szsq61ygk4j6x td.tt-s2, #tinytable_twv70f6szsq61ygk4j6x th.tt-s2 { position: relative; color: white; background-color: black; --tt-line-color: var(--tt-print-line, white) }
+    #tinytable_twv70f6szsq61ygk4j6x td.tinytable_css_3, #tinytable_twv70f6szsq61ygk4j6x th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_q44i548xoueqqs6dwxk2" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_twv70f6szsq61ygk4j6x" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1409,18 +1415,18 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_x7kwvim7wfwr6omxhcpj");
+        window.TinyTableRules.tables.add("tinytable_c4v0o1lnsjv22diitjp2");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_x7kwvim7wfwr6omxhcpj td.tinytable_css_1, #tinytable_x7kwvim7wfwr6omxhcpj th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_x7kwvim7wfwr6omxhcpj td.tinytable_css_2, #tinytable_x7kwvim7wfwr6omxhcpj th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_c4v0o1lnsjv22diitjp2 td.tinytable_css_1, #tinytable_c4v0o1lnsjv22diitjp2 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_c4v0o1lnsjv22diitjp2 td.tinytable_css_2, #tinytable_c4v0o1lnsjv22diitjp2 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable table table-dark table-hover" id="tinytable_x7kwvim7wfwr6omxhcpj" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable table table-dark table-hover" id="tinytable_c4v0o1lnsjv22diitjp2" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1461,7 +1467,7 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_f0vfgeiv8qa1kzgmmy2z");
+        window.TinyTableRules.tables.add("tinytable_6pii4pub188788lpc4t8");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
@@ -1471,7 +1477,7 @@ extra arguments are ignored
 
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_f0vfgeiv8qa1kzgmmy2z" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_6pii4pub188788lpc4t8" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1505,20 +1511,20 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_ava7wcpb2lvgkf92ai10");
+        window.TinyTableRules.tables.add("tinytable_bgruhiaygmk5myg5kvcs");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_ava7wcpb2lvgkf92ai10 td.tinytable_css_1, #tinytable_ava7wcpb2lvgkf92ai10 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; background-color: #D3D3D3; --tt-line-color: var(--tt-print-line, black) }
-    #tinytable_ava7wcpb2lvgkf92ai10 td.tt-s2, #tinytable_ava7wcpb2lvgkf92ai10 th.tt-s2 { position: relative; background-color: #ADD8E6; --tt-line-color: var(--tt-print-line, black) }
-    #tinytable_ava7wcpb2lvgkf92ai10 td.tt-s3, #tinytable_ava7wcpb2lvgkf92ai10 th.tt-s3 { position: relative; background-color: #D3D3D3; --tt-line-color: var(--tt-print-line, black) }
-    #tinytable_ava7wcpb2lvgkf92ai10 td.tinytable_css_4, #tinytable_ava7wcpb2lvgkf92ai10 th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_bgruhiaygmk5myg5kvcs td.tinytable_css_1, #tinytable_bgruhiaygmk5myg5kvcs th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; background-color: #D3D3D3; --tt-line-color: var(--tt-print-line, black) }
+    #tinytable_bgruhiaygmk5myg5kvcs td.tt-s2, #tinytable_bgruhiaygmk5myg5kvcs th.tt-s2 { position: relative; background-color: #ADD8E6; --tt-line-color: var(--tt-print-line, black) }
+    #tinytable_bgruhiaygmk5myg5kvcs td.tt-s3, #tinytable_bgruhiaygmk5myg5kvcs th.tt-s3 { position: relative; background-color: #D3D3D3; --tt-line-color: var(--tt-print-line, black) }
+    #tinytable_bgruhiaygmk5myg5kvcs td.tinytable_css_4, #tinytable_bgruhiaygmk5myg5kvcs th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_ava7wcpb2lvgkf92ai10" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_bgruhiaygmk5myg5kvcs" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1551,18 +1557,18 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_mge68nckjg9pu867zvcb");
+        window.TinyTableRules.tables.add("tinytable_oi782099y0ybzi486zyf");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_mge68nckjg9pu867zvcb td.tinytable_css_1, #tinytable_mge68nckjg9pu867zvcb th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_mge68nckjg9pu867zvcb td.tinytable_css_2, #tinytable_mge68nckjg9pu867zvcb th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_oi782099y0ybzi486zyf td.tinytable_css_1, #tinytable_oi782099y0ybzi486zyf th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_oi782099y0ybzi486zyf td.tinytable_css_2, #tinytable_oi782099y0ybzi486zyf th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_mge68nckjg9pu867zvcb" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_oi782099y0ybzi486zyf" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1615,19 +1621,19 @@ extra arguments are ignored
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_rmsnkypgh8we7j2m6zhk");
+        window.TinyTableRules.tables.add("tinytable_oetb201utu91wwwpzc9j");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_rmsnkypgh8we7j2m6zhk td.tinytable_css_1, #tinytable_rmsnkypgh8we7j2m6zhk th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 1; --border-right: 1; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; vertical-align: middle; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
-    #tinytable_rmsnkypgh8we7j2m6zhk td.tinytable_css_2, #tinytable_rmsnkypgh8we7j2m6zhk th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_rmsnkypgh8we7j2m6zhk td.tinytable_css_3, #tinytable_rmsnkypgh8we7j2m6zhk th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; font-style: italic }
+    #tinytable_oetb201utu91wwwpzc9j td.tinytable_css_1, #tinytable_oetb201utu91wwwpzc9j th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 1; --border-right: 1; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; vertical-align: middle; background-color: #FFC0CB; --tt-line-color: var(--tt-print-line, black) }
+    #tinytable_oetb201utu91wwwpzc9j td.tinytable_css_2, #tinytable_oetb201utu91wwwpzc9j th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_oetb201utu91wwwpzc9j td.tinytable_css_3, #tinytable_oetb201utu91wwwpzc9j th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; font-style: italic }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_rmsnkypgh8we7j2m6zhk" style="table-layout: fixed; width: 80% !important; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_oetb201utu91wwwpzc9j" style="table-layout: fixed; width: 80% !important; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         <caption><span style="font-variant: small-caps">This is a Caption Example.</span></caption>
         <thead>
               <tr>

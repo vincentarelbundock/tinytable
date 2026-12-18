@@ -178,7 +178,7 @@ window.Quarto = {
         <li>
     <a class="dropdown-item" href="./vignettes/tabulator.html">
  <span class="dropdown-text">Tabulator</span></a>
-  </li>
+  </li>  
         <li>
     <a class="dropdown-item" href="./vignettes/tips.html">
  <span class="dropdown-text">Tips and Tricks</span></a>
@@ -308,7 +308,7 @@ window.Quarto = {
   </div>
 </li>
           <li class="sidebar-item">
-  <div class="sidebar-item-container">
+  <div class="sidebar-item-container"> 
   <a href="./vignettes/tabulator.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Tabulator</span></a>
   </div>
@@ -609,6 +609,15 @@ window.Quarto = {
 <section id="development" class="level2">
 <h2 class="anchored" data-anchor-id="development">Development</h2>
 <ul>
+<li><p><code>interactive_tt()</code> adds sorting, search, column filters, pagination, export, row selection and column controls to standard HTML tables. R formatting and styling are preserved. Original values are embedded only for columns selected with <code>raw</code> (<a href="https://github.com/vincentarelbundock/tinytable/issues/713">#713</a>).</p></li>
+<li><p>Tabulator preserves escaped and formatted text when omitting row groups. It now respects output-specific formatting, uses plot values for bars, and separates JavaScript numbers from display decimal marks.</p></li>
+<li><p>Repeated row group insertions, multi-cell footnotes and column subsetting preserve the intended cells. Binding tables moves the second table’s footnote markers with its rows and columns.</p></li>
+<li><p>Formatting functions now report errors instead of silently returning the original values. Decimal formatting honors <code>num_zero = TRUE</code> for whole-number columns.</p></li>
+<li><p>Generated plot paths are relative to the saved LaTeX or Typst document. <code>plot_vector()</code> returns one result per image in Markdown.</p></li>
+<li><p>Smaller saved plot objects and faster data frame exports, uniform vector styling, Tabulator styling and fixed-width Word tables.</p></li>
+<li><p>When formatting column names or column groups, <code>format_tt()</code> now applies <code>j</code> to the selected headers only.</p></li>
+<li><p>Select rows and columns with functions in <code>style_tt()</code>, <code>format_tt()</code>, and <code>plot_tt()</code>. For example, <code>style_tt(x, i = complete.cases, j = is.numeric, bold = TRUE)</code> bolds numeric cells in complete rows.</p></li>
+<li><p><code>plot_tt()</code> now requires <code>ggplot2</code> only for ggplot objects. Embedded images and Quarto Markdown in LaTeX use <code>xfun</code> for Base64 encoding. <code>pkgdown</code> moved from Suggests to Enhances.</p></li>
 <li><p><code>style_tt()</code> accepts functions for vectorized styles such as <code>bold</code>, <code>color</code>, and <code>background</code>. Each function receives the selected original values once per column (<a href="https://github.com/vincentarelbundock/tinytable/issues/705">#705</a>, <a href="https://github.com/vincentarelbundock/tinytable/issues/719">#719</a>).</p></li>
 <li><p><code>style_tt(rowspan = "auto")</code> merges adjacent equal values within selected columns. Missing values, row groups, and gaps in the selection break runs (<a href="https://github.com/vincentarelbundock/tinytable/issues/708">#708</a>).</p></li>
 <li><p>When both selectors are omitted, <code>format_tt(fn = ...)</code> now applies the function only to body cells. Use an explicit selector such as <code>i = "colnames"</code> to format other components (<a href="https://github.com/vincentarelbundock/tinytable/issues/721">#721</a>).</p></li>

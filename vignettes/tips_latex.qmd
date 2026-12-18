@@ -89,7 +89,7 @@ foo & bar & baz \\
 
 In some contexts, users may want create cells with LaTeX or markdown code that spans multiple lines. This usually works well for HTML tables. But sometimes, in LaTeX, multi-line content with special environments must be wrapped in a `minipage` environment.
 
-In the example that follows, we create a Markdown list using asterisks. Then, we call `litedown::mark()` to render that list as bullet points (an `itemize` environment in LaTeX). Finally, we define a custom function called `minipage` to wrap the bullet point in an environment.
+The example below uses `vapply()` to render each cell separately with `litedown::mark()`. In LaTeX, the Markdown list becomes an `itemize` environment. The `minipage()` function wraps each rendered cell in a `minipage` environment.
 
 ```{r}
 library(tinytable)
@@ -101,12 +101,13 @@ dat <- data.frame(
 )
 
 minipage <- function(x) {
-  sprintf("\\begin{minipage}{\\textwidth}%s\\end{minipage}", mark(x, "latex"))
+  cells <- vapply(x, mark, character(1), output = "latex", USE.NAMES = FALSE)
+  sprintf("\\begin{minipage}{\\textwidth}%s\\end{minipage}", cells)
 }
 tab <- tt(dat, width = c(0.3, 0.2)) |>
   style_tt(j = 2, align = "c") |>
   format_tt(escape = TRUE) |>
-  format_tt(j = 1, fn = mark, output = "html") |>
+  format_tt(j = 1, fn = \(x) vapply(x, mark, character(1), USE.NAMES = FALSE), output = "html") |>
   format_tt(j = 1, fn = minipage, output = "latex")
 
 tab
