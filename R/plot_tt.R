@@ -247,7 +247,7 @@ plot_tt_lazy <- function(
       # knitr it is the document's working directory.
       images <- path.expand(images)
       if (.Platform$OS.type == "windows") images <- chartr("\\", "/", images)
-      relative <- !grepl("^(/|[A-Za-z]:/)", images)
+      relative <- !grepl("^(/|[A-Za-z]:/|https?://)", images, ignore.case = TRUE)
       images[relative] <- file.path(x@output_dir, images[relative])
     } else if (isTRUE(x@output == "latex")) {
       # For LaTeX: convert backslashes to forward slashes for cross-platform compatibility
@@ -366,11 +366,9 @@ plot_tt_lazy <- function(
     index <- seq_along(images) + length(media$id)
     ext <- tolower(tools::file_ext(images))
     ext[ext == "jpg"] <- "jpeg"
-    if (!all(ext %in% c("png", "jpeg", "gif")) || !all(file.exists(images))) {
-      stop("Word images must be local PNG, JPEG, or GIF files.", call. = FALSE)
-    }
     attr(x, "docx_images") <- rbind(media, data.frame(
-      id = paste0("image", index), path = normalizePath(images, winslash = "/"),
+      # Styles and settings occupy the first two document relationships.
+      id = paste0("rId", index + 2L), path = images,
       target = paste0("media/image", index, ".", ext),
       height = height, ratio = width_plot / height_plot
     ))

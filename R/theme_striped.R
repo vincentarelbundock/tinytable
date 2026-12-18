@@ -17,7 +17,7 @@ theme_striped <- function(x, ...) {
   # before or after theme_striped() in the pipeline. LaTeX previously used a
   # `row{even}={bg=black!5!white}` tabularray spec, which counted header and
   # group rows by absolute parity and used a slightly different gray; the
-  # single explicit row set with #ededed replaces it.
+  # single explicit row set replaces it.
   #
   # The lazy call is appended to @lazy_style directly (instead of calling
   # style_tt() inside a build_prepare() hook) so the stripe styles keep this
@@ -25,7 +25,12 @@ theme_striped <- function(x, ...) {
   # must still override the stripes (see issue #531).
   cal <- as.call(list(
     function(x, ...) {
-      style_tt_lazy(x, i = seq(1, nrow(x), by = 2), background = "#ededed")
+      bg <- if (identical(x@output, "html") && x@html_engine %in% c("tinytable", "bootstrap")) {
+        "var(--tt-striped-bg, rgba(128, 128, 128, .14))"
+      } else {
+        "#ededed"
+      }
+      style_tt_lazy(x, i = seq(1, nrow(x), by = 2), background = bg)
     },
     x = quote(x)
   ))

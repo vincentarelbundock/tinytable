@@ -32,7 +32,9 @@ for creating the file.
 
 For a Quarto document with `format: docx` or an R Markdown document with
 `output: word_document`, print the table object as the last expression
-in a chunk. The knitr method emits raw WordprocessingML for Pandoc.
+in a chunk. For a loop, use `print()` in a chunk with `results = "asis"`.
+The knitr method passes raw WordprocessingML to Pandoc. The table never
+passes through a Markdown table representation.
 Use `output = "docx"` in `style_tt()`, `format_tt()` or `plot_tt()` to
 apply a change exclusively to Word.
 
@@ -52,15 +54,20 @@ automatic cross-references.
 
 ## Content and layout
 
-- `format_tt(markdown = TRUE)` supports simple bold, italic, strikeout, code,
+- Word sizes tables to their content unless you specify `width`.
+- Markdown in cells, group labels, captions and notes is literal by default.
+  `format_tt(markdown = TRUE)` supports simple bold, italic, strikeout, code,
   superscript, subscript and HTTP(S) links. For Pandoc's full Markdown
   processing, set `options(tinytable_print_output = "markdown")` when knitting.
   That path uses Markdown's more limited table styling.
 - Dollar-delimited math supports simple Office equations, including Greek
-  letters, fractions, square roots and scripts. Unsupported commands remain
+  letters, fractions, square roots, scripts, accents such as `\hat{\beta}`
+  and plain text such as `\text{Adj. }`. Both `$x^2$` and `$$x^2$$` produce
+  an inline equation. Unsupported commands remain
   visible as source. For example, `format_tt(math = TRUE)` turns `"x^2"`
   into an editable equation.
 - `plot_tt()` embeds generated plots and local PNG, JPEG and GIF files.
+  When knitting, Pandoc also handles SVG files and HTTP(S) image URLs.
   Set `width_plot` and `height_plot` to the image dimensions for JPEG and GIF
   files in standalone documents. For PNG files the dimensions are read directly.
 - Word uses 11 points per em. Decimal alignment falls back to centering.

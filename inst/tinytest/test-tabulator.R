@@ -18,6 +18,11 @@ out <- save_tt(tab, "html")
 expect_true(grepl('"field":"hello__"', out, fixed = TRUE))
 expect_true(grepl('"title":"hello\\\\?"', out, fixed = TRUE))
 
+# Transformed headers must still point to the original JSON data fields.
+out <- tt(data.frame(mean_age = 42), colnames = toupper) |> save_tt("html")
+expect_true(grepl('"title":"MEAN_AGE","field":"mean_age"', out, fixed = TRUE))
+expect_true(grepl('"mean_age":42', out, fixed = TRUE))
+
 # Data with multiple types
 dat <- data.frame(
   city = c("Montréal", "Toronto", "Vancouver"),

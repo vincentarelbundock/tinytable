@@ -26,6 +26,7 @@ docx_save <- function(x, output) {
   on.exit(unlink(c(root, archive), recursive = TRUE))
   dir.create(file.path(root, "_rels"), recursive = TRUE)
   dir.create(file.path(root, "word", "_rels"), recursive = TRUE)
+  dir.create(file.path(root, "docProps"))
 
   write_part <- function(path, ...) {
     xml <- paste0('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', ...)
@@ -37,14 +38,17 @@ docx_save <- function(x, output) {
   rels <- function(...) {
     paste0('<Relationships xmlns="', package, '/relationships">', ..., '</Relationships>')
   }
-  relationship <- function(id, type, target) {
-    paste0('<Relationship Id="', id, '" Type="', office, '/', type,
+  relationship <- function(id, type, target, namespace = office) {
+    paste0('<Relationship Id="', id, '" Type="', namespace, '/', type,
            '" Target="', target, '"/>')
   }
   indices <- docx_image_indices(x)
   media <- ""
   if (length(indices)) {
     images <- attr(x, "docx_images")[indices, , drop = FALSE]
+    if (!all(grepl("[.](png|jpeg|gif)$", images$target)) || !all(file.exists(images$path))) {
+      stop("Standalone Word images must be local PNG, JPEG, or GIF files.", call. = FALSE)
+    }
     dir.create(file.path(root, "word", "media"))
     if (!all(file.copy(images$path, file.path(root, "word", images$target)))) {
       stop("Could not copy images into the Word document.", call. = FALSE)
@@ -61,10 +65,19 @@ docx_save <- function(x, output) {
     '<Default Extension="gif" ContentType="image/gif"/>',
     '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>',
     '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>',
+    '<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>',
+    '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>',
     '</Types>')
-  write_part("_rels/.rels", rels(relationship("rId1", "officeDocument", "word/document.xml")))
+  write_part("_rels/.rels",
+    rels(relationship("rId1", "officeDocument", "word/document.xml"),
+         relationship("rId2", "metadata/core-properties", "docProps/core.xml",
+                      paste0(package, "/relationships"))))
+  write_part("docProps/core.xml", '<cp:coreProperties xmlns:cp="', package, '/metadata/core-properties"/>')
   write_part("word/_rels/document.xml.rels",
-    rels(relationship("styles", "styles", "styles.xml"), media))
+    rels(relationship("rId1", "styles", "styles.xml"),
+         relationship("rId2", "settings", "settings.xml"), media))
+  # officer reads this part even when there are no custom settings.
+  write_part("word/settings.xml", '<w:settings xmlns:w="', word, '"/>')
   write_part("word/styles.xml",
     '<w:styles xmlns:w="', word, '">',
     '<w:style w:type="paragraph" w:default="1" w:styleId="Normal">',

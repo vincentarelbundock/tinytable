@@ -13,7 +13,7 @@
 ## What?
 
 `tinytable` is a small but powerful `R` package to draw beautiful tables
-in a variety of formats: HTML, LaTeX, Word[^1], PDF, PNG, Markdown, and
+in a variety of formats: HTML, LaTeX, Word, PDF, PNG, Markdown, and
 Typst. The user interface is minimalist and easy to learn, while giving
 users access to powerful frameworks to create endlessly customizable
 tables.
@@ -53,8 +53,8 @@ package which was:
 - *Simple*: Streamlined, consistent, and uncluttered user interface,
   with few functions to learn.
 - *Flexible*: Expressive frameworks to customize tables in HTML and
-  LaTeX formats.[^2]
-- *Zero-dependency*: Avoid importing any other `R` package.[^3]
+  LaTeX formats.[^1]
+- *Zero-dependency*: Avoid importing any other `R` package.[^2]
 - *Concise*: Draw beautiful tables without typing a lot of code.
 - *Safe*: User inputs are checked thoroughly, and informative errors are
   returned early.
@@ -139,13 +139,10 @@ The `tinytable` 0.18.0 tutorial will take you much further. It is
 available in HTML and PDF formats at:
 <https://vincentarelbundock.github.io/tinytable/>
 
-[^1]: Styling options in Word are somewhat limited. See the FAQ page and
-    the `style_tt()` documentation for details.
-
-[^2]: Other formats like Markdown and Typst are also available, but less
+[^1]: Other formats like Markdown and Typst are also available, but less
     flexible.
 
-[^3]: Some extra packages can be imported to access specific
+[^2]: Some extra packages can be imported to access specific
     functionality, such as integration with Quarto, inserting `ggplot2`
     objects as inline plots, and saving tables to PNG images or PDF
     documents.

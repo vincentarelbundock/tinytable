@@ -6,10 +6,10 @@
 \usage{
 theme_docx(
   x,
-  repeat_header = TRUE,
-  split = FALSE,
+  repeat_header = NULL,
+  split = NULL,
   table_style = NULL,
-  number_caption = FALSE
+  number_caption = NULL
 )
 }
 \arguments{
@@ -29,7 +29,8 @@ Update fields in Word to refresh the numbers after combining tables.}
 A modified \code{tinytable} object.
 }
 \description{
-Word table layout
+Each call updates only the supplied settings. By default, headers repeat,
+rows stay together, and captions are unnumbered.
 }
 \examples{
 tt(head(iris), caption = "Iris measurements") |>

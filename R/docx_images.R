@@ -66,7 +66,18 @@ docx_knit <- function(x) {
       if (!nzchar(value)) next
       if (k %% 2L == 0L) {
         i <- as.integer(substr(value, 2L, nchar(value) - 1L))
-        path <- knitr::image_uri(images$path[i])
+        path <- images$path[i]
+        if (grepl("^https?://", path, ignore.case = TRUE)) {
+          # Preserve existing percent escapes while encoding delimiters.
+          path <- utils::URLencode(path, repeated = TRUE)
+          path <- gsub("%25([[:xdigit:]]{2})", "%\\1", path)
+          path <- gsub("&", "&amp;", path, fixed = TRUE)
+        } else {
+          if (!grepl("[.](png|jpe?g|gif|svg)$", path, ignore.case = TRUE) || !file.exists(path)) {
+            stop("Knitted Word images must be local PNG, JPEG, GIF, or SVG files or HTTP(S) URLs.", call. = FALSE)
+          }
+          path <- knitr::image_uri(path)
+        }
         height <- format_markup_num(images$height[i] * DOCX_EM / 72)
         parts[k] <- sprintf("![](<%s>){height=%sin}", path, height)
       } else {

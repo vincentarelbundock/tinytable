@@ -158,6 +158,10 @@ print.tinytable <- function(
   }
 
   output <- infer_output(x)
+  if (identical(output, "docx") && isTRUE(getOption("knitr.in.progress"))) {
+    cat(knit_print.tinytable(x, output = "docx"), "\n")
+    return(invisible(x))
+  }
 
   dir <- getOption("tinytable_tempdir", default = tempdir())
   dir <- sub("\\/$", "", dir)

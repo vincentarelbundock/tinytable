@@ -2,12 +2,27 @@
 
 ## Development
 
+* **Breaking change for Word documents**. Cells, group labels, captions and notes now treat Markdown as literal text by default. Use `format_tt(markdown = TRUE)` for simple inline formatting. To restore Pandoc's Markdown tables and citations in knitted documents, set `options(tinytable_print_output = "markdown")`. Native Word output supports a subset of TeX and preserves unsupported equations as source.
+
+* `subset()` keeps column widths aligned with selected and reordered columns. In HTML, setting column widths or row height with `tt()` preserves the selected theme's options.
+
 * Word export now creates editable tables with colors, text styles, borders, merged cells, widths, and embedded images. Standalone `.docx` files use the system zip command or the optional `zip` package. Quarto and R Markdown use the same Word renderer. See `theme_docx()` for pagination and caption numbering.
+
+* LaTeX columns with `align = "d"` now retain scientific exponents. Issue #731.
+* Typst tables with `format_tt(math = TRUE)` now keep missing values outside math mode so the document compiles. Issue #733.
+* Scientific notation with `num_zero = FALSE` now trims trailing zeros from the mantissa and preserves the exponent, including `e+00`. Issue #724.
+* With `num_suffix = TRUE`, values that round to the next unit now use that suffix. For example, 999999 with two significant digits displays as `1M` instead of `1000K`. Issue #723.
+* `rbind2()` now preserves display labels in both the top header and the header inserted between tables. It still matches columns by their underlying names when `use_names = TRUE`. Issue #728.
+
+* HTML and Bootstrap tables now adapt default rules and stripes to the table background. Opaque cell backgrounds get contrasting rules. Default rules print in black. Stripes and hover shading are slightly darker on white, and `theme_striped()` follows the dark stylesheet. Supplying a class such as `tinytable-striped` alone now retains the base table styles.
+* Dashed and dotted rules now render even when a custom HTML stylesheet omits the default border styles, including in Reveal.js. Issue #734.
+* `format_tt()` and `format_vector()` gain `num_zero_leading = FALSE` to display fractions such as `-0.35` as `-.35` when `digits` is set. Issue #706.
 
 * Typst: `style_tt(alignv = )` now keeps cells left-aligned inside figures unless `align` specifies another horizontal alignment. Thanks to @elipousson for Issue #700.
 * Standalone Bootstrap and Tabulator tables now embed their built-in dependencies with `portable = TRUE`. Downloads are cached for the R session, with a warning if a link is needed instead. Linked tables use exact library versions. Bootstrap loads once, and Tabulator uses its own SVG checkmarks and crosses instead of Font Awesome.
 
 * HTML tables now link to a fixed revision of tinytable’s CSS and JavaScript so future updates do not change previously published tables. With `portable = TRUE`, the built-in `"tinytable"` and `"dark"` stylesheets are embedded locally.
+* `format_tt()` and `format_vector()` now support `num_fmt = "engineering"` to display numbers with exponents divisible by three. Issue #711.
 * Styled tables in pkgdown reference examples now render as HTML automatically. Thanks to @friendly for Issue #624.
 * LaTeX and PDF output now includes all notes when a table has three or more unlabelled notes. Thanks to @retodomax for Issue #692.
 * `theme_typst(repeat_footer = TRUE)`: new argument to repeat the footer holding table `notes` on every page of a multipage Typst table, paralleling `theme_latex(rowfoot)`. By default, the footer appears only once, as before. Thanks to @elipousson for Issue #698 and PR #699.
@@ -15,6 +30,8 @@
 * Fix COPYRIGHTS file issues.
 * Typst: in tables with `notes`, column widths now account for `style_tt(indent = )`, so indented cells no longer overflow into the next column. Spanning cells, such as `group_tt(i = )` labels, no longer set the width of every column they cover; instead, the covered columns widen proportionally only when a label does not fit. Thanks to @tomasrei for Issue #695.
 * RStudio: when chunk output is sent to the console, tables printed from a Quarto or R Markdown chunk now open in the viewer pane instead of printing raw HTML to the console. Detection is best-effort, so the behavior can also be set explicitly with `options(tinytable_print_rstudio_notebook = "viewer")` or `"inline"`. Thanks to @tomasrei for Issue #697.
+
+* `tt(colnames = )` now accepts a function that transforms column names for display, such as `tt(dat, colnames = toupper)`. Issue #710.
 
 ## 0.18.0
 

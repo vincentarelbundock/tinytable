@@ -1,7 +1,8 @@
 # Small, deliberately bounded subset of TeX for editable Office equations.
 # Preserve the original source verbatim when an expression is unsupported.
 docx_math <- function(token, style) {
-  expr <- substr(token, 2L, nchar(token) - 1L)
+  delimiter <- if (startsWith(token, "$$")) 2L else 1L
+  expr <- substr(token, delimiter + 1L, nchar(token) - delimiter)
   symbols <- c(
     alpha = "\u03b1", beta = "\u03b2", gamma = "\u03b3", delta = "\u03b4",
     epsilon = "\u03b5", zeta = "\u03b6", eta = "\u03b7", theta = "\u03b8",
@@ -14,11 +15,12 @@ docx_math <- function(token, style) {
     ge = "\u2265", leq = "\u2264", geq = "\u2265", neq = "\u2260",
     approx = "\u2248", infty = "\u221e", sum = "\u2211", to = "\u2192"
   )
-  tokens <- regmatches(expr, gregexpr(r"(\\[A-Za-z]+|\S)", expr, perl = TRUE))[[1]]
+  tokens <- regmatches(expr, gregexpr(r"(\\text\{[^{}\\]*\}|\\[A-Za-z]+|\S)", expr, perl = TRUE))[[1]]
   pos <- 1L
   props <- docx_run_properties(style)
-  run <- function(value) {
-    paste0("<m:r>", if (nzchar(props)) paste0("<w:rPr>", props, "</w:rPr>"),
+  run <- function(value, normal = FALSE) {
+    paste0("<m:r>", if (normal) "<m:rPr><m:nor/></m:rPr>",
+           if (nzchar(props)) paste0("<w:rPr>", props, "</w:rPr>"),
            "<m:t>", docx_escape(value), "</m:t></m:r>")
   }
   atom <- function(depth) {
@@ -30,6 +32,15 @@ docx_math <- function(token, style) {
       if (!isTRUE(tokens[pos] == "}")) stop("Unclosed group")
       pos <<- pos + 1L
       return(value)
+    }
+    if (startsWith(z, "\\text{")) {
+      return(run(substr(z, 7L, nchar(z) - 1L), normal = TRUE))
+    }
+    accents <- c(hat = "\u0302", bar = "\u0305", tilde = "\u0303",
+                 dot = "\u0307", ddot = "\u0308", vec = "\u20d7")
+    if (startsWith(z, "\\") && substring(z, 2L) %in% names(accents)) {
+      return(paste0('<m:acc><m:accPr><m:chr m:val="', accents[[substring(z, 2L)]],
+                    '"/></m:accPr><m:e>', atom(depth + 1L), '</m:e></m:acc>'))
     }
     if (z == "\\frac") {
       numerator <- atom(depth + 1L)

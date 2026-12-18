@@ -23,7 +23,8 @@ format_vector(
   quarto = FALSE,
   fn = NULL,
   sprintf = NULL,
-  linebreak = NULL
+  linebreak = NULL,
+  num_zero_leading = TRUE
 )
 }
 \arguments{
@@ -37,13 +38,17 @@ format_vector(
 \item \code{num_fmt = "significant_cell"}: same as \code{"significant"}, but formatting is applied cell-by-cell. Each cell displays exactly \code{digits} significant figures, regardless of other values in the column.
 \item \code{num_fmt = "decimal"}: \code{digits} is the number of decimal places (digits after the decimal point) for all values.
 \item \code{num_fmt = "scientific"}: \code{digits} is the number of decimal places in the mantissa of scientific notation (e.g., \code{digits = 2} gives \code{1.23e+04}).
+\item \code{num_fmt = "engineering"}: \code{digits} sets the decimal places in the mantissa.
+The exponent is a multiple of three, so with \code{digits = 2}, \code{12000} prints
+as \code{12e+03} by default or \code{12.00e+03} with \code{num_zero = TRUE}.
 }}
 
-\item{num_fmt}{The format for numeric values; one of 'significant', 'significant_cell', 'decimal', or 'scientific'. See the \code{digits} argument for details on how each format interprets the \code{digits} value.}
+\item{num_fmt}{The format for numeric values; one of 'significant', 'significant_cell', 'decimal', 'scientific', or 'engineering'. See the \code{digits} argument for details on how each format interprets the \code{digits} value.}
 
-\item{num_zero}{Logical; if TRUE, trailing zeros are kept in "decimal" format (but not in "significant" format).}
+\item{num_zero}{Logical. Set to \code{TRUE} to keep trailing zeros in \code{"decimal"} and
+\code{"engineering"} formats. The default is \code{FALSE}.}
 
-\item{num_suffix}{Logical; if TRUE display short numbers with \code{digits} significant digits and K (thousands), M (millions), B (billions), or T (trillions) suffixes.}
+\item{num_suffix}{Logical; if TRUE display short numbers with \code{digits} significant digits and K (thousands), M (millions), B (billions), or T (trillions) suffixes. This takes precedence over \code{num_fmt}.}
 
 \item{num_mark_big}{Character to use as a thousands separator.}
 
@@ -82,6 +87,14 @@ format_vector(
 \item{sprintf}{String passed to the \code{?sprintf} function to format numbers or interpolate strings with a user-defined pattern (similar to the \code{glue} package, but using Base R).}
 
 \item{linebreak}{NULL or a single string. If it is a string, replaces that string with appropriate line break sequences depending on the output format (HTML: \verb{<br>}, LaTeX: \verb{\\\\\\\\}, Typst: \verb{\\\\ }). Markdown output is excluded from line break replacement.}
+
+\item{num_zero_leading}{Logical. When \code{digits} is set, use \code{FALSE} to display
+fractions such as \code{0.35} and \code{-0.35} as \code{.35} and \code{-.35}. Values rounded to
+zero keep their leading zero. Scientific and engineering notation
+and the Tabulator HTML engine are unaffected.
+In LaTeX, \code{style_tt(align = "d")} uses siunitx, which restores the leading
+zero by default. Add \code{print-zero-integer=false} to the format string in
+\code{options(tinytable_siunitx_table_format = ...)} to omit it even for zero.}
 }
 \value{
 For \code{output = "docx"}, the result contains WordprocessingML runs.
@@ -96,6 +109,9 @@ This function formats a vector by passing it to \code{format_tt()}. All formatti
 \examples{
 # Format numeric vector
 format_vector(c(1234.567, 9876.543), digits = 2, num_mark_big = ",")
+
+# Omit leading zeros for correlations
+format_vector(c(-0.35, 0.82), digits = 2, num_zero_leading = FALSE)
 
 # Format dates
 dates <- as.Date(c("2023-01-01", "2023-12-31"))

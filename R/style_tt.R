@@ -183,11 +183,7 @@ style_tt_lazy <- function(
   # Typst stroke folding respectively), so we leave the paint unspecified there
   # rather than hard-coding black and overriding the user's global styling.
   if (is.null(line_color) && !is.null(line)) {
-    if (identical(x@output, "html") && identical(x@html_engine, "tinytable")) {
-      line_color <- "var(--tt-line-color)"
-    } else if (!identical(x@output, "typst")) {
-      line_color <- "black"
-    }
+    line_color <- get_default_line_color(x)
   }
 
   # Deprecated argument shims. These must mutate `out`, which is the object

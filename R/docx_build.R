@@ -58,16 +58,24 @@ docx_table <- function(x) {
   width <- x@width
   # Row names or rbind2() can introduce columns without specified widths.
   if (length(width) > 1L && length(width) != nc) width <- NULL
-  fixed <- length(width) > 1 && sum(width) > 0
-  total <- if (sum(width) > 0) sum(width) else 1
+  total <- sum(width)
+  fixed <- length(width) > 1L && total > 0
   fraction <- if (fixed) width / total else rep(1 / nc, nc)
-  grid <- sprintf('<w:gridCol w:w="%d"/>', round(9360 * total * fraction))
+  grid <- if (total > 0) {
+    sprintf('<w:gridCol w:w="%d"/>', round(9360 * total * fraction))
+  } else {
+    rep("<w:gridCol/>", nc)
+  }
   props <- paste0(
     if (length(opts$table_style)) {
       id <- gsub('"', "&quot;", docx_escape(opts$table_style), fixed = TRUE)
       sprintf('<w:tblStyle w:val="%s"/>', id)
     },
-    sprintf('<w:tblW w:w="%d" w:type="pct"/>', round(5000 * total)),
+    if (total > 0) {
+      sprintf('<w:tblW w:w="%d" w:type="pct"/>', round(5000 * total))
+    } else {
+      '<w:tblW w:w="0" w:type="auto"/>'
+    },
     '<w:jc w:val="center"/>',
     if (fixed) '<w:tblLayout w:type="fixed"/>'
   )

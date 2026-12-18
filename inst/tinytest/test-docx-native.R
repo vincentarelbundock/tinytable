@@ -70,14 +70,19 @@ check_archive <- function(tab) {
   expect_identical(getwd(), wd)
   expect_error(save_tt(tab, file), "already exists")
   parts <- utils::unzip(file, list = TRUE)
-  expect_true(all(c("[Content_Types].xml", "_rels/.rels", "word/document.xml",
-                    "word/_rels/document.xml.rels", "word/styles.xml") %in% parts$Name))
+  expect_true(all(c("[Content_Types].xml", "_rels/.rels", "docProps/core.xml", "word/document.xml",
+                    "word/_rels/document.xml.rels", "word/styles.xml", "word/settings.xml") %in% parts$Name))
   read_part <- function(name) {
     con <- unz(file, name, open = "rb")
     on.exit(close(con))
     rawToChar(readBin(con, "raw", parts$Length[match(name, parts$Name)]))
   }
   expect_true(has(read_part("word/document.xml"), xml))
+  expect_true(has(read_part("word/settings.xml"), "<w:settings"))
+  expect_true(has(read_part("[Content_Types].xml"), 'PartName="/word/settings.xml"'))
+  rels <- read_part("word/_rels/document.xml.rels")
+  expect_true(has(rels, 'Target="settings.xml"'))
+  expect_true(has(rels, 'Id="rId2"'))
   if (capabilities("png")) {
     png <- tempfile(fileext = ".png")
     on.exit(unlink(png), add = TRUE)
@@ -98,7 +103,7 @@ check_archive <- function(tab) {
     parts <- utils::unzip(file, list = TRUE)
     expect_true("word/media/image1.png" %in% parts$Name)
     content <- read_part("word/document.xml")
-    expect_true(has(content, 'r:embed="image1"'))
+    expect_true(has(content, 'r:embed="rId3"'))
     expect_true(has(content, "<m:sSup>"))
     expect_true(has(content, "<w:b/>"))
     expect_true(has(read_part("word/_rels/document.xml.rels"), 'Target="media/image1.png"'))
@@ -123,7 +128,7 @@ check_archive <- function(tab) {
     rels <- read_part("word/_rels/document.xml.rels")
     expect_false(grepl("image[12]", rels))
     expect_true(has(rels, "media/image3.png"))
-    expect_true(has(read_part("word/document.xml"), 'r:embed="image3"'))
+    expect_true(has(read_part("word/document.xml"), 'r:embed="rId5"'))
 
     if (requireNamespace("knitr", quietly = TRUE) && nzchar(Sys.which("pandoc"))) {
       source <- tempfile(fileext = ".md")
@@ -213,7 +218,7 @@ expect_true(has(narrow, '<w:tcW w:w="1875"'))
 check_grid <- function(x, n) {
   xml <- save_tt(x, "docx")
   expect_false(has(xml, 'w:w="NA"'))
-  expect_equal(length(gregexpr("<w:gridCol ", xml, fixed = TRUE)[[1]]), n)
+  expect_equal(length(gregexpr("<w:gridCol", xml, fixed = TRUE)[[1]]), n)
 }
 check_grid(tt(d, width = c(.2, .3, .5), rownames = TRUE), 4L)
 check_grid(subset(widths, select = 1:2), 2L)
@@ -284,3 +289,49 @@ expect_true(has(off_xml, '<w:u w:val="none"/>'))
 expect_true(has(off_xml, 'w:asciiTheme="minorHAnsi"'))
 expect_false(has(style_vector("x", output = "docx"), "<w:rPr>"))
 expect_true(has(style_vector("x", output = "docx", bold = FALSE), '<w:b w:val="0"/>'))
+
+# Successive theme calls preserve prior settings, including FALSE.
+combined <- tab |>
+  theme_docx(repeat_header = FALSE, split = TRUE, table_style = "TableGrid") |>
+  theme_docx(number_caption = TRUE) |>
+  save_tt("docx")
+expect_identical(combined, alt)
+expect_false(has(combined, "w:dirty"))
+expect_true(has(save_tt(tt(data.frame(a = 1)), "docx"), 'w:type="auto"'))
+
+operators <- c("2 * 3 * 4", "~5 and ~10", "x^2 + y^2", "** a **", "~~ a ~~")
+expect_identical(format_vector(operators, markdown = TRUE, output = "docx"),
+                 format_vector(operators, output = "docx"))
+markup <- format_vector("**b** *i* ~~s~~ ^sup^ ~sub~", markdown = TRUE, output = "docx")
+for (tag in c("<w:b/>", "<w:i/>", "<w:strike/>", "superscript", "subscript")) {
+  expect_true(has(markup, tag))
+}
+equations <- format_vector(c("$\\hat{\\beta}_1$", "$\\text{Adj. } R^2$", "$$x^2$$"), output = "docx")
+expect_true(has(equations[1], "<m:acc>"))
+expect_true(has(equations[1], "<m:sSub>"))
+expect_true(has(equations[2], "<m:t>Adj. </m:t>"))
+expect_true(has(equations[3], "<m:sSup>"))
+expect_false(has(equations[3], "$"))
+
+if (requireNamespace("knitr", quietly = TRUE)) {
+  check_print <- function() {
+    old <- options(knitr.in.progress = TRUE)
+    on.exit(options(old))
+    lines <- capture.output(for (k in 1:2) print(tab, output = "docx"))
+    expect_equal(sum(lines == "```{=openxml}"), 2L)
+    expect_equal(sum(lines == "```"), 2L)
+  }
+  check_print()
+  url <- "https://example.org/a%20b.svg"
+  remote <- tt(data.frame(x = "")) |> plot_tt(j = 1, images = url)
+  expect_true(has(knitr::knit_print(remote, output = "docx"), url))
+  expect_error(save_tt(remote, tempfile(fileext = ".docx")), "local PNG")
+}
+
+if (requireNamespace("knitr", quietly = TRUE)) {
+  svg <- tempfile(fileext = ".svg")
+  writeLines('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"/>', svg)
+  vector_image <- tt(data.frame(x = "")) |> plot_tt(j = 1, images = svg)
+  expect_true(has(knitr::knit_print(vector_image, output = "docx"), "data:image/svg+xml"))
+  unlink(svg)
+}

@@ -12,9 +12,11 @@
 
 \item{y}{\code{tinytable} object}
 
-\item{use_names}{\code{TRUE} binds by matching column name, \code{FALSE} by position}
+\item{use_names}{\code{TRUE} binds by matching underlying data names, \code{FALSE} by position.
+The top header retains the display labels of \code{x}, extended with labels from
+\code{y} for new columns. A hidden top header stays hidden.}
 
-\item{headers}{Logical. TRUE inserts the colnames of \code{y} as an extra row between the two tables.}
+\item{headers}{Logical. TRUE inserts the visible display labels of \code{y} as an extra row between the two tables.}
 
 \item{...}{Additional arguments are ignored.}
 }

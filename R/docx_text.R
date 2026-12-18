@@ -28,10 +28,25 @@ docx_literal <- function(text, style, image, vertical = "") {
 # and inline Markdown. They are invalid in XML and stripped by docx_escape.
 docx_runs <- function(text, style, image = NULL, markdown = FALSE) {
   if (is.na(text)) return(NA_character_)
-  pattern <- "\016[^\017]*\017|\001[^\002]*\002|\003[0-9]+\004|\005[^\006]*\006|[$](?!\\s)[^$\\n]+(?<!\\s)[$](?![0-9])"
+  pattern <- c(
+    "\016[^\017]*\017|\001[^\002]*\002|\003[0-9]+\004|\005[^\006]*\006",
+    r"([$][$][^$\n]+[$][$]|[$](?!\s)[^$\n]+(?<!\s)[$](?![0-9]))"
+  )
   if (markdown) {
-    pattern <- paste0(pattern, "|", r"([*][*].+?[*][*]|(?<!\w)__.+?__(?!\w)|(?<!\w)_[^_]+_(?!\w)|[*][^*]+[*]|~~.+?~~|`[^`]+`|\^[^^]+\^|~[^~]+~|\[[^]]+\]\(https?://[^\s\"()]+\))")
+    # Emphasis must touch its contents. Scripts cannot span whitespace.
+    pattern <- c(pattern,
+      r"([*][*](?!\s).+?(?<!\s)[*][*])",
+      r"((?<!\w)__(?!\s).+?(?<!\s)__(?!\w))",
+      r"((?<!\w)_(?![\s_])[^_]+(?<!\s)_(?!\w))",
+      r"((?<![*])[*](?![\s*])[^*]+(?<!\s)[*](?![*]))",
+      r"(~~(?!\s).+?(?<!\s)~~)",
+      r"(`[^`]+`)",
+      r"(\^[^^\s]+\^)",
+      r"((?<!~)~[^~\s]+~(?!~))",
+      r"(\[[^]]+\]\(https?://[^\s\"()]+\))"
+    )
   }
+  pattern <- paste(pattern, collapse = "|")
   match <- gregexpr(pattern, text, perl = TRUE)
   if (match[[1]][1] == -1) return(docx_run(text, style))
   parts <- regmatches(text, match, invert = NA)[[1]]
@@ -99,7 +114,7 @@ docx_paragraph <- function(text, s, image = NULL, keep = FALSE, number = FALSE) 
     if (length(s$indent) && !is.na(s$indent)) sprintf('<w:ind w:left="%d"/>', round(20 * DOCX_EM * s$indent)),
     if (length(s$align) && !is.na(s$align)) sprintf('<w:jc w:val="%s"/>', s$align),
     "</w:pPr>",
-    if (number) paste0(docx_run("Table ", s), '<w:fldSimple w:instr="SEQ Table" w:dirty="true">',
+    if (number) paste0(docx_run("Table ", s), '<w:fldSimple w:instr="SEQ Table">',
                        docx_run("1", s), '</w:fldSimple>', docx_run(". ", s)),
     runs, "</w:p>"
   )
