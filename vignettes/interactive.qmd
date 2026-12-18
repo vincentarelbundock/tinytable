@@ -27,7 +27,18 @@ Search and sorting apply to all pages.
 
 ## Filters
 
-Use `filter = TRUE` to add a filter to every column, or specify the filter type for individual columns.
+Use `filter = TRUE` to let `tinytable` choose a filter for each column. Use `filter = c("cyl", "mpg")` to filter only those columns. To choose the filter types yourself, supply a named list.
+
+| Filter | What readers can do |
+|:-------|:--------------------|
+| `"text"` | Find cells containing a word or phrase. |
+| `"select"` | Check one or more values from a list. |
+| `"range"` | Set a numeric minimum, maximum, or both. |
+| `"date"` | Set a start date, end date, or both. |
+| `"datetime"` | Set date and time limits. With `raw`, times are in UTC. |
+| `"boolean"` | Choose true or false. |
+
+If a column has missing values, its filter also lets readers include, exclude, or show only those values.
 
 ```{r}
 tab |>
