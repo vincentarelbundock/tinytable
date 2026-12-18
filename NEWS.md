@@ -1,70 +1,66 @@
 # News
 
-## Development
-
-Breaking changes:
-
-* Word: cells, group labels, captions and notes now treat Markdown as literal text. Use `format_tt(markdown = TRUE)` for inline formatting and citations. To restore Pandoc's Markdown tables, set `options(tinytable_print_output = "markdown")`.
-* When both `i` and `j` are omitted, `format_tt(fn = )` now formats body cells only. Use a selector such as `i = "colnames"` to format other parts of the table (#721).
-* Formatting functions now report errors instead of silently returning the original values.
+## 0.20.0
 
 New:
 
-* `interactive_tt()` adds sorting, search, column filters, pagination, export, row selection, sticky headers and column controls to standard HTML tables. R formatting and styling are preserved (#713).
-* Word export creates native, editable tables with colors, text styles, borders, merged cells, widths and images, in standalone `.docx` files, Quarto and R Markdown. When knitting, `format_tt(markdown = TRUE)` resolves citations such as `[@smith2020]` and cross-references such as `@tbl-cars` in cells, captions and notes. See `theme_docx()` for pagination and caption numbering.
-* `style_tt()`, `format_tt()` and `plot_tt()` accept functions to select rows and columns: `style_tt(x, i = complete.cases, j = is.numeric, bold = TRUE)`.
-* `style_tt()` accepts functions for vectorized styles such as `bold`, `color` and `background`. Each function receives the selected values of a column (#705, #719).
+* `interactive_tt()` turns standard HTML tables into interactive ones: sorting, search, column filters, pagination, export, row selection, sticky headers and column controls. R formatting and styling are preserved (#713).
+* Native Word tables: `.docx` export, Quarto and R Markdown now produce editable Word tables with colors, text styles, borders, merged cells, widths and images. `format_tt(markdown = TRUE)` resolves citations (`[@smith2020]`) and cross-references (`@tbl-cars`) when knitting. See `theme_docx()` for pagination and caption numbering.
+* Select rows and columns with functions: `style_tt(x, i = complete.cases, j = is.numeric, bold = TRUE)`. Also works in `format_tt()` and `plot_tt()`.
+* Data-driven styles: `bold`, `color`, `background` and other `style_tt()` arguments accept functions of the column values (#705, #719).
 * `style_tt(rowspan = "auto")` merges adjacent cells with equal values (#708).
-* `tt(colnames = )` accepts a function to transform column labels, such as `tt(dat, colnames = toupper)` (#710).
-* `num_fmt = "engineering"` in `format_tt()` and `format_vector()` displays exponents divisible by three (#711).
-* `num_zero_leading = FALSE` in `format_tt()` and `format_vector()` displays `-0.35` as `-.35` (#706).
-* `theme_typst(repeat_footer = TRUE)` repeats table notes on every page of a multipage Typst table. Thanks to @elipousson for #698 and PR #699.
+* `tt(colnames = toupper)` transforms column labels with a function (#710).
+* `format_tt()` and `format_vector()` gain `num_fmt = "engineering"` (#711) and `num_zero_leading = FALSE` to print `-.35` (#706).
+* `theme_typst(repeat_footer = TRUE)` repeats notes on every page of multipage tables. Thanks to @elipousson for #698 and #699.
+
+Breaking changes:
+
+* Word: Markdown in cells, group labels, captions and notes is now literal text. Use `format_tt(markdown = TRUE)` for inline formatting and citations, or `options(tinytable_print_output = "markdown")` to restore Pandoc Markdown tables.
+* `format_tt(fn = )` without `i` or `j` now formats body cells only. Use `i = "colnames"` to format headers (#721).
+* Formatting functions report errors instead of silently returning the original values.
 
 HTML:
 
-* Standard HTML tables write cell styles and merged cells directly in the markup, so they display without JavaScript.
-* Default rules and stripes adapt to the page and table background, including dark themes and opaque cell backgrounds. Rules print in black.
-* HTML tables link to a fixed revision of tinytable's CSS and JavaScript and exact versions of third-party libraries, so updates no longer change published tables. With `portable = TRUE`, Bootstrap, Tabulator and the built-in stylesheets are embedded.
-* Dashed and dotted rules render with custom stylesheets and in Reveal.js (#734).
-* Styled tables in pkgdown reference examples render as HTML. Thanks to @friendly for #624.
-* RStudio: tables printed from a Quarto or R Markdown chunk with output sent to the console open in the viewer. Set `options(tinytable_print_rstudio_notebook = "viewer")` or `"inline"` to choose. Thanks to @tomasrei for #697.
-* Tabulator: handles duplicate and empty column names, sorts plot columns with special characters, respects output-specific formatting and keeps escaped text when omitting row groups (#730).
+* Cell styles and merged cells are written directly in the markup, so tables display without JavaScript.
+* Default rules and stripes adapt to light and dark themes and to opaque cell backgrounds. Rules print in black.
+* CSS, JavaScript and third-party libraries are pinned to fixed versions, so package updates no longer change published tables. `portable = TRUE` embeds Bootstrap, Tabulator and the built-in stylesheets.
+* Dashed and dotted rules work with custom stylesheets and in Reveal.js (#734).
+* Styled tables render as HTML in pkgdown reference examples. Thanks to @friendly for #624.
+* RStudio: tables printed from a Quarto or R Markdown chunk with console output open in the viewer. Thanks to @tomasrei for #697.
+* Tabulator: fixes for duplicate or empty column names, sorting plot columns, output-specific formatting and escaped text (#730).
 
 Performance and dependencies:
 
-* Faster table generation in HTML, Markdown, LaTeX, Typst and Word. Repeated styling calls and sparse Typst tables use less memory (#719).
-* Fewer optional dependencies: `plot_tt()` requires `ggplot2` only for ggplot objects, Base64 encoding uses `xfun`, `pkgdown` moved to Enhances, and nine packages were dropped from Suggests.
+* Faster table generation in every format, with lower memory use for repeated styling and sparse Typst tables (#719).
+* Fewer optional dependencies: `plot_tt()` needs `ggplot2` only for ggplot objects, `pkgdown` moved to Enhances, and nine packages were dropped from Suggests.
 
 Bug fixes:
 
-* Formatting:
-  - `digits = 0` rounds to whole numbers in both significant-digit modes (#722).
-  - `num_zero = TRUE` is honored for whole-number columns.
-  - `num_suffix = TRUE` moves to the next unit when rounding: 999999 shows as `1M`, not `1000K` (#723).
-  - Scientific notation with `num_zero = FALSE` trims trailing zeros and keeps the exponent (#724).
-  - `bit64::integer64` values and integers larger than 2^53 display in full (#732).
+* Numbers:
+  - `digits = 0` rounds to whole numbers (#722); `num_zero = TRUE` is honored for whole-number columns.
+  - `num_suffix = TRUE` shows 999999 as `1M`, not `1000K` (#723).
+  - Scientific notation with `num_zero = FALSE` keeps the exponent (#724).
+  - `bit64::integer64` and integers above 2^53 display in full (#732).
   - `sprintf` patterns use the original numbers (#725).
-  - `format_tt()` on column names or groups applies `j` only to the selected headers.
-  - `format_tt(quarto = TRUE)` no longer adds `NA` rows to tables with row groups, and now also applies to headers, captions, notes and group labels. Thanks to @andrewheiss for #685.
-  - Markdown `format_vector()` returns one value per input (#735).
 * Selection and structure:
-  - Unquoted column selectors use the original data names after relabeling (#727). Label vectors include duplicate matches in order (#729).
-  - Row groups work in one-column tables (#737). Column groups keep their spans and rules when column names are hidden (#736).
-  - Repeated row group insertions, multi-cell footnotes and column subsetting target the intended cells.
-  - `rbind2()` keeps display labels in both headers (#728) and moves footnote markers with the second table's rows and columns.
-  - `subset()` keeps column widths aligned with selected columns. In HTML, `tt(width, height)` preserves theme options.
+  - Unquoted column selectors use the original names after relabeling (#727, #729).
+  - Row groups work in one-column tables (#737); column groups keep spans and rules when column names are hidden (#736).
+  - `rbind2()` keeps display labels and footnote markers (#728). `subset()` keeps column widths aligned.
+  - `format_tt()` on headers applies `j` only to the selected headers. Markdown `format_vector()` returns one value per input (#735).
 * LaTeX:
   - All notes appear when a table has three or more unlabelled notes. Thanks to @retodomax for #692.
-  - `align = "d"` keeps scientific exponents (#731) and respects comma decimal marks (#726).
+  - `align = "d"` keeps scientific exponents (#731) and comma decimal marks (#726).
   - Plot paths are relative to the saved LaTeX or Typst document.
 * Typst:
-  - Column widths account for indentation, and spanning labels no longer widen every column they cover. Thanks to @tomasrei for #695.
-  - `style_tt(alignv = )` keeps cells left-aligned in figures. Thanks to @elipousson for #700.
+  - Column widths account for indentation and spanning labels. Thanks to @tomasrei for #695.
+  - `style_tt(alignv = )` keeps horizontal alignment in figures. Thanks to @elipousson for #700.
   - `format_tt(math = TRUE)` keeps missing values outside math mode so documents compile (#733).
-  - In Quarto, `tt(caption = )` is kept unless the chunk has a `tbl-` label or a `tbl-cap` option.
-  - Removed the Quarto version check.
-* `plot_vector()` returns one result per image in Markdown.
-* Fixed COPYRIGHTS file.
+  - In Quarto, `tt(caption = )` is kept unless the chunk has a `tbl-` label or `tbl-cap` option.
+
+## 0.19.0
+
+* `format_tt(quarto = TRUE)` no longer adds `NA` rows to tables with row groups, and now also applies to headers, captions, notes and group labels. Thanks to @andrewheiss for #685.
+* Skip a test that wrote to the install directory on CRAN.
 
 ## 0.18.0
 
