@@ -13,7 +13,7 @@ block[ // start block
   #let style-array = ( 
     // tinytable cell style after
     (align: center + horizon,),
-    (align: horizon,),
+    (align: left + horizon,),
   )
 
   // Helper function to get cell style

@@ -8,6 +8,15 @@ tab <- tt(head(iris), caption = "A caption") |> save_tt("typst")
 expect_true(grepl("kind: table", tab, fixed = TRUE))
 expect_false(grepl("supplement:", tab, fixed = TRUE))
 
+# Issue #700: a figure centers cells unless the horizontal axis is specified.
+tab <- tt(data.frame(a = 1, b = 2, c = 3)) |>
+  style_tt(i = 0, j = 2:3, align = "cr") |>
+  style_tt(i = 0, alignv = "b") |>
+  save_tt("typst")
+for (align in c("left", "center", "right")) {
+  expect_true(grepl(paste0("align: ", align, " + bottom"), tab, fixed = TRUE))
+}
+
 # semi complicated
 tab <- tt(mtcars[1:4, 1:5], caption = "Hello World") |>
   group_tt(j = list("Group 1" = 4:5, "Group 2" = 2:3)) |>
