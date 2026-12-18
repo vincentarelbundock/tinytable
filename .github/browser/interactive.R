@@ -49,3 +49,13 @@ options(knitr.in.progress = TRUE)
 writeLines(c("<!doctype html>",
   save_tt(theme_html(full, portable = TRUE), "html"),
   save_tt(theme_html(grouped, portable = TRUE), "html")), file.path(dir, "both.html"))
+
+# Pass a lazy table through Quarto's HTML serializer without requiring knitr.
+labels <- rep(c(rep("a > b", 10), rep("longer\u00a0label", 10)), 6)
+encoded <- tt(data.frame(id = 1:120, label = labels)) |>
+  theme_html(portable = TRUE) |>
+  interactive_tt(pagination = 10)
+writeLines(c(
+  "---", "format:", "  html:", "    embed-resources: true", "---", "",
+  "```{=html}", save_tt(encoded, "html"), "```"
+), file.path(out, "encoded.qmd"))
