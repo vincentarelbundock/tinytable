@@ -2,6 +2,8 @@
 
 ## Development
 
+* HTML and Bootstrap tables now adapt default rule colors and striped backgrounds to light and dark documents. Supplying a class such as `tinytable-striped` alone now retains the base table styles.
+
 * Typst: `style_tt(alignv = )` now keeps cells left-aligned inside figures unless `align` specifies another horizontal alignment. Thanks to @elipousson for Issue #700.
 * Standalone Bootstrap and Tabulator tables now embed their built-in dependencies with `portable = TRUE`. Downloads are cached for the R session, with a warning if a link is needed instead. Linked tables use exact library versions. Bootstrap loads once, and Tabulator uses its own SVG checkmarks and crosses instead of Font Awesome.
 

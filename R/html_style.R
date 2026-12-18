@@ -3,20 +3,9 @@
 # CSS Utility Layer
 # =============================================================================
 
-#' Get default line color for HTML output
-#'
-#' Returns CSS variable reference for HTML tinytable engine,
-#' otherwise returns "black". When using custom CSS with the tinytable
-#' engine, users should define --tt-line-color in their CSS.
-#'
-#' @param x A tinytable object
-#' @return Character string: "var(--tt-line-color)" or "black"
-#' @keywords internal
-#' @noRd
+# HTML engines that use the tinytable stylesheet share its default rules.
 get_default_line_color <- function(x) {
-  use_css_var <- identical(x@output, "html") &&
-                 identical(x@html_engine, "tinytable")
-  if (use_css_var) {
+  if (identical(x@output, "html") && x@html_engine %in% c("tinytable", "bootstrap")) {
     "var(--tt-line-color)"
   } else if (identical(x@output, "typst")) {
     # NULL leaves the paint out of the Typst stroke, so the document's own

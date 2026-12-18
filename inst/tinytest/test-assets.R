@@ -96,3 +96,22 @@ old <- options(tinytable_html_mathjax = TRUE)
 expect_warning(save_tt(theme_html(x, portable = TRUE), "html"), "MathJax requires network")
 expect_true(grepl("mathjax@4.1.3/", save_tt(x, "html"), fixed = TRUE))
 options(old)
+
+# A variant name alone must not suppress the base class.
+for (cl in c("tinytable-striped", "tinytable-sm tinytable-hover", "tinytable tinytable-bordered")) {
+  html <- save_tt(theme_html(x, class = cl), "html")
+  expected <- if (startsWith(cl, "tinytable ")) cl else paste("tinytable", cl)
+  expect_true(grepl(paste0('class="', expected, '"'), html, fixed = TRUE))
+}
+
+for (engine in c("tinytable", "bootstrap")) {
+  tab <- theme_html(x, engine = engine) |>
+    theme_striped() |>
+    style_tt(i = 1, j = 1, line = "b", line_color = "black", background = "#ededed") |>
+    style_tt(i = 1, j = 2, line = "l")
+  html <- save_tt(tab, "html")
+  expect_true(grepl("--line-color-left: var(--tt-line-color)", html, fixed = TRUE))
+  expect_true(grepl("--line-color-bottom: black", html, fixed = TRUE))
+  expect_true(grepl("background-color: #ededed", html, fixed = TRUE))
+  expect_true(grepl("background-color: var(--tt-striped-bg", html, fixed = TRUE))
+}

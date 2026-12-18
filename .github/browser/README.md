@@ -9,6 +9,8 @@ The fixtures include a historical document from before asset pinning, new
 linked and portable tables, and two Quarto documents with multiple tables.
 Building the portable Bootstrap and Tabulator fixtures requires jsDelivr access.
 The browser rejects all network dependencies for portable pages.
+The toggle fixture switches between Flatly and Darkly and checks default rules,
+stripes, explicit colors and padding after each change.
 Each page runs with light and dark browser preferences. The tests change
 the host colors after load and check the computed styles and cell structure.
 Requests for the expected CDN URLs use the corresponding checked-in files.

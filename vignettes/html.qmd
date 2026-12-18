@@ -20,6 +20,12 @@ options(tinytable_tt_digits = 3)
 x <- mtcars[1:4, 1:5]
 ```
 
+## Light and dark documents
+
+By default, HTML tables inherit the surrounding text color. In Quarto and Bootstrap, rules follow the Bootstrap body color. Elsewhere they follow the cell text color. Use `style_tt(line_color = ...)` to set a specific rule color.
+
+`theme_striped()` uses a translucent gray in HTML so that the page background shows through. Apply `style_tt()` after `theme_striped()` to give selected cells their own backgrounds. Explicit colors stay fixed when readers switch themes.
+
 ## `tinytable` subclasses
 
 The `tinytable` package comes with built-in CSS subclasses that provide Bootstrap-style functionality without requiring the Bootstrap framework. These subclasses can be applied using `theme_html()` with the `class` argument.
@@ -41,7 +47,7 @@ tt(x) |> theme_html(class = "tinytable tinytable-bordered")
 ### Striped rows (`tinytable-striped`)
 
 ```{r, eval = knitr::is_html_output()}
-tt(x) |> theme_html(class = "tinytable tinytable-striped")
+tt(x) |> theme_html(class = "tinytable-striped")
 ```
 
 ### Hover effects (`tinytable-hover`)

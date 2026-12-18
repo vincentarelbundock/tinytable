@@ -20,7 +20,7 @@ def check(page, case, mode):
     # Older documents load frozen paths. New ones must use the exact revision.
     portable = case in ("portable", "bootstrap", "tabulator")
     legacy = case == "legacy"
-    quarto = case in ("flatly", "darkly")
+    quarto = case in ("flatly", "darkly", "toggle")
     prefix = "main/inst/" if legacy else f"{revision}/inst/assets/"
     folder = Path("inst") if legacy else Path("inst/assets")
     assets = {
@@ -74,17 +74,60 @@ def check(page, case, mode):
 
     assert first.get_attribute("rowspan") == "2"
     assert table.locator("tbody tr").nth(1).locator("td").all_text_contents() == ["2"]
-    assert first.evaluate("""e => {
-        const s = getComputedStyle(e);
-        return [s.color, s.backgroundColor, s.fontWeight];
-    }""") == ["rgb(255, 255, 255)", "rgb(18, 52, 86)", "700"]
-    rule = table.locator("tbody td").last.evaluate("""e => {
-        const s = getComputedStyle(e, "::after");
-        return [s.borderBottomColor, parseFloat(s.borderBottomWidth)];
+
+    # Compare with the engine's own serialization of fractional alpha.
+    overlay = page.evaluate("""() => {
+        const probe = document.createElement("div");
+        probe.style.backgroundColor = "rgba(128,128,128,.14)";
+        document.body.append(probe);
+        const color = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return color;
     }""")
-    assert rule[0] == "rgb(34, 85, 187)" and rule[1] > 0, rule
+
+    def check_styles():
+        host = page.locator("body").evaluate("e => getComputedStyle(e).color")
+        assert first.evaluate("""e => {
+            const s = getComputedStyle(e);
+            return [s.color, s.backgroundColor, s.fontWeight];
+        }""") == ["rgb(255, 255, 255)", "rgb(18, 52, 86)", "700"]
+        rule = table.locator("tbody td").last.evaluate("""e => {
+            const s = getComputedStyle(e, "::after");
+            return [s.borderBottomColor, parseFloat(s.borderBottomWidth)];
+        }""")
+        assert rule[0] == "rgb(34, 85, 187)" and rule[1] > 0, rule
+        stripe = table.locator("tbody tr").last.locator("td").first
+        assert stripe.evaluate("""e => {
+            const s = getComputedStyle(e, "::after");
+            return [s.borderBottomColor, getComputedStyle(e).backgroundColor];
+        }""") == [host, overlay]
+        if case == "toggle":
+            orange = tables.last.locator("tbody td").last
+            assert orange.evaluate("""e => {
+                const s = getComputedStyle(e);
+                return [s.color, getComputedStyle(e, "::after").borderBottomColor,
+                        getComputedStyle(e.parentNode).backgroundColor, parseFloat(s.paddingLeft) > 1];
+            }""") == ["rgb(255, 165, 0)", host, overlay, True]
+
+    check_styles()
+    if case == "toggle":
+        for theme in ("dark", "light"):
+            page.locator(".quarto-color-scheme-toggle").first.click()
+            page.wait_for_function(
+                "t => document.body.classList.contains('quarto-' + t)", arg=theme
+            )
+            page.wait_for_function(
+                "t => getComputedStyle(document.body).backgroundColor === (t === 'dark' ? 'rgb(34, 34, 34)' : 'rgb(255, 255, 255)')",
+                arg=theme,
+            )
+            check_styles()
+        assert not errors, errors
+        return
 
     if case == "bootstrap":
+        for theme in ("dark", "light"):
+            page.evaluate("t => document.documentElement.dataset.bsTheme = t", theme)
+            check_styles()
         assert page.evaluate("bootstrap.Tooltip.VERSION") == "5.3.8"
         assert table.evaluate(
             "e => getComputedStyle(e).getPropertyValue('--bs-table-bg')"
@@ -109,6 +152,8 @@ def check(page, case, mode):
             [fg, bg],
         )
         check_color()
+        if not quarto:
+            check_styles()
     assert not errors, errors
 
 
@@ -120,6 +165,7 @@ with sync_playwright() as pw:
         "portable",
         "bootstrap",
         "tabulator",
+        "toggle",
         "flatly",
         "darkly",
         "legacy",
