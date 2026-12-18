@@ -147,6 +147,9 @@ setMethod("finalize", "tinytable_docx", function(x, ...) {
     if (length(label) && nzchar(label)) note <- paste0("\001", label, "\002 ", note)
     parts <- c(parts, docx_paragraph(note, s))
   }
-  x@table_string <- paste(parts, collapse = "\n")
+  xml <- paste(parts, collapse = "\n")
+  # Only a knitted document passes through Pandoc to resolve citations.
+  if (!isTRUE(attr(x, "docx_pandoc"))) xml <- docx_literal_citations(xml)
+  x@table_string <- xml
   x
 })
