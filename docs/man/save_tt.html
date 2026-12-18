@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -12,10 +12,13 @@
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -68,7 +71,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../man/theme_html.html" rel="next">
+<link href="../man/theme_docx.html" rel="next">
 <link href="../man/plot_tt.html" rel="prev">
 <link href="../favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
@@ -77,10 +80,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-4e5466e430b1db38349d513585fd1d59.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-eec68b17241c1efd3eae2de50d816e3e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-b7e6eda410c8cdd4beeb41c71602fc7a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-80cea8fd26cb860b62981bb181f88914.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -167,6 +170,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">HTML customization</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../vignettes/word.html">
+ <span class="dropdown-text">Microsoft Word <code>.docx</code></span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../vignettes/notebooks.html">
  <span class="dropdown-text">Notebooks</span></a>
   </li>  
@@ -191,6 +198,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="../vignettes/tinytable_tutorial_typst.pdf"> 
 <span class="menu-text">Tutorial (Typst)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../vignettes/tinytable-manual.docx"> 
+<span class="menu-text">Tutorial (Word)</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../vignettes/gallery.html"> 
@@ -282,6 +293,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../vignettes/word.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Microsoft Word</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../vignettes/notebooks.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Notebooks</span></a>
   </div>
@@ -326,7 +343,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../vignettes/word.html" class="sidebar-item-text sidebar-link">
+  <a href="../vignettes/tinytable-manual.docx" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Tutorial (Word)</span></a>
   </div>
 </li>
@@ -390,6 +407,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           </a> 
       </div>
       <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_docx.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_docx</code></span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../man/theme_html.html" class="sidebar-item-text sidebar-link">
@@ -585,6 +608,9 @@ The tinytable object to be saved.
 <p>If <code>output</code> is "markdown", "latex", "html", or "typst", the table is returned in a string as an <code>R</code> object.</p>
 </li>
 <li>
+<p>If <code>output</code> is "docx", return a WordprocessingML fragment. Use a .docx file path to create a document with embedded images.</p>
+</li>
+<li>
 <p>If <code>output</code> is "dataframe", the formatted table is returned as a data frame.</p>
 </li>
 <li>
@@ -621,6 +647,9 @@ A logical value indicating whether to overwrite an existing file.
 </li>
 <li>
 <p><code>.html</code> self-contained files and <code>theme_typst(portable = TRUE)</code> require the <code>base64enc</code> package.</p>
+</li>
+<li>
+<p>Standalone <code>.docx</code> files use the system <code>zip</code> command via <code>utils::zip()</code> or the optional <code>zip</code> package. Pandoc is unnecessary for standalone Word export.</p>
 </li>
 </ul>
 </section>
@@ -672,6 +701,20 @@ Default values for function arguments
 </li>
 </ul>
 <h5 class="anchored">
+Printing
+</h5>
+<ul>
+<li>
+<p><code>tinytable_print_output</code>: Default output format when a table is printed, e.g.&nbsp;<code>“html”</code>, <code>“markdown”</code>, <code>“latex”</code>, <code>“typst”</code>, or <code>“dataframe”</code>. See <code>?print.tinytable</code>.</p>
+</li>
+<li>
+<p><code>tinytable_tempdir</code>: Directory where temporary HTML files are written when previewing tables in the viewer or browser.</p>
+</li>
+<li>
+<p><code>tinytable_print_rstudio_notebook</code>: How HTML tables are displayed when printed from a code chunk in a Quarto or R Markdown document in RStudio. <code>“auto”</code> (default) displays them inline below the chunk, or in the viewer pane when chunk output is sent to the console. <code>“inline”</code> always displays them inline. <code>“viewer”</code> always opens the viewer pane.</p>
+</li>
+</ul>
+<h5 class="anchored">
 Quarto
 </h5>
 <p>The <code>format_tt(quarto=TRUE)</code> argument enables Quarto data processing with some limitations:</p>
@@ -681,6 +724,12 @@ Quarto
 </li>
 <li>
 <p>Quarto processing may conflict with <code>tinytable</code> styling/formatting</p>
+</li>
+<li>
+<p><code>quarto=TRUE</code> should not be combined with <code>markdown=TRUE</code>. Quarto hands the cell content to Pandoc, which renders the markdown itself. Pre-rendering the markdown in <code>tinytable</code> feeds HTML back to Pandoc and inserts spurious line breaks.</p>
+</li>
+<li>
+<p>In HTML, cell content is wrapped in a <code style="white-space: pre;">&lt;span&gt;</code>, which cannot legally hold block-level elements. Pandoc thus flattens block content such as bulleted lists to inline elements: list markers are dropped and block boundaries become <code style="white-space: pre;">&lt;br&gt;</code>. See below for a workaround.</p>
 </li>
 </ol>
 <p>Options:</p>
@@ -694,6 +743,20 @@ Quarto
 <pre>x &lt;- data.frame(Math = "x^2^", Citation = "@Lovelace1842")
 fn &lt;- function(z) sprintf("&lt;span data-qmd='%s'&gt;&lt;/span&gt;", z)
 tt(x) |&gt; format_tt(i = 1, fn = fn)
+</pre>
+</div>
+<p>To render block-level markdown such as bulleted lists, emit a <code style="white-space: pre;">&lt;div&gt;</code> instead of a <code style="white-space: pre;">&lt;span&gt;</code>:</p>
+<div class="sourceCode r">
+<pre>options(tinytable_quarto_disable_processing = FALSE)
+
+x &lt;- data.frame(Thing = "Apple", Values = "- 50\n- 60\n- 70")
+div_it &lt;- function(z) sprintf('&lt;div data-qmd="%s"&gt;&lt;/div&gt;', z)
+tt(x) |&gt; format_tt(j = 2, fn = div_it, output = "html")
+</pre>
+</div>
+<p>A <code style="white-space: pre;">&lt;div&gt;</code> wraps cell content in <code style="white-space: pre;">&lt;p&gt;</code> or <code style="white-space: pre;">&lt;ul&gt;</code> tags, which carry a bottom margin. Add this to the document to keep cells tight:</p>
+<div class="sourceCode html">
+<pre>&lt;style&gt;.table td &gt; :last-child { margin-bottom: 0; }&lt;/style&gt;
 </pre>
 </div>
 <p>For more details on Quarto table processing: https://quarto.org/docs/authoring/tables.html#disabling-quarto-table-processing</p>
@@ -1126,8 +1189,8 @@ tt(x) |&gt; format_tt(i = 1, fn = fn)
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../man/theme_html.html" class="pagination-link" aria-label="`theme_html`">
-        <span class="nav-page-text"><code>theme_html</code></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../man/theme_docx.html" class="pagination-link" aria-label="`theme_docx`">
+        <span class="nav-page-text"><code>theme_docx</code></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

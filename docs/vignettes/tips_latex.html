@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -12,10 +12,13 @@
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -75,10 +78,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-4e5466e430b1db38349d513585fd1d59.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-eec68b17241c1efd3eae2de50d816e3e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-b7e6eda410c8cdd4beeb41c71602fc7a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-80cea8fd26cb860b62981bb181f88914.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -165,6 +168,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">HTML customization</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../vignettes/word.html">
+ <span class="dropdown-text">Microsoft Word <code>.docx</code></span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../vignettes/notebooks.html">
  <span class="dropdown-text">Notebooks</span></a>
   </li>  
@@ -189,6 +196,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="../vignettes/tinytable_tutorial_typst.pdf"> 
 <span class="menu-text">Tutorial (Typst)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../vignettes/tinytable-manual.docx"> 
+<span class="menu-text">Tutorial (Word)</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../vignettes/gallery.html"> 
@@ -280,6 +291,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../vignettes/word.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Microsoft Word</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../vignettes/notebooks.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Notebooks</span></a>
   </div>
@@ -324,7 +341,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../vignettes/word.html" class="sidebar-item-text sidebar-link">
+  <a href="../vignettes/tinytable-manual.docx" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Tutorial (Word)</span></a>
   </div>
 </li>
@@ -388,6 +405,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           </a> 
       </div>
       <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_docx.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_docx</code></span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../man/theme_html.html" class="sidebar-item-text sidebar-link">
@@ -635,69 +658,45 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>tab</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_emrocgkk8q30p8otgehs = TinyTable.createTableFunctions("tinytable_emrocgkk8q30p8otgehs");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '2', j: 2 } ], css_id: 'tinytable_css_5rjq3vmng7v4bjysrm0g',}, 
-          { positions: [ { i: '1', j: 2 } ], css_id: 'tinytable_css_5uw8g797hpwhuz6zvbds',}, 
-          { positions: [ { i: '0', j: 2 } ], css_id: 'tinytable_css_mihxfcvavuqcc0sdf1ax',}, 
-          { positions: [ { i: '2', j: 1 } ], css_id: 'tinytable_css_gj8g82fb7ty3row4agc4',}, 
-          { positions: [ { i: '1', j: 1 } ], css_id: 'tinytable_css_9zr99d43mlwbas30iqoc',}, 
-          { positions: [ { i: '0', j: 1 } ], css_id: 'tinytable_css_27kmnr0pcv6abqqagpky',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_emrocgkk8q30p8otgehs.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_kkmz1xrg2qrodc7vz255");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_emrocgkk8q30p8otgehs td.tinytable_css_5rjq3vmng7v4bjysrm0g, #tinytable_emrocgkk8q30p8otgehs th.tinytable_css_5rjq3vmng7v4bjysrm0g {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; width: 40%; }
-    #tinytable_emrocgkk8q30p8otgehs td.tinytable_css_5uw8g797hpwhuz6zvbds, #tinytable_emrocgkk8q30p8otgehs th.tinytable_css_5uw8g797hpwhuz6zvbds { text-align: center; width: 40%; }
-    #tinytable_emrocgkk8q30p8otgehs td.tinytable_css_mihxfcvavuqcc0sdf1ax, #tinytable_emrocgkk8q30p8otgehs th.tinytable_css_mihxfcvavuqcc0sdf1ax {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; width: 40%; }
-    #tinytable_emrocgkk8q30p8otgehs td.tinytable_css_gj8g82fb7ty3row4agc4, #tinytable_emrocgkk8q30p8otgehs th.tinytable_css_gj8g82fb7ty3row4agc4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; width: 60%; }
-    #tinytable_emrocgkk8q30p8otgehs td.tinytable_css_9zr99d43mlwbas30iqoc, #tinytable_emrocgkk8q30p8otgehs th.tinytable_css_9zr99d43mlwbas30iqoc { width: 60%; }
-    #tinytable_emrocgkk8q30p8otgehs td.tinytable_css_27kmnr0pcv6abqqagpky, #tinytable_emrocgkk8q30p8otgehs th.tinytable_css_27kmnr0pcv6abqqagpky {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; width: 60%; }
+    #tinytable_kkmz1xrg2qrodc7vz255 td.tinytable_css_1, #tinytable_kkmz1xrg2qrodc7vz255 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; width: 40%; }
+    #tinytable_kkmz1xrg2qrodc7vz255 td.tt-s2, #tinytable_kkmz1xrg2qrodc7vz255 th.tt-s2 { position: relative; text-align: center; width: 40%; }
+    #tinytable_kkmz1xrg2qrodc7vz255 td.tinytable_css_3, #tinytable_kkmz1xrg2qrodc7vz255 th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; width: 40%; }
+    #tinytable_kkmz1xrg2qrodc7vz255 td.tinytable_css_4, #tinytable_kkmz1xrg2qrodc7vz255 th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; width: 60%; }
+    #tinytable_kkmz1xrg2qrodc7vz255 td.tt-s5, #tinytable_kkmz1xrg2qrodc7vz255 th.tt-s5 { position: relative; width: 60%; }
+    #tinytable_kkmz1xrg2qrodc7vz255 td.tinytable_css_6, #tinytable_kkmz1xrg2qrodc7vz255 th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; width: 60%; }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_emrocgkk8q30p8otgehs" style="table-layout: fixed; width: 50%; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_kkmz1xrg2qrodc7vz255" style="table-layout: fixed; width: 50%; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">A</th>
-                <th scope="col" data-row="0" data-col="2">B</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_6">A</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_3">B</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1"><p>Blah <em>blah</em> blah</p>
+                <tr><td data-row="1" data-col="1" class="tt-s5"><p>Blah <em>blah</em> blah</p>
 <ul>
 <li>Thing 1</li>
 <li>Thing 2</li>
-</ul></td>
-                  <td data-row="1" data-col="2">6%</td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1"><p>Blah <em>blah</em> blah</p>
+</ul></td><td data-row="1" data-col="2" class="tt-s2">6%</td></tr>
+                <tr><td data-row="2" data-col="1" class="tinytable_css_4"><p>Blah <em>blah</em> blah</p>
 <ul>
 <li>Thing 1</li>
 <li>Thing 2</li>
-</ul></td>
-                  <td data-row="2" data-col="2">$5.29</td>
-                </tr>
+</ul></td><td data-row="2" data-col="2" class="tinytable_css_1">$5.29</td></tr>
         </tbody>
       </table>
     </div>
@@ -719,9 +718,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>```{r}</span>
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>library(tinytable)</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>library(magrittr)</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>tt(head(iris), notes = "Blah blah")</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>```</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>tt(head(iris), notes = "Blah blah")</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>```</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="beamer" class="level3">
 <h3 class="anchored" data-anchor-id="beamer">Beamer</h3>
@@ -819,209 +817,57 @@ mpg &amp; cyl &amp; disp &amp; hp &amp; drat &amp; wt &amp; qsec &amp; vs &amp; 
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(tmp) <span class="sc">|&gt;</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_latex</span>(<span class="at">resize_direction =</span> <span class="st">"down"</span>, <span class="at">placement =</span> <span class="st">"H"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_4xz6p9w6ow0bij7czz66 = TinyTable.createTableFunctions("tinytable_4xz6p9w6ow0bij7czz66");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '6', j: 1 }, { i: '6', j: 2 }, { i: '6', j: 3 }, { i: '6', j: 4 }, { i: '6', j: 5 }, { i: '6', j: 6 }, { i: '6', j: 7 }, { i: '6', j: 8 }, { i: '6', j: 9 }, { i: '6', j: 10 }, { i: '6', j: 11 }, { i: '6', j: 12 }, { i: '6', j: 13 }, { i: '6', j: 14 }, { i: '6', j: 15 }, { i: '6', j: 16 }, { i: '6', j: 17 }, { i: '6', j: 18 }, { i: '6', j: 19 }, { i: '6', j: 20 }, { i: '6', j: 21 }, { i: '6', j: 22 } ], css_id: 'tinytable_css_xhsitlhrtrx7km2oqqua',}, 
-          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 }, { i: '0', j: 5 }, { i: '0', j: 6 }, { i: '0', j: 7 }, { i: '0', j: 8 }, { i: '0', j: 9 }, { i: '0', j: 10 }, { i: '0', j: 11 }, { i: '0', j: 12 }, { i: '0', j: 13 }, { i: '0', j: 14 }, { i: '0', j: 15 }, { i: '0', j: 16 }, { i: '0', j: 17 }, { i: '0', j: 18 }, { i: '0', j: 19 }, { i: '0', j: 20 }, { i: '0', j: 21 }, { i: '0', j: 22 } ], css_id: 'tinytable_css_j17zaalcihqurgaqlwih',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_4xz6p9w6ow0bij7czz66.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_tbbmip9j05mv8iq78za9");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_4xz6p9w6ow0bij7czz66 td.tinytable_css_xhsitlhrtrx7km2oqqua, #tinytable_4xz6p9w6ow0bij7czz66 th.tinytable_css_xhsitlhrtrx7km2oqqua {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_4xz6p9w6ow0bij7czz66 td.tinytable_css_j17zaalcihqurgaqlwih, #tinytable_4xz6p9w6ow0bij7czz66 th.tinytable_css_j17zaalcihqurgaqlwih {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_tbbmip9j05mv8iq78za9 td.tinytable_css_1, #tinytable_tbbmip9j05mv8iq78za9 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_tbbmip9j05mv8iq78za9 td.tinytable_css_2, #tinytable_tbbmip9j05mv8iq78za9 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_4xz6p9w6ow0bij7czz66" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_tbbmip9j05mv8iq78za9" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">mpg</th>
-                <th scope="col" data-row="0" data-col="2">cyl</th>
-                <th scope="col" data-row="0" data-col="3">disp</th>
-                <th scope="col" data-row="0" data-col="4">hp</th>
-                <th scope="col" data-row="0" data-col="5">drat</th>
-                <th scope="col" data-row="0" data-col="6">wt</th>
-                <th scope="col" data-row="0" data-col="7">qsec</th>
-                <th scope="col" data-row="0" data-col="8">vs</th>
-                <th scope="col" data-row="0" data-col="9">am</th>
-                <th scope="col" data-row="0" data-col="10">gear</th>
-                <th scope="col" data-row="0" data-col="11">carb</th>
-                <th scope="col" data-row="0" data-col="12">mpg</th>
-                <th scope="col" data-row="0" data-col="13">cyl</th>
-                <th scope="col" data-row="0" data-col="14">disp</th>
-                <th scope="col" data-row="0" data-col="15">hp</th>
-                <th scope="col" data-row="0" data-col="16">drat</th>
-                <th scope="col" data-row="0" data-col="17">wt</th>
-                <th scope="col" data-row="0" data-col="18">qsec</th>
-                <th scope="col" data-row="0" data-col="19">vs</th>
-                <th scope="col" data-row="0" data-col="20">am</th>
-                <th scope="col" data-row="0" data-col="21">gear</th>
-                <th scope="col" data-row="0" data-col="22">carb</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">mpg</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2">cyl</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_2">disp</th>
+                <th scope="col" data-row="0" data-col="4" class="tinytable_css_2">hp</th>
+                <th scope="col" data-row="0" data-col="5" class="tinytable_css_2">drat</th>
+                <th scope="col" data-row="0" data-col="6" class="tinytable_css_2">wt</th>
+                <th scope="col" data-row="0" data-col="7" class="tinytable_css_2">qsec</th>
+                <th scope="col" data-row="0" data-col="8" class="tinytable_css_2">vs</th>
+                <th scope="col" data-row="0" data-col="9" class="tinytable_css_2">am</th>
+                <th scope="col" data-row="0" data-col="10" class="tinytable_css_2">gear</th>
+                <th scope="col" data-row="0" data-col="11" class="tinytable_css_2">carb</th>
+                <th scope="col" data-row="0" data-col="12" class="tinytable_css_2">mpg</th>
+                <th scope="col" data-row="0" data-col="13" class="tinytable_css_2">cyl</th>
+                <th scope="col" data-row="0" data-col="14" class="tinytable_css_2">disp</th>
+                <th scope="col" data-row="0" data-col="15" class="tinytable_css_2">hp</th>
+                <th scope="col" data-row="0" data-col="16" class="tinytable_css_2">drat</th>
+                <th scope="col" data-row="0" data-col="17" class="tinytable_css_2">wt</th>
+                <th scope="col" data-row="0" data-col="18" class="tinytable_css_2">qsec</th>
+                <th scope="col" data-row="0" data-col="19" class="tinytable_css_2">vs</th>
+                <th scope="col" data-row="0" data-col="20" class="tinytable_css_2">am</th>
+                <th scope="col" data-row="0" data-col="21" class="tinytable_css_2">gear</th>
+                <th scope="col" data-row="0" data-col="22" class="tinytable_css_2">carb</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">21.0</td>
-                  <td data-row="1" data-col="2">6</td>
-                  <td data-row="1" data-col="3">160</td>
-                  <td data-row="1" data-col="4">110</td>
-                  <td data-row="1" data-col="5">3.90</td>
-                  <td data-row="1" data-col="6">2.620</td>
-                  <td data-row="1" data-col="7">16.46</td>
-                  <td data-row="1" data-col="8">0</td>
-                  <td data-row="1" data-col="9">1</td>
-                  <td data-row="1" data-col="10">4</td>
-                  <td data-row="1" data-col="11">4</td>
-                  <td data-row="1" data-col="12">21.0</td>
-                  <td data-row="1" data-col="13">6</td>
-                  <td data-row="1" data-col="14">160</td>
-                  <td data-row="1" data-col="15">110</td>
-                  <td data-row="1" data-col="16">3.90</td>
-                  <td data-row="1" data-col="17">2.620</td>
-                  <td data-row="1" data-col="18">16.46</td>
-                  <td data-row="1" data-col="19">0</td>
-                  <td data-row="1" data-col="20">1</td>
-                  <td data-row="1" data-col="21">4</td>
-                  <td data-row="1" data-col="22">4</td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1">21.0</td>
-                  <td data-row="2" data-col="2">6</td>
-                  <td data-row="2" data-col="3">160</td>
-                  <td data-row="2" data-col="4">110</td>
-                  <td data-row="2" data-col="5">3.90</td>
-                  <td data-row="2" data-col="6">2.875</td>
-                  <td data-row="2" data-col="7">17.02</td>
-                  <td data-row="2" data-col="8">0</td>
-                  <td data-row="2" data-col="9">1</td>
-                  <td data-row="2" data-col="10">4</td>
-                  <td data-row="2" data-col="11">4</td>
-                  <td data-row="2" data-col="12">21.0</td>
-                  <td data-row="2" data-col="13">6</td>
-                  <td data-row="2" data-col="14">160</td>
-                  <td data-row="2" data-col="15">110</td>
-                  <td data-row="2" data-col="16">3.90</td>
-                  <td data-row="2" data-col="17">2.875</td>
-                  <td data-row="2" data-col="18">17.02</td>
-                  <td data-row="2" data-col="19">0</td>
-                  <td data-row="2" data-col="20">1</td>
-                  <td data-row="2" data-col="21">4</td>
-                  <td data-row="2" data-col="22">4</td>
-                </tr>
-                <tr>
-                  <td data-row="3" data-col="1">22.8</td>
-                  <td data-row="3" data-col="2">4</td>
-                  <td data-row="3" data-col="3">108</td>
-                  <td data-row="3" data-col="4">93</td>
-                  <td data-row="3" data-col="5">3.85</td>
-                  <td data-row="3" data-col="6">2.320</td>
-                  <td data-row="3" data-col="7">18.61</td>
-                  <td data-row="3" data-col="8">1</td>
-                  <td data-row="3" data-col="9">1</td>
-                  <td data-row="3" data-col="10">4</td>
-                  <td data-row="3" data-col="11">1</td>
-                  <td data-row="3" data-col="12">22.8</td>
-                  <td data-row="3" data-col="13">4</td>
-                  <td data-row="3" data-col="14">108</td>
-                  <td data-row="3" data-col="15">93</td>
-                  <td data-row="3" data-col="16">3.85</td>
-                  <td data-row="3" data-col="17">2.320</td>
-                  <td data-row="3" data-col="18">18.61</td>
-                  <td data-row="3" data-col="19">1</td>
-                  <td data-row="3" data-col="20">1</td>
-                  <td data-row="3" data-col="21">4</td>
-                  <td data-row="3" data-col="22">1</td>
-                </tr>
-                <tr>
-                  <td data-row="4" data-col="1">21.4</td>
-                  <td data-row="4" data-col="2">6</td>
-                  <td data-row="4" data-col="3">258</td>
-                  <td data-row="4" data-col="4">110</td>
-                  <td data-row="4" data-col="5">3.08</td>
-                  <td data-row="4" data-col="6">3.215</td>
-                  <td data-row="4" data-col="7">19.44</td>
-                  <td data-row="4" data-col="8">1</td>
-                  <td data-row="4" data-col="9">0</td>
-                  <td data-row="4" data-col="10">3</td>
-                  <td data-row="4" data-col="11">1</td>
-                  <td data-row="4" data-col="12">21.4</td>
-                  <td data-row="4" data-col="13">6</td>
-                  <td data-row="4" data-col="14">258</td>
-                  <td data-row="4" data-col="15">110</td>
-                  <td data-row="4" data-col="16">3.08</td>
-                  <td data-row="4" data-col="17">3.215</td>
-                  <td data-row="4" data-col="18">19.44</td>
-                  <td data-row="4" data-col="19">1</td>
-                  <td data-row="4" data-col="20">0</td>
-                  <td data-row="4" data-col="21">3</td>
-                  <td data-row="4" data-col="22">1</td>
-                </tr>
-                <tr>
-                  <td data-row="5" data-col="1">18.7</td>
-                  <td data-row="5" data-col="2">8</td>
-                  <td data-row="5" data-col="3">360</td>
-                  <td data-row="5" data-col="4">175</td>
-                  <td data-row="5" data-col="5">3.15</td>
-                  <td data-row="5" data-col="6">3.440</td>
-                  <td data-row="5" data-col="7">17.02</td>
-                  <td data-row="5" data-col="8">0</td>
-                  <td data-row="5" data-col="9">0</td>
-                  <td data-row="5" data-col="10">3</td>
-                  <td data-row="5" data-col="11">2</td>
-                  <td data-row="5" data-col="12">18.7</td>
-                  <td data-row="5" data-col="13">8</td>
-                  <td data-row="5" data-col="14">360</td>
-                  <td data-row="5" data-col="15">175</td>
-                  <td data-row="5" data-col="16">3.15</td>
-                  <td data-row="5" data-col="17">3.440</td>
-                  <td data-row="5" data-col="18">17.02</td>
-                  <td data-row="5" data-col="19">0</td>
-                  <td data-row="5" data-col="20">0</td>
-                  <td data-row="5" data-col="21">3</td>
-                  <td data-row="5" data-col="22">2</td>
-                </tr>
-                <tr>
-                  <td data-row="6" data-col="1">18.1</td>
-                  <td data-row="6" data-col="2">6</td>
-                  <td data-row="6" data-col="3">225</td>
-                  <td data-row="6" data-col="4">105</td>
-                  <td data-row="6" data-col="5">2.76</td>
-                  <td data-row="6" data-col="6">3.460</td>
-                  <td data-row="6" data-col="7">20.22</td>
-                  <td data-row="6" data-col="8">1</td>
-                  <td data-row="6" data-col="9">0</td>
-                  <td data-row="6" data-col="10">3</td>
-                  <td data-row="6" data-col="11">1</td>
-                  <td data-row="6" data-col="12">18.1</td>
-                  <td data-row="6" data-col="13">6</td>
-                  <td data-row="6" data-col="14">225</td>
-                  <td data-row="6" data-col="15">105</td>
-                  <td data-row="6" data-col="16">2.76</td>
-                  <td data-row="6" data-col="17">3.460</td>
-                  <td data-row="6" data-col="18">20.22</td>
-                  <td data-row="6" data-col="19">1</td>
-                  <td data-row="6" data-col="20">0</td>
-                  <td data-row="6" data-col="21">3</td>
-                  <td data-row="6" data-col="22">1</td>
-                </tr>
+                <tr><td data-row="1" data-col="1">21.0</td><td data-row="1" data-col="2">6</td><td data-row="1" data-col="3">160</td><td data-row="1" data-col="4">110</td><td data-row="1" data-col="5">3.90</td><td data-row="1" data-col="6">2.620</td><td data-row="1" data-col="7">16.46</td><td data-row="1" data-col="8">0</td><td data-row="1" data-col="9">1</td><td data-row="1" data-col="10">4</td><td data-row="1" data-col="11">4</td><td data-row="1" data-col="12">21.0</td><td data-row="1" data-col="13">6</td><td data-row="1" data-col="14">160</td><td data-row="1" data-col="15">110</td><td data-row="1" data-col="16">3.90</td><td data-row="1" data-col="17">2.620</td><td data-row="1" data-col="18">16.46</td><td data-row="1" data-col="19">0</td><td data-row="1" data-col="20">1</td><td data-row="1" data-col="21">4</td><td data-row="1" data-col="22">4</td></tr>
+                <tr><td data-row="2" data-col="1">21.0</td><td data-row="2" data-col="2">6</td><td data-row="2" data-col="3">160</td><td data-row="2" data-col="4">110</td><td data-row="2" data-col="5">3.90</td><td data-row="2" data-col="6">2.875</td><td data-row="2" data-col="7">17.02</td><td data-row="2" data-col="8">0</td><td data-row="2" data-col="9">1</td><td data-row="2" data-col="10">4</td><td data-row="2" data-col="11">4</td><td data-row="2" data-col="12">21.0</td><td data-row="2" data-col="13">6</td><td data-row="2" data-col="14">160</td><td data-row="2" data-col="15">110</td><td data-row="2" data-col="16">3.90</td><td data-row="2" data-col="17">2.875</td><td data-row="2" data-col="18">17.02</td><td data-row="2" data-col="19">0</td><td data-row="2" data-col="20">1</td><td data-row="2" data-col="21">4</td><td data-row="2" data-col="22">4</td></tr>
+                <tr><td data-row="3" data-col="1">22.8</td><td data-row="3" data-col="2">4</td><td data-row="3" data-col="3">108</td><td data-row="3" data-col="4">93</td><td data-row="3" data-col="5">3.85</td><td data-row="3" data-col="6">2.320</td><td data-row="3" data-col="7">18.61</td><td data-row="3" data-col="8">1</td><td data-row="3" data-col="9">1</td><td data-row="3" data-col="10">4</td><td data-row="3" data-col="11">1</td><td data-row="3" data-col="12">22.8</td><td data-row="3" data-col="13">4</td><td data-row="3" data-col="14">108</td><td data-row="3" data-col="15">93</td><td data-row="3" data-col="16">3.85</td><td data-row="3" data-col="17">2.320</td><td data-row="3" data-col="18">18.61</td><td data-row="3" data-col="19">1</td><td data-row="3" data-col="20">1</td><td data-row="3" data-col="21">4</td><td data-row="3" data-col="22">1</td></tr>
+                <tr><td data-row="4" data-col="1">21.4</td><td data-row="4" data-col="2">6</td><td data-row="4" data-col="3">258</td><td data-row="4" data-col="4">110</td><td data-row="4" data-col="5">3.08</td><td data-row="4" data-col="6">3.215</td><td data-row="4" data-col="7">19.44</td><td data-row="4" data-col="8">1</td><td data-row="4" data-col="9">0</td><td data-row="4" data-col="10">3</td><td data-row="4" data-col="11">1</td><td data-row="4" data-col="12">21.4</td><td data-row="4" data-col="13">6</td><td data-row="4" data-col="14">258</td><td data-row="4" data-col="15">110</td><td data-row="4" data-col="16">3.08</td><td data-row="4" data-col="17">3.215</td><td data-row="4" data-col="18">19.44</td><td data-row="4" data-col="19">1</td><td data-row="4" data-col="20">0</td><td data-row="4" data-col="21">3</td><td data-row="4" data-col="22">1</td></tr>
+                <tr><td data-row="5" data-col="1">18.7</td><td data-row="5" data-col="2">8</td><td data-row="5" data-col="3">360</td><td data-row="5" data-col="4">175</td><td data-row="5" data-col="5">3.15</td><td data-row="5" data-col="6">3.440</td><td data-row="5" data-col="7">17.02</td><td data-row="5" data-col="8">0</td><td data-row="5" data-col="9">0</td><td data-row="5" data-col="10">3</td><td data-row="5" data-col="11">2</td><td data-row="5" data-col="12">18.7</td><td data-row="5" data-col="13">8</td><td data-row="5" data-col="14">360</td><td data-row="5" data-col="15">175</td><td data-row="5" data-col="16">3.15</td><td data-row="5" data-col="17">3.440</td><td data-row="5" data-col="18">17.02</td><td data-row="5" data-col="19">0</td><td data-row="5" data-col="20">0</td><td data-row="5" data-col="21">3</td><td data-row="5" data-col="22">2</td></tr>
+                <tr><td data-row="6" data-col="1" class="tinytable_css_1">18.1</td><td data-row="6" data-col="2" class="tinytable_css_1">6</td><td data-row="6" data-col="3" class="tinytable_css_1">225</td><td data-row="6" data-col="4" class="tinytable_css_1">105</td><td data-row="6" data-col="5" class="tinytable_css_1">2.76</td><td data-row="6" data-col="6" class="tinytable_css_1">3.460</td><td data-row="6" data-col="7" class="tinytable_css_1">20.22</td><td data-row="6" data-col="8" class="tinytable_css_1">1</td><td data-row="6" data-col="9" class="tinytable_css_1">0</td><td data-row="6" data-col="10" class="tinytable_css_1">3</td><td data-row="6" data-col="11" class="tinytable_css_1">1</td><td data-row="6" data-col="12" class="tinytable_css_1">18.1</td><td data-row="6" data-col="13" class="tinytable_css_1">6</td><td data-row="6" data-col="14" class="tinytable_css_1">225</td><td data-row="6" data-col="15" class="tinytable_css_1">105</td><td data-row="6" data-col="16" class="tinytable_css_1">2.76</td><td data-row="6" data-col="17" class="tinytable_css_1">3.460</td><td data-row="6" data-col="18" class="tinytable_css_1">20.22</td><td data-row="6" data-col="19" class="tinytable_css_1">1</td><td data-row="6" data-col="20" class="tinytable_css_1">0</td><td data-row="6" data-col="21" class="tinytable_css_1">3</td><td data-row="6" data-col="22" class="tinytable_css_1">1</td></tr>
         </tbody>
       </table>
     </div>
@@ -1035,90 +881,40 @@ mpg &amp; cyl &amp; disp &amp; hp &amp; drat &amp; wt &amp; qsec &amp; vs &amp; 
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(<span class="fu">head</span>(iris), <span class="at">caption =</span> <span class="st">"Rotated table."</span>) <span class="sc">|&gt;</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_rotate</span>(<span class="at">angle =</span> <span class="dv">45</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_4lx6jmo51rxe0laue8m0 = TinyTable.createTableFunctions("tinytable_4lx6jmo51rxe0laue8m0");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '6', j: 1 }, { i: '6', j: 2 }, { i: '6', j: 3 }, { i: '6', j: 4 }, { i: '6', j: 5 } ], css_id: 'tinytable_css_javhoobo00iij2obn3u5',}, 
-          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 }, { i: '0', j: 5 } ], css_id: 'tinytable_css_bn0n7rj3r59k2mxc7xfg',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_4lx6jmo51rxe0laue8m0.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_ioq3r2f2ai8o6bkdpb7y");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_4lx6jmo51rxe0laue8m0 td.tinytable_css_javhoobo00iij2obn3u5, #tinytable_4lx6jmo51rxe0laue8m0 th.tinytable_css_javhoobo00iij2obn3u5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_4lx6jmo51rxe0laue8m0 td.tinytable_css_bn0n7rj3r59k2mxc7xfg, #tinytable_4lx6jmo51rxe0laue8m0 th.tinytable_css_bn0n7rj3r59k2mxc7xfg {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_ioq3r2f2ai8o6bkdpb7y td.tinytable_css_1, #tinytable_ioq3r2f2ai8o6bkdpb7y th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_ioq3r2f2ai8o6bkdpb7y td.tinytable_css_2, #tinytable_ioq3r2f2ai8o6bkdpb7y th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_4lx6jmo51rxe0laue8m0" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_ioq3r2f2ai8o6bkdpb7y" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         <caption>Rotated table.</caption>
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 1.3em 0;">Sepal.Length</div></th>
-                <th scope="col" data-row="0" data-col="2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 1.2em 0;">Sepal.Width</div></th>
-                <th scope="col" data-row="0" data-col="3"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 1.3em 0;">Petal.Length</div></th>
-                <th scope="col" data-row="0" data-col="4"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 1.2em 0;">Petal.Width</div></th>
-                <th scope="col" data-row="0" data-col="5"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.7em 0;">Species</div></th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 1.3em 0;">Sepal.Length</div></th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 1.2em 0;">Sepal.Width</div></th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 1.3em 0;">Petal.Length</div></th>
+                <th scope="col" data-row="0" data-col="4" class="tinytable_css_2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 1.2em 0;">Petal.Width</div></th>
+                <th scope="col" data-row="0" data-col="5" class="tinytable_css_2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.7em 0;">Species</div></th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">5.1</div></td>
-                  <td data-row="1" data-col="2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">3.5</div></td>
-                  <td data-row="1" data-col="3"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">1.4</div></td>
-                  <td data-row="1" data-col="4"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">0.2</div></td>
-                  <td data-row="1" data-col="5"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.6em 0;">setosa</div></td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">4.9</div></td>
-                  <td data-row="2" data-col="2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">3.0</div></td>
-                  <td data-row="2" data-col="3"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">1.4</div></td>
-                  <td data-row="2" data-col="4"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">0.2</div></td>
-                  <td data-row="2" data-col="5"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.6em 0;">setosa</div></td>
-                </tr>
-                <tr>
-                  <td data-row="3" data-col="1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">4.7</div></td>
-                  <td data-row="3" data-col="2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">3.2</div></td>
-                  <td data-row="3" data-col="3"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">1.3</div></td>
-                  <td data-row="3" data-col="4"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">0.2</div></td>
-                  <td data-row="3" data-col="5"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.6em 0;">setosa</div></td>
-                </tr>
-                <tr>
-                  <td data-row="4" data-col="1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">4.6</div></td>
-                  <td data-row="4" data-col="2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">3.1</div></td>
-                  <td data-row="4" data-col="3"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">1.5</div></td>
-                  <td data-row="4" data-col="4"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">0.2</div></td>
-                  <td data-row="4" data-col="5"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.6em 0;">setosa</div></td>
-                </tr>
-                <tr>
-                  <td data-row="5" data-col="1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">5.0</div></td>
-                  <td data-row="5" data-col="2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">3.6</div></td>
-                  <td data-row="5" data-col="3"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">1.4</div></td>
-                  <td data-row="5" data-col="4"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">0.2</div></td>
-                  <td data-row="5" data-col="5"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.6em 0;">setosa</div></td>
-                </tr>
-                <tr>
-                  <td data-row="6" data-col="1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">5.4</div></td>
-                  <td data-row="6" data-col="2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">3.9</div></td>
-                  <td data-row="6" data-col="3"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">1.7</div></td>
-                  <td data-row="6" data-col="4"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">0.4</div></td>
-                  <td data-row="6" data-col="5"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.6em 0;">setosa</div></td>
-                </tr>
+                <tr><td data-row="1" data-col="1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">5.1</div></td><td data-row="1" data-col="2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">3.5</div></td><td data-row="1" data-col="3"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">1.4</div></td><td data-row="1" data-col="4"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">0.2</div></td><td data-row="1" data-col="5"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.6em 0;">setosa</div></td></tr>
+                <tr><td data-row="2" data-col="1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">4.9</div></td><td data-row="2" data-col="2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">3.0</div></td><td data-row="2" data-col="3"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">1.4</div></td><td data-row="2" data-col="4"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">0.2</div></td><td data-row="2" data-col="5"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.6em 0;">setosa</div></td></tr>
+                <tr><td data-row="3" data-col="1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">4.7</div></td><td data-row="3" data-col="2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">3.2</div></td><td data-row="3" data-col="3"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">1.3</div></td><td data-row="3" data-col="4"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">0.2</div></td><td data-row="3" data-col="5"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.6em 0;">setosa</div></td></tr>
+                <tr><td data-row="4" data-col="1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">4.6</div></td><td data-row="4" data-col="2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">3.1</div></td><td data-row="4" data-col="3"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">1.5</div></td><td data-row="4" data-col="4"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">0.2</div></td><td data-row="4" data-col="5"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.6em 0;">setosa</div></td></tr>
+                <tr><td data-row="5" data-col="1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">5.0</div></td><td data-row="5" data-col="2"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">3.6</div></td><td data-row="5" data-col="3"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">1.4</div></td><td data-row="5" data-col="4"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">0.2</div></td><td data-row="5" data-col="5"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.6em 0;">setosa</div></td></tr>
+                <tr><td data-row="6" data-col="1" class="tinytable_css_1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">5.4</div></td><td data-row="6" data-col="2" class="tinytable_css_1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">3.9</div></td><td data-row="6" data-col="3" class="tinytable_css_1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">1.7</div></td><td data-row="6" data-col="4" class="tinytable_css_1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.3em 0;">0.4</div></td><td data-row="6" data-col="5" class="tinytable_css_1"><div style="display: inline-block; transform: rotate(45deg); transform-origin: center center; white-space: nowrap; margin: 0.6em 0;">setosa</div></td></tr>
         </tbody>
       </table>
     </div>
@@ -1137,561 +933,99 @@ mpg &amp; cyl &amp; disp &amp; hp &amp; drat &amp; wt &amp; qsec &amp; vs &amp; 
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(tmp, <span class="at">width =</span> .<span class="dv">8</span>, <span class="at">caption =</span> cap) <span class="sc">|&gt;</span></span>
 <span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_latex</span>(<span class="at">multipage =</span> <span class="cn">TRUE</span>, <span class="at">rowhead =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_nzyla88tr9byrc0sltrc = TinyTable.createTableFunctions("tinytable_nzyla88tr9byrc0sltrc");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '64', j: 1 }, { i: '64', j: 2 }, { i: '64', j: 3 }, { i: '64', j: 4 }, { i: '64', j: 5 }, { i: '64', j: 6 } ], css_id: 'tinytable_css_rqmg9f2gm0vnb2irvsrj',}, 
-          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 }, { i: '0', j: 5 }, { i: '0', j: 6 } ], css_id: 'tinytable_css_0xrb2kf9oqamgtu652h3',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_nzyla88tr9byrc0sltrc.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_hpjs4lqeut5poleoqgl2");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_nzyla88tr9byrc0sltrc td.tinytable_css_rqmg9f2gm0vnb2irvsrj, #tinytable_nzyla88tr9byrc0sltrc th.tinytable_css_rqmg9f2gm0vnb2irvsrj {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_nzyla88tr9byrc0sltrc td.tinytable_css_0xrb2kf9oqamgtu652h3, #tinytable_nzyla88tr9byrc0sltrc th.tinytable_css_0xrb2kf9oqamgtu652h3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_hpjs4lqeut5poleoqgl2 td.tinytable_css_1, #tinytable_hpjs4lqeut5poleoqgl2 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_hpjs4lqeut5poleoqgl2 td.tinytable_css_2, #tinytable_hpjs4lqeut5poleoqgl2 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_nzyla88tr9byrc0sltrc" style="table-layout: fixed; width: 80% !important; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_hpjs4lqeut5poleoqgl2" style="table-layout: fixed; width: 80% !important; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         <caption>A long 80\% width table with repeating headers.</caption>
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">mpg</th>
-                <th scope="col" data-row="0" data-col="2">cyl</th>
-                <th scope="col" data-row="0" data-col="3">disp</th>
-                <th scope="col" data-row="0" data-col="4">hp</th>
-                <th scope="col" data-row="0" data-col="5">drat</th>
-                <th scope="col" data-row="0" data-col="6">wt</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">mpg</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2">cyl</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_2">disp</th>
+                <th scope="col" data-row="0" data-col="4" class="tinytable_css_2">hp</th>
+                <th scope="col" data-row="0" data-col="5" class="tinytable_css_2">drat</th>
+                <th scope="col" data-row="0" data-col="6" class="tinytable_css_2">wt</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">21.0</td>
-                  <td data-row="1" data-col="2">6</td>
-                  <td data-row="1" data-col="3">160.0</td>
-                  <td data-row="1" data-col="4">110</td>
-                  <td data-row="1" data-col="5">3.90</td>
-                  <td data-row="1" data-col="6">2.620</td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1">21.0</td>
-                  <td data-row="2" data-col="2">6</td>
-                  <td data-row="2" data-col="3">160.0</td>
-                  <td data-row="2" data-col="4">110</td>
-                  <td data-row="2" data-col="5">3.90</td>
-                  <td data-row="2" data-col="6">2.875</td>
-                </tr>
-                <tr>
-                  <td data-row="3" data-col="1">22.8</td>
-                  <td data-row="3" data-col="2">4</td>
-                  <td data-row="3" data-col="3">108.0</td>
-                  <td data-row="3" data-col="4">93</td>
-                  <td data-row="3" data-col="5">3.85</td>
-                  <td data-row="3" data-col="6">2.320</td>
-                </tr>
-                <tr>
-                  <td data-row="4" data-col="1">21.4</td>
-                  <td data-row="4" data-col="2">6</td>
-                  <td data-row="4" data-col="3">258.0</td>
-                  <td data-row="4" data-col="4">110</td>
-                  <td data-row="4" data-col="5">3.08</td>
-                  <td data-row="4" data-col="6">3.215</td>
-                </tr>
-                <tr>
-                  <td data-row="5" data-col="1">18.7</td>
-                  <td data-row="5" data-col="2">8</td>
-                  <td data-row="5" data-col="3">360.0</td>
-                  <td data-row="5" data-col="4">175</td>
-                  <td data-row="5" data-col="5">3.15</td>
-                  <td data-row="5" data-col="6">3.440</td>
-                </tr>
-                <tr>
-                  <td data-row="6" data-col="1">18.1</td>
-                  <td data-row="6" data-col="2">6</td>
-                  <td data-row="6" data-col="3">225.0</td>
-                  <td data-row="6" data-col="4">105</td>
-                  <td data-row="6" data-col="5">2.76</td>
-                  <td data-row="6" data-col="6">3.460</td>
-                </tr>
-                <tr>
-                  <td data-row="7" data-col="1">14.3</td>
-                  <td data-row="7" data-col="2">8</td>
-                  <td data-row="7" data-col="3">360.0</td>
-                  <td data-row="7" data-col="4">245</td>
-                  <td data-row="7" data-col="5">3.21</td>
-                  <td data-row="7" data-col="6">3.570</td>
-                </tr>
-                <tr>
-                  <td data-row="8" data-col="1">24.4</td>
-                  <td data-row="8" data-col="2">4</td>
-                  <td data-row="8" data-col="3">146.7</td>
-                  <td data-row="8" data-col="4">62</td>
-                  <td data-row="8" data-col="5">3.69</td>
-                  <td data-row="8" data-col="6">3.190</td>
-                </tr>
-                <tr>
-                  <td data-row="9" data-col="1">22.8</td>
-                  <td data-row="9" data-col="2">4</td>
-                  <td data-row="9" data-col="3">140.8</td>
-                  <td data-row="9" data-col="4">95</td>
-                  <td data-row="9" data-col="5">3.92</td>
-                  <td data-row="9" data-col="6">3.150</td>
-                </tr>
-                <tr>
-                  <td data-row="10" data-col="1">19.2</td>
-                  <td data-row="10" data-col="2">6</td>
-                  <td data-row="10" data-col="3">167.6</td>
-                  <td data-row="10" data-col="4">123</td>
-                  <td data-row="10" data-col="5">3.92</td>
-                  <td data-row="10" data-col="6">3.440</td>
-                </tr>
-                <tr>
-                  <td data-row="11" data-col="1">17.8</td>
-                  <td data-row="11" data-col="2">6</td>
-                  <td data-row="11" data-col="3">167.6</td>
-                  <td data-row="11" data-col="4">123</td>
-                  <td data-row="11" data-col="5">3.92</td>
-                  <td data-row="11" data-col="6">3.440</td>
-                </tr>
-                <tr>
-                  <td data-row="12" data-col="1">16.4</td>
-                  <td data-row="12" data-col="2">8</td>
-                  <td data-row="12" data-col="3">275.8</td>
-                  <td data-row="12" data-col="4">180</td>
-                  <td data-row="12" data-col="5">3.07</td>
-                  <td data-row="12" data-col="6">4.070</td>
-                </tr>
-                <tr>
-                  <td data-row="13" data-col="1">17.3</td>
-                  <td data-row="13" data-col="2">8</td>
-                  <td data-row="13" data-col="3">275.8</td>
-                  <td data-row="13" data-col="4">180</td>
-                  <td data-row="13" data-col="5">3.07</td>
-                  <td data-row="13" data-col="6">3.730</td>
-                </tr>
-                <tr>
-                  <td data-row="14" data-col="1">15.2</td>
-                  <td data-row="14" data-col="2">8</td>
-                  <td data-row="14" data-col="3">275.8</td>
-                  <td data-row="14" data-col="4">180</td>
-                  <td data-row="14" data-col="5">3.07</td>
-                  <td data-row="14" data-col="6">3.780</td>
-                </tr>
-                <tr>
-                  <td data-row="15" data-col="1">10.4</td>
-                  <td data-row="15" data-col="2">8</td>
-                  <td data-row="15" data-col="3">472.0</td>
-                  <td data-row="15" data-col="4">205</td>
-                  <td data-row="15" data-col="5">2.93</td>
-                  <td data-row="15" data-col="6">5.250</td>
-                </tr>
-                <tr>
-                  <td data-row="16" data-col="1">10.4</td>
-                  <td data-row="16" data-col="2">8</td>
-                  <td data-row="16" data-col="3">460.0</td>
-                  <td data-row="16" data-col="4">215</td>
-                  <td data-row="16" data-col="5">3.00</td>
-                  <td data-row="16" data-col="6">5.424</td>
-                </tr>
-                <tr>
-                  <td data-row="17" data-col="1">14.7</td>
-                  <td data-row="17" data-col="2">8</td>
-                  <td data-row="17" data-col="3">440.0</td>
-                  <td data-row="17" data-col="4">230</td>
-                  <td data-row="17" data-col="5">3.23</td>
-                  <td data-row="17" data-col="6">5.345</td>
-                </tr>
-                <tr>
-                  <td data-row="18" data-col="1">32.4</td>
-                  <td data-row="18" data-col="2">4</td>
-                  <td data-row="18" data-col="3">78.7</td>
-                  <td data-row="18" data-col="4">66</td>
-                  <td data-row="18" data-col="5">4.08</td>
-                  <td data-row="18" data-col="6">2.200</td>
-                </tr>
-                <tr>
-                  <td data-row="19" data-col="1">30.4</td>
-                  <td data-row="19" data-col="2">4</td>
-                  <td data-row="19" data-col="3">75.7</td>
-                  <td data-row="19" data-col="4">52</td>
-                  <td data-row="19" data-col="5">4.93</td>
-                  <td data-row="19" data-col="6">1.615</td>
-                </tr>
-                <tr>
-                  <td data-row="20" data-col="1">33.9</td>
-                  <td data-row="20" data-col="2">4</td>
-                  <td data-row="20" data-col="3">71.1</td>
-                  <td data-row="20" data-col="4">65</td>
-                  <td data-row="20" data-col="5">4.22</td>
-                  <td data-row="20" data-col="6">1.835</td>
-                </tr>
-                <tr>
-                  <td data-row="21" data-col="1">21.5</td>
-                  <td data-row="21" data-col="2">4</td>
-                  <td data-row="21" data-col="3">120.1</td>
-                  <td data-row="21" data-col="4">97</td>
-                  <td data-row="21" data-col="5">3.70</td>
-                  <td data-row="21" data-col="6">2.465</td>
-                </tr>
-                <tr>
-                  <td data-row="22" data-col="1">15.5</td>
-                  <td data-row="22" data-col="2">8</td>
-                  <td data-row="22" data-col="3">318.0</td>
-                  <td data-row="22" data-col="4">150</td>
-                  <td data-row="22" data-col="5">2.76</td>
-                  <td data-row="22" data-col="6">3.520</td>
-                </tr>
-                <tr>
-                  <td data-row="23" data-col="1">15.2</td>
-                  <td data-row="23" data-col="2">8</td>
-                  <td data-row="23" data-col="3">304.0</td>
-                  <td data-row="23" data-col="4">150</td>
-                  <td data-row="23" data-col="5">3.15</td>
-                  <td data-row="23" data-col="6">3.435</td>
-                </tr>
-                <tr>
-                  <td data-row="24" data-col="1">13.3</td>
-                  <td data-row="24" data-col="2">8</td>
-                  <td data-row="24" data-col="3">350.0</td>
-                  <td data-row="24" data-col="4">245</td>
-                  <td data-row="24" data-col="5">3.73</td>
-                  <td data-row="24" data-col="6">3.840</td>
-                </tr>
-                <tr>
-                  <td data-row="25" data-col="1">19.2</td>
-                  <td data-row="25" data-col="2">8</td>
-                  <td data-row="25" data-col="3">400.0</td>
-                  <td data-row="25" data-col="4">175</td>
-                  <td data-row="25" data-col="5">3.08</td>
-                  <td data-row="25" data-col="6">3.845</td>
-                </tr>
-                <tr>
-                  <td data-row="26" data-col="1">27.3</td>
-                  <td data-row="26" data-col="2">4</td>
-                  <td data-row="26" data-col="3">79.0</td>
-                  <td data-row="26" data-col="4">66</td>
-                  <td data-row="26" data-col="5">4.08</td>
-                  <td data-row="26" data-col="6">1.935</td>
-                </tr>
-                <tr>
-                  <td data-row="27" data-col="1">26.0</td>
-                  <td data-row="27" data-col="2">4</td>
-                  <td data-row="27" data-col="3">120.3</td>
-                  <td data-row="27" data-col="4">91</td>
-                  <td data-row="27" data-col="5">4.43</td>
-                  <td data-row="27" data-col="6">2.140</td>
-                </tr>
-                <tr>
-                  <td data-row="28" data-col="1">30.4</td>
-                  <td data-row="28" data-col="2">4</td>
-                  <td data-row="28" data-col="3">95.1</td>
-                  <td data-row="28" data-col="4">113</td>
-                  <td data-row="28" data-col="5">3.77</td>
-                  <td data-row="28" data-col="6">1.513</td>
-                </tr>
-                <tr>
-                  <td data-row="29" data-col="1">15.8</td>
-                  <td data-row="29" data-col="2">8</td>
-                  <td data-row="29" data-col="3">351.0</td>
-                  <td data-row="29" data-col="4">264</td>
-                  <td data-row="29" data-col="5">4.22</td>
-                  <td data-row="29" data-col="6">3.170</td>
-                </tr>
-                <tr>
-                  <td data-row="30" data-col="1">19.7</td>
-                  <td data-row="30" data-col="2">6</td>
-                  <td data-row="30" data-col="3">145.0</td>
-                  <td data-row="30" data-col="4">175</td>
-                  <td data-row="30" data-col="5">3.62</td>
-                  <td data-row="30" data-col="6">2.770</td>
-                </tr>
-                <tr>
-                  <td data-row="31" data-col="1">15.0</td>
-                  <td data-row="31" data-col="2">8</td>
-                  <td data-row="31" data-col="3">301.0</td>
-                  <td data-row="31" data-col="4">335</td>
-                  <td data-row="31" data-col="5">3.54</td>
-                  <td data-row="31" data-col="6">3.570</td>
-                </tr>
-                <tr>
-                  <td data-row="32" data-col="1">21.4</td>
-                  <td data-row="32" data-col="2">4</td>
-                  <td data-row="32" data-col="3">121.0</td>
-                  <td data-row="32" data-col="4">109</td>
-                  <td data-row="32" data-col="5">4.11</td>
-                  <td data-row="32" data-col="6">2.780</td>
-                </tr>
-                <tr>
-                  <td data-row="33" data-col="1">21.0</td>
-                  <td data-row="33" data-col="2">6</td>
-                  <td data-row="33" data-col="3">160.0</td>
-                  <td data-row="33" data-col="4">110</td>
-                  <td data-row="33" data-col="5">3.90</td>
-                  <td data-row="33" data-col="6">2.620</td>
-                </tr>
-                <tr>
-                  <td data-row="34" data-col="1">21.0</td>
-                  <td data-row="34" data-col="2">6</td>
-                  <td data-row="34" data-col="3">160.0</td>
-                  <td data-row="34" data-col="4">110</td>
-                  <td data-row="34" data-col="5">3.90</td>
-                  <td data-row="34" data-col="6">2.875</td>
-                </tr>
-                <tr>
-                  <td data-row="35" data-col="1">22.8</td>
-                  <td data-row="35" data-col="2">4</td>
-                  <td data-row="35" data-col="3">108.0</td>
-                  <td data-row="35" data-col="4">93</td>
-                  <td data-row="35" data-col="5">3.85</td>
-                  <td data-row="35" data-col="6">2.320</td>
-                </tr>
-                <tr>
-                  <td data-row="36" data-col="1">21.4</td>
-                  <td data-row="36" data-col="2">6</td>
-                  <td data-row="36" data-col="3">258.0</td>
-                  <td data-row="36" data-col="4">110</td>
-                  <td data-row="36" data-col="5">3.08</td>
-                  <td data-row="36" data-col="6">3.215</td>
-                </tr>
-                <tr>
-                  <td data-row="37" data-col="1">18.7</td>
-                  <td data-row="37" data-col="2">8</td>
-                  <td data-row="37" data-col="3">360.0</td>
-                  <td data-row="37" data-col="4">175</td>
-                  <td data-row="37" data-col="5">3.15</td>
-                  <td data-row="37" data-col="6">3.440</td>
-                </tr>
-                <tr>
-                  <td data-row="38" data-col="1">18.1</td>
-                  <td data-row="38" data-col="2">6</td>
-                  <td data-row="38" data-col="3">225.0</td>
-                  <td data-row="38" data-col="4">105</td>
-                  <td data-row="38" data-col="5">2.76</td>
-                  <td data-row="38" data-col="6">3.460</td>
-                </tr>
-                <tr>
-                  <td data-row="39" data-col="1">14.3</td>
-                  <td data-row="39" data-col="2">8</td>
-                  <td data-row="39" data-col="3">360.0</td>
-                  <td data-row="39" data-col="4">245</td>
-                  <td data-row="39" data-col="5">3.21</td>
-                  <td data-row="39" data-col="6">3.570</td>
-                </tr>
-                <tr>
-                  <td data-row="40" data-col="1">24.4</td>
-                  <td data-row="40" data-col="2">4</td>
-                  <td data-row="40" data-col="3">146.7</td>
-                  <td data-row="40" data-col="4">62</td>
-                  <td data-row="40" data-col="5">3.69</td>
-                  <td data-row="40" data-col="6">3.190</td>
-                </tr>
-                <tr>
-                  <td data-row="41" data-col="1">22.8</td>
-                  <td data-row="41" data-col="2">4</td>
-                  <td data-row="41" data-col="3">140.8</td>
-                  <td data-row="41" data-col="4">95</td>
-                  <td data-row="41" data-col="5">3.92</td>
-                  <td data-row="41" data-col="6">3.150</td>
-                </tr>
-                <tr>
-                  <td data-row="42" data-col="1">19.2</td>
-                  <td data-row="42" data-col="2">6</td>
-                  <td data-row="42" data-col="3">167.6</td>
-                  <td data-row="42" data-col="4">123</td>
-                  <td data-row="42" data-col="5">3.92</td>
-                  <td data-row="42" data-col="6">3.440</td>
-                </tr>
-                <tr>
-                  <td data-row="43" data-col="1">17.8</td>
-                  <td data-row="43" data-col="2">6</td>
-                  <td data-row="43" data-col="3">167.6</td>
-                  <td data-row="43" data-col="4">123</td>
-                  <td data-row="43" data-col="5">3.92</td>
-                  <td data-row="43" data-col="6">3.440</td>
-                </tr>
-                <tr>
-                  <td data-row="44" data-col="1">16.4</td>
-                  <td data-row="44" data-col="2">8</td>
-                  <td data-row="44" data-col="3">275.8</td>
-                  <td data-row="44" data-col="4">180</td>
-                  <td data-row="44" data-col="5">3.07</td>
-                  <td data-row="44" data-col="6">4.070</td>
-                </tr>
-                <tr>
-                  <td data-row="45" data-col="1">17.3</td>
-                  <td data-row="45" data-col="2">8</td>
-                  <td data-row="45" data-col="3">275.8</td>
-                  <td data-row="45" data-col="4">180</td>
-                  <td data-row="45" data-col="5">3.07</td>
-                  <td data-row="45" data-col="6">3.730</td>
-                </tr>
-                <tr>
-                  <td data-row="46" data-col="1">15.2</td>
-                  <td data-row="46" data-col="2">8</td>
-                  <td data-row="46" data-col="3">275.8</td>
-                  <td data-row="46" data-col="4">180</td>
-                  <td data-row="46" data-col="5">3.07</td>
-                  <td data-row="46" data-col="6">3.780</td>
-                </tr>
-                <tr>
-                  <td data-row="47" data-col="1">10.4</td>
-                  <td data-row="47" data-col="2">8</td>
-                  <td data-row="47" data-col="3">472.0</td>
-                  <td data-row="47" data-col="4">205</td>
-                  <td data-row="47" data-col="5">2.93</td>
-                  <td data-row="47" data-col="6">5.250</td>
-                </tr>
-                <tr>
-                  <td data-row="48" data-col="1">10.4</td>
-                  <td data-row="48" data-col="2">8</td>
-                  <td data-row="48" data-col="3">460.0</td>
-                  <td data-row="48" data-col="4">215</td>
-                  <td data-row="48" data-col="5">3.00</td>
-                  <td data-row="48" data-col="6">5.424</td>
-                </tr>
-                <tr>
-                  <td data-row="49" data-col="1">14.7</td>
-                  <td data-row="49" data-col="2">8</td>
-                  <td data-row="49" data-col="3">440.0</td>
-                  <td data-row="49" data-col="4">230</td>
-                  <td data-row="49" data-col="5">3.23</td>
-                  <td data-row="49" data-col="6">5.345</td>
-                </tr>
-                <tr>
-                  <td data-row="50" data-col="1">32.4</td>
-                  <td data-row="50" data-col="2">4</td>
-                  <td data-row="50" data-col="3">78.7</td>
-                  <td data-row="50" data-col="4">66</td>
-                  <td data-row="50" data-col="5">4.08</td>
-                  <td data-row="50" data-col="6">2.200</td>
-                </tr>
-                <tr>
-                  <td data-row="51" data-col="1">30.4</td>
-                  <td data-row="51" data-col="2">4</td>
-                  <td data-row="51" data-col="3">75.7</td>
-                  <td data-row="51" data-col="4">52</td>
-                  <td data-row="51" data-col="5">4.93</td>
-                  <td data-row="51" data-col="6">1.615</td>
-                </tr>
-                <tr>
-                  <td data-row="52" data-col="1">33.9</td>
-                  <td data-row="52" data-col="2">4</td>
-                  <td data-row="52" data-col="3">71.1</td>
-                  <td data-row="52" data-col="4">65</td>
-                  <td data-row="52" data-col="5">4.22</td>
-                  <td data-row="52" data-col="6">1.835</td>
-                </tr>
-                <tr>
-                  <td data-row="53" data-col="1">21.5</td>
-                  <td data-row="53" data-col="2">4</td>
-                  <td data-row="53" data-col="3">120.1</td>
-                  <td data-row="53" data-col="4">97</td>
-                  <td data-row="53" data-col="5">3.70</td>
-                  <td data-row="53" data-col="6">2.465</td>
-                </tr>
-                <tr>
-                  <td data-row="54" data-col="1">15.5</td>
-                  <td data-row="54" data-col="2">8</td>
-                  <td data-row="54" data-col="3">318.0</td>
-                  <td data-row="54" data-col="4">150</td>
-                  <td data-row="54" data-col="5">2.76</td>
-                  <td data-row="54" data-col="6">3.520</td>
-                </tr>
-                <tr>
-                  <td data-row="55" data-col="1">15.2</td>
-                  <td data-row="55" data-col="2">8</td>
-                  <td data-row="55" data-col="3">304.0</td>
-                  <td data-row="55" data-col="4">150</td>
-                  <td data-row="55" data-col="5">3.15</td>
-                  <td data-row="55" data-col="6">3.435</td>
-                </tr>
-                <tr>
-                  <td data-row="56" data-col="1">13.3</td>
-                  <td data-row="56" data-col="2">8</td>
-                  <td data-row="56" data-col="3">350.0</td>
-                  <td data-row="56" data-col="4">245</td>
-                  <td data-row="56" data-col="5">3.73</td>
-                  <td data-row="56" data-col="6">3.840</td>
-                </tr>
-                <tr>
-                  <td data-row="57" data-col="1">19.2</td>
-                  <td data-row="57" data-col="2">8</td>
-                  <td data-row="57" data-col="3">400.0</td>
-                  <td data-row="57" data-col="4">175</td>
-                  <td data-row="57" data-col="5">3.08</td>
-                  <td data-row="57" data-col="6">3.845</td>
-                </tr>
-                <tr>
-                  <td data-row="58" data-col="1">27.3</td>
-                  <td data-row="58" data-col="2">4</td>
-                  <td data-row="58" data-col="3">79.0</td>
-                  <td data-row="58" data-col="4">66</td>
-                  <td data-row="58" data-col="5">4.08</td>
-                  <td data-row="58" data-col="6">1.935</td>
-                </tr>
-                <tr>
-                  <td data-row="59" data-col="1">26.0</td>
-                  <td data-row="59" data-col="2">4</td>
-                  <td data-row="59" data-col="3">120.3</td>
-                  <td data-row="59" data-col="4">91</td>
-                  <td data-row="59" data-col="5">4.43</td>
-                  <td data-row="59" data-col="6">2.140</td>
-                </tr>
-                <tr>
-                  <td data-row="60" data-col="1">30.4</td>
-                  <td data-row="60" data-col="2">4</td>
-                  <td data-row="60" data-col="3">95.1</td>
-                  <td data-row="60" data-col="4">113</td>
-                  <td data-row="60" data-col="5">3.77</td>
-                  <td data-row="60" data-col="6">1.513</td>
-                </tr>
-                <tr>
-                  <td data-row="61" data-col="1">15.8</td>
-                  <td data-row="61" data-col="2">8</td>
-                  <td data-row="61" data-col="3">351.0</td>
-                  <td data-row="61" data-col="4">264</td>
-                  <td data-row="61" data-col="5">4.22</td>
-                  <td data-row="61" data-col="6">3.170</td>
-                </tr>
-                <tr>
-                  <td data-row="62" data-col="1">19.7</td>
-                  <td data-row="62" data-col="2">6</td>
-                  <td data-row="62" data-col="3">145.0</td>
-                  <td data-row="62" data-col="4">175</td>
-                  <td data-row="62" data-col="5">3.62</td>
-                  <td data-row="62" data-col="6">2.770</td>
-                </tr>
-                <tr>
-                  <td data-row="63" data-col="1">15.0</td>
-                  <td data-row="63" data-col="2">8</td>
-                  <td data-row="63" data-col="3">301.0</td>
-                  <td data-row="63" data-col="4">335</td>
-                  <td data-row="63" data-col="5">3.54</td>
-                  <td data-row="63" data-col="6">3.570</td>
-                </tr>
-                <tr>
-                  <td data-row="64" data-col="1">21.4</td>
-                  <td data-row="64" data-col="2">4</td>
-                  <td data-row="64" data-col="3">121.0</td>
-                  <td data-row="64" data-col="4">109</td>
-                  <td data-row="64" data-col="5">4.11</td>
-                  <td data-row="64" data-col="6">2.780</td>
-                </tr>
+                <tr><td data-row="1" data-col="1">21.0</td><td data-row="1" data-col="2">6</td><td data-row="1" data-col="3">160.0</td><td data-row="1" data-col="4">110</td><td data-row="1" data-col="5">3.90</td><td data-row="1" data-col="6">2.620</td></tr>
+                <tr><td data-row="2" data-col="1">21.0</td><td data-row="2" data-col="2">6</td><td data-row="2" data-col="3">160.0</td><td data-row="2" data-col="4">110</td><td data-row="2" data-col="5">3.90</td><td data-row="2" data-col="6">2.875</td></tr>
+                <tr><td data-row="3" data-col="1">22.8</td><td data-row="3" data-col="2">4</td><td data-row="3" data-col="3">108.0</td><td data-row="3" data-col="4">93</td><td data-row="3" data-col="5">3.85</td><td data-row="3" data-col="6">2.320</td></tr>
+                <tr><td data-row="4" data-col="1">21.4</td><td data-row="4" data-col="2">6</td><td data-row="4" data-col="3">258.0</td><td data-row="4" data-col="4">110</td><td data-row="4" data-col="5">3.08</td><td data-row="4" data-col="6">3.215</td></tr>
+                <tr><td data-row="5" data-col="1">18.7</td><td data-row="5" data-col="2">8</td><td data-row="5" data-col="3">360.0</td><td data-row="5" data-col="4">175</td><td data-row="5" data-col="5">3.15</td><td data-row="5" data-col="6">3.440</td></tr>
+                <tr><td data-row="6" data-col="1">18.1</td><td data-row="6" data-col="2">6</td><td data-row="6" data-col="3">225.0</td><td data-row="6" data-col="4">105</td><td data-row="6" data-col="5">2.76</td><td data-row="6" data-col="6">3.460</td></tr>
+                <tr><td data-row="7" data-col="1">14.3</td><td data-row="7" data-col="2">8</td><td data-row="7" data-col="3">360.0</td><td data-row="7" data-col="4">245</td><td data-row="7" data-col="5">3.21</td><td data-row="7" data-col="6">3.570</td></tr>
+                <tr><td data-row="8" data-col="1">24.4</td><td data-row="8" data-col="2">4</td><td data-row="8" data-col="3">146.7</td><td data-row="8" data-col="4">62</td><td data-row="8" data-col="5">3.69</td><td data-row="8" data-col="6">3.190</td></tr>
+                <tr><td data-row="9" data-col="1">22.8</td><td data-row="9" data-col="2">4</td><td data-row="9" data-col="3">140.8</td><td data-row="9" data-col="4">95</td><td data-row="9" data-col="5">3.92</td><td data-row="9" data-col="6">3.150</td></tr>
+                <tr><td data-row="10" data-col="1">19.2</td><td data-row="10" data-col="2">6</td><td data-row="10" data-col="3">167.6</td><td data-row="10" data-col="4">123</td><td data-row="10" data-col="5">3.92</td><td data-row="10" data-col="6">3.440</td></tr>
+                <tr><td data-row="11" data-col="1">17.8</td><td data-row="11" data-col="2">6</td><td data-row="11" data-col="3">167.6</td><td data-row="11" data-col="4">123</td><td data-row="11" data-col="5">3.92</td><td data-row="11" data-col="6">3.440</td></tr>
+                <tr><td data-row="12" data-col="1">16.4</td><td data-row="12" data-col="2">8</td><td data-row="12" data-col="3">275.8</td><td data-row="12" data-col="4">180</td><td data-row="12" data-col="5">3.07</td><td data-row="12" data-col="6">4.070</td></tr>
+                <tr><td data-row="13" data-col="1">17.3</td><td data-row="13" data-col="2">8</td><td data-row="13" data-col="3">275.8</td><td data-row="13" data-col="4">180</td><td data-row="13" data-col="5">3.07</td><td data-row="13" data-col="6">3.730</td></tr>
+                <tr><td data-row="14" data-col="1">15.2</td><td data-row="14" data-col="2">8</td><td data-row="14" data-col="3">275.8</td><td data-row="14" data-col="4">180</td><td data-row="14" data-col="5">3.07</td><td data-row="14" data-col="6">3.780</td></tr>
+                <tr><td data-row="15" data-col="1">10.4</td><td data-row="15" data-col="2">8</td><td data-row="15" data-col="3">472.0</td><td data-row="15" data-col="4">205</td><td data-row="15" data-col="5">2.93</td><td data-row="15" data-col="6">5.250</td></tr>
+                <tr><td data-row="16" data-col="1">10.4</td><td data-row="16" data-col="2">8</td><td data-row="16" data-col="3">460.0</td><td data-row="16" data-col="4">215</td><td data-row="16" data-col="5">3.00</td><td data-row="16" data-col="6">5.424</td></tr>
+                <tr><td data-row="17" data-col="1">14.7</td><td data-row="17" data-col="2">8</td><td data-row="17" data-col="3">440.0</td><td data-row="17" data-col="4">230</td><td data-row="17" data-col="5">3.23</td><td data-row="17" data-col="6">5.345</td></tr>
+                <tr><td data-row="18" data-col="1">32.4</td><td data-row="18" data-col="2">4</td><td data-row="18" data-col="3">78.7</td><td data-row="18" data-col="4">66</td><td data-row="18" data-col="5">4.08</td><td data-row="18" data-col="6">2.200</td></tr>
+                <tr><td data-row="19" data-col="1">30.4</td><td data-row="19" data-col="2">4</td><td data-row="19" data-col="3">75.7</td><td data-row="19" data-col="4">52</td><td data-row="19" data-col="5">4.93</td><td data-row="19" data-col="6">1.615</td></tr>
+                <tr><td data-row="20" data-col="1">33.9</td><td data-row="20" data-col="2">4</td><td data-row="20" data-col="3">71.1</td><td data-row="20" data-col="4">65</td><td data-row="20" data-col="5">4.22</td><td data-row="20" data-col="6">1.835</td></tr>
+                <tr><td data-row="21" data-col="1">21.5</td><td data-row="21" data-col="2">4</td><td data-row="21" data-col="3">120.1</td><td data-row="21" data-col="4">97</td><td data-row="21" data-col="5">3.70</td><td data-row="21" data-col="6">2.465</td></tr>
+                <tr><td data-row="22" data-col="1">15.5</td><td data-row="22" data-col="2">8</td><td data-row="22" data-col="3">318.0</td><td data-row="22" data-col="4">150</td><td data-row="22" data-col="5">2.76</td><td data-row="22" data-col="6">3.520</td></tr>
+                <tr><td data-row="23" data-col="1">15.2</td><td data-row="23" data-col="2">8</td><td data-row="23" data-col="3">304.0</td><td data-row="23" data-col="4">150</td><td data-row="23" data-col="5">3.15</td><td data-row="23" data-col="6">3.435</td></tr>
+                <tr><td data-row="24" data-col="1">13.3</td><td data-row="24" data-col="2">8</td><td data-row="24" data-col="3">350.0</td><td data-row="24" data-col="4">245</td><td data-row="24" data-col="5">3.73</td><td data-row="24" data-col="6">3.840</td></tr>
+                <tr><td data-row="25" data-col="1">19.2</td><td data-row="25" data-col="2">8</td><td data-row="25" data-col="3">400.0</td><td data-row="25" data-col="4">175</td><td data-row="25" data-col="5">3.08</td><td data-row="25" data-col="6">3.845</td></tr>
+                <tr><td data-row="26" data-col="1">27.3</td><td data-row="26" data-col="2">4</td><td data-row="26" data-col="3">79.0</td><td data-row="26" data-col="4">66</td><td data-row="26" data-col="5">4.08</td><td data-row="26" data-col="6">1.935</td></tr>
+                <tr><td data-row="27" data-col="1">26.0</td><td data-row="27" data-col="2">4</td><td data-row="27" data-col="3">120.3</td><td data-row="27" data-col="4">91</td><td data-row="27" data-col="5">4.43</td><td data-row="27" data-col="6">2.140</td></tr>
+                <tr><td data-row="28" data-col="1">30.4</td><td data-row="28" data-col="2">4</td><td data-row="28" data-col="3">95.1</td><td data-row="28" data-col="4">113</td><td data-row="28" data-col="5">3.77</td><td data-row="28" data-col="6">1.513</td></tr>
+                <tr><td data-row="29" data-col="1">15.8</td><td data-row="29" data-col="2">8</td><td data-row="29" data-col="3">351.0</td><td data-row="29" data-col="4">264</td><td data-row="29" data-col="5">4.22</td><td data-row="29" data-col="6">3.170</td></tr>
+                <tr><td data-row="30" data-col="1">19.7</td><td data-row="30" data-col="2">6</td><td data-row="30" data-col="3">145.0</td><td data-row="30" data-col="4">175</td><td data-row="30" data-col="5">3.62</td><td data-row="30" data-col="6">2.770</td></tr>
+                <tr><td data-row="31" data-col="1">15.0</td><td data-row="31" data-col="2">8</td><td data-row="31" data-col="3">301.0</td><td data-row="31" data-col="4">335</td><td data-row="31" data-col="5">3.54</td><td data-row="31" data-col="6">3.570</td></tr>
+                <tr><td data-row="32" data-col="1">21.4</td><td data-row="32" data-col="2">4</td><td data-row="32" data-col="3">121.0</td><td data-row="32" data-col="4">109</td><td data-row="32" data-col="5">4.11</td><td data-row="32" data-col="6">2.780</td></tr>
+                <tr><td data-row="33" data-col="1">21.0</td><td data-row="33" data-col="2">6</td><td data-row="33" data-col="3">160.0</td><td data-row="33" data-col="4">110</td><td data-row="33" data-col="5">3.90</td><td data-row="33" data-col="6">2.620</td></tr>
+                <tr><td data-row="34" data-col="1">21.0</td><td data-row="34" data-col="2">6</td><td data-row="34" data-col="3">160.0</td><td data-row="34" data-col="4">110</td><td data-row="34" data-col="5">3.90</td><td data-row="34" data-col="6">2.875</td></tr>
+                <tr><td data-row="35" data-col="1">22.8</td><td data-row="35" data-col="2">4</td><td data-row="35" data-col="3">108.0</td><td data-row="35" data-col="4">93</td><td data-row="35" data-col="5">3.85</td><td data-row="35" data-col="6">2.320</td></tr>
+                <tr><td data-row="36" data-col="1">21.4</td><td data-row="36" data-col="2">6</td><td data-row="36" data-col="3">258.0</td><td data-row="36" data-col="4">110</td><td data-row="36" data-col="5">3.08</td><td data-row="36" data-col="6">3.215</td></tr>
+                <tr><td data-row="37" data-col="1">18.7</td><td data-row="37" data-col="2">8</td><td data-row="37" data-col="3">360.0</td><td data-row="37" data-col="4">175</td><td data-row="37" data-col="5">3.15</td><td data-row="37" data-col="6">3.440</td></tr>
+                <tr><td data-row="38" data-col="1">18.1</td><td data-row="38" data-col="2">6</td><td data-row="38" data-col="3">225.0</td><td data-row="38" data-col="4">105</td><td data-row="38" data-col="5">2.76</td><td data-row="38" data-col="6">3.460</td></tr>
+                <tr><td data-row="39" data-col="1">14.3</td><td data-row="39" data-col="2">8</td><td data-row="39" data-col="3">360.0</td><td data-row="39" data-col="4">245</td><td data-row="39" data-col="5">3.21</td><td data-row="39" data-col="6">3.570</td></tr>
+                <tr><td data-row="40" data-col="1">24.4</td><td data-row="40" data-col="2">4</td><td data-row="40" data-col="3">146.7</td><td data-row="40" data-col="4">62</td><td data-row="40" data-col="5">3.69</td><td data-row="40" data-col="6">3.190</td></tr>
+                <tr><td data-row="41" data-col="1">22.8</td><td data-row="41" data-col="2">4</td><td data-row="41" data-col="3">140.8</td><td data-row="41" data-col="4">95</td><td data-row="41" data-col="5">3.92</td><td data-row="41" data-col="6">3.150</td></tr>
+                <tr><td data-row="42" data-col="1">19.2</td><td data-row="42" data-col="2">6</td><td data-row="42" data-col="3">167.6</td><td data-row="42" data-col="4">123</td><td data-row="42" data-col="5">3.92</td><td data-row="42" data-col="6">3.440</td></tr>
+                <tr><td data-row="43" data-col="1">17.8</td><td data-row="43" data-col="2">6</td><td data-row="43" data-col="3">167.6</td><td data-row="43" data-col="4">123</td><td data-row="43" data-col="5">3.92</td><td data-row="43" data-col="6">3.440</td></tr>
+                <tr><td data-row="44" data-col="1">16.4</td><td data-row="44" data-col="2">8</td><td data-row="44" data-col="3">275.8</td><td data-row="44" data-col="4">180</td><td data-row="44" data-col="5">3.07</td><td data-row="44" data-col="6">4.070</td></tr>
+                <tr><td data-row="45" data-col="1">17.3</td><td data-row="45" data-col="2">8</td><td data-row="45" data-col="3">275.8</td><td data-row="45" data-col="4">180</td><td data-row="45" data-col="5">3.07</td><td data-row="45" data-col="6">3.730</td></tr>
+                <tr><td data-row="46" data-col="1">15.2</td><td data-row="46" data-col="2">8</td><td data-row="46" data-col="3">275.8</td><td data-row="46" data-col="4">180</td><td data-row="46" data-col="5">3.07</td><td data-row="46" data-col="6">3.780</td></tr>
+                <tr><td data-row="47" data-col="1">10.4</td><td data-row="47" data-col="2">8</td><td data-row="47" data-col="3">472.0</td><td data-row="47" data-col="4">205</td><td data-row="47" data-col="5">2.93</td><td data-row="47" data-col="6">5.250</td></tr>
+                <tr><td data-row="48" data-col="1">10.4</td><td data-row="48" data-col="2">8</td><td data-row="48" data-col="3">460.0</td><td data-row="48" data-col="4">215</td><td data-row="48" data-col="5">3.00</td><td data-row="48" data-col="6">5.424</td></tr>
+                <tr><td data-row="49" data-col="1">14.7</td><td data-row="49" data-col="2">8</td><td data-row="49" data-col="3">440.0</td><td data-row="49" data-col="4">230</td><td data-row="49" data-col="5">3.23</td><td data-row="49" data-col="6">5.345</td></tr>
+                <tr><td data-row="50" data-col="1">32.4</td><td data-row="50" data-col="2">4</td><td data-row="50" data-col="3">78.7</td><td data-row="50" data-col="4">66</td><td data-row="50" data-col="5">4.08</td><td data-row="50" data-col="6">2.200</td></tr>
+                <tr><td data-row="51" data-col="1">30.4</td><td data-row="51" data-col="2">4</td><td data-row="51" data-col="3">75.7</td><td data-row="51" data-col="4">52</td><td data-row="51" data-col="5">4.93</td><td data-row="51" data-col="6">1.615</td></tr>
+                <tr><td data-row="52" data-col="1">33.9</td><td data-row="52" data-col="2">4</td><td data-row="52" data-col="3">71.1</td><td data-row="52" data-col="4">65</td><td data-row="52" data-col="5">4.22</td><td data-row="52" data-col="6">1.835</td></tr>
+                <tr><td data-row="53" data-col="1">21.5</td><td data-row="53" data-col="2">4</td><td data-row="53" data-col="3">120.1</td><td data-row="53" data-col="4">97</td><td data-row="53" data-col="5">3.70</td><td data-row="53" data-col="6">2.465</td></tr>
+                <tr><td data-row="54" data-col="1">15.5</td><td data-row="54" data-col="2">8</td><td data-row="54" data-col="3">318.0</td><td data-row="54" data-col="4">150</td><td data-row="54" data-col="5">2.76</td><td data-row="54" data-col="6">3.520</td></tr>
+                <tr><td data-row="55" data-col="1">15.2</td><td data-row="55" data-col="2">8</td><td data-row="55" data-col="3">304.0</td><td data-row="55" data-col="4">150</td><td data-row="55" data-col="5">3.15</td><td data-row="55" data-col="6">3.435</td></tr>
+                <tr><td data-row="56" data-col="1">13.3</td><td data-row="56" data-col="2">8</td><td data-row="56" data-col="3">350.0</td><td data-row="56" data-col="4">245</td><td data-row="56" data-col="5">3.73</td><td data-row="56" data-col="6">3.840</td></tr>
+                <tr><td data-row="57" data-col="1">19.2</td><td data-row="57" data-col="2">8</td><td data-row="57" data-col="3">400.0</td><td data-row="57" data-col="4">175</td><td data-row="57" data-col="5">3.08</td><td data-row="57" data-col="6">3.845</td></tr>
+                <tr><td data-row="58" data-col="1">27.3</td><td data-row="58" data-col="2">4</td><td data-row="58" data-col="3">79.0</td><td data-row="58" data-col="4">66</td><td data-row="58" data-col="5">4.08</td><td data-row="58" data-col="6">1.935</td></tr>
+                <tr><td data-row="59" data-col="1">26.0</td><td data-row="59" data-col="2">4</td><td data-row="59" data-col="3">120.3</td><td data-row="59" data-col="4">91</td><td data-row="59" data-col="5">4.43</td><td data-row="59" data-col="6">2.140</td></tr>
+                <tr><td data-row="60" data-col="1">30.4</td><td data-row="60" data-col="2">4</td><td data-row="60" data-col="3">95.1</td><td data-row="60" data-col="4">113</td><td data-row="60" data-col="5">3.77</td><td data-row="60" data-col="6">1.513</td></tr>
+                <tr><td data-row="61" data-col="1">15.8</td><td data-row="61" data-col="2">8</td><td data-row="61" data-col="3">351.0</td><td data-row="61" data-col="4">264</td><td data-row="61" data-col="5">4.22</td><td data-row="61" data-col="6">3.170</td></tr>
+                <tr><td data-row="62" data-col="1">19.7</td><td data-row="62" data-col="2">6</td><td data-row="62" data-col="3">145.0</td><td data-row="62" data-col="4">175</td><td data-row="62" data-col="5">3.62</td><td data-row="62" data-col="6">2.770</td></tr>
+                <tr><td data-row="63" data-col="1">15.0</td><td data-row="63" data-col="2">8</td><td data-row="63" data-col="3">301.0</td><td data-row="63" data-col="4">335</td><td data-row="63" data-col="5">3.54</td><td data-row="63" data-col="6">3.570</td></tr>
+                <tr><td data-row="64" data-col="1" class="tinytable_css_1">21.4</td><td data-row="64" data-col="2" class="tinytable_css_1">4</td><td data-row="64" data-col="3" class="tinytable_css_1">121.0</td><td data-row="64" data-col="4" class="tinytable_css_1">109</td><td data-row="64" data-col="5" class="tinytable_css_1">4.11</td><td data-row="64" data-col="6" class="tinytable_css_1">2.780</td></tr>
         </tbody>
       </table>
     </div>

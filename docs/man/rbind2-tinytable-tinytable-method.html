@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -12,10 +12,13 @@
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -77,10 +80,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-4e5466e430b1db38349d513585fd1d59.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-eec68b17241c1efd3eae2de50d816e3e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-b7e6eda410c8cdd4beeb41c71602fc7a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-80cea8fd26cb860b62981bb181f88914.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -167,6 +170,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">HTML customization</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../vignettes/word.html">
+ <span class="dropdown-text">Microsoft Word <code>.docx</code></span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../vignettes/notebooks.html">
  <span class="dropdown-text">Notebooks</span></a>
   </li>  
@@ -191,6 +198,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="../vignettes/tinytable_tutorial_typst.pdf"> 
 <span class="menu-text">Tutorial (Typst)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../vignettes/tinytable-manual.docx"> 
+<span class="menu-text">Tutorial (Word)</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../vignettes/gallery.html"> 
@@ -282,6 +293,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../vignettes/word.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Microsoft Word</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../vignettes/notebooks.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Notebooks</span></a>
   </div>
@@ -326,7 +343,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../vignettes/word.html" class="sidebar-item-text sidebar-link">
+  <a href="../vignettes/tinytable-manual.docx" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Tutorial (Word)</span></a>
   </div>
 </li>
@@ -390,6 +407,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           </a> 
       </div>
       <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_docx.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_docx</code></span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../man/theme_html.html" class="sidebar-item-text sidebar-link">
@@ -575,7 +598,7 @@ rbind2(x, y, use_names = TRUE, headers = TRUE, ...)
 <code id="use_names">use_names</code>
 </td>
 <td>
-‘TRUE’ binds by matching column name, ‘FALSE’ by position
+<code>TRUE</code> binds by matching underlying data names, <code>FALSE</code> by position. The top header retains the display labels of <code>x</code>, extended with labels from <code>y</code> for new columns. A hidden top header stays hidden.
 </td>
 </tr>
 <tr>
@@ -583,7 +606,7 @@ rbind2(x, y, use_names = TRUE, headers = TRUE, ...)
 <code id="headers">headers</code>
 </td>
 <td>
-Logical. TRUE inserts the colnames of <code>y</code> as an extra row between the two tables.
+Logical. TRUE inserts the visible display labels of <code>y</code> as an extra row between the two tables.
 </td>
 </tr>
 <tr>
@@ -635,90 +658,40 @@ Additional arguments are ignored.
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># basic combination</span></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(x, y)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_4cfsqmela62yc5f88hs0 = TinyTable.createTableFunctions("tinytable_4cfsqmela62yc5f88hs0");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '6', j: 1 }, { i: '6', j: 2 }, { i: '6', j: 3 }, { i: '6', j: 4 }, { i: '6', j: 5 } ], css_id: 'tinytable_css_1mq92yzxi2ryfv1dd9ga',}, 
-          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 }, { i: '0', j: 5 } ], css_id: 'tinytable_css_j54cqs5b5gvpi8l8p393',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_4cfsqmela62yc5f88hs0.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_vdlsl3fxb0xl0nbpklkt");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_4cfsqmela62yc5f88hs0 td.tinytable_css_1mq92yzxi2ryfv1dd9ga, #tinytable_4cfsqmela62yc5f88hs0 th.tinytable_css_1mq92yzxi2ryfv1dd9ga {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_4cfsqmela62yc5f88hs0 td.tinytable_css_j54cqs5b5gvpi8l8p393, #tinytable_4cfsqmela62yc5f88hs0 th.tinytable_css_j54cqs5b5gvpi8l8p393 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_vdlsl3fxb0xl0nbpklkt td.tinytable_css_1, #tinytable_vdlsl3fxb0xl0nbpklkt th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_vdlsl3fxb0xl0nbpklkt td.tinytable_css_2, #tinytable_vdlsl3fxb0xl0nbpklkt th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_4cfsqmela62yc5f88hs0" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_vdlsl3fxb0xl0nbpklkt" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         <caption>Combine two tiny tables.</caption>
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">mpg</th>
-                <th scope="col" data-row="0" data-col="2">cyl</th>
-                <th scope="col" data-row="0" data-col="3">vs</th>
-                <th scope="col" data-row="0" data-col="4">am</th>
-                <th scope="col" data-row="0" data-col="5">gear</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">mpg</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2">cyl</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_2">vs</th>
+                <th scope="col" data-row="0" data-col="4" class="tinytable_css_2">am</th>
+                <th scope="col" data-row="0" data-col="5" class="tinytable_css_2">gear</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">21.0</td>
-                  <td data-row="1" data-col="2">6</td>
-                  <td data-row="1" data-col="3">NA</td>
-                  <td data-row="1" data-col="4">NA</td>
-                  <td data-row="1" data-col="5">NA</td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1">21.0</td>
-                  <td data-row="2" data-col="2">6</td>
-                  <td data-row="2" data-col="3">NA</td>
-                  <td data-row="2" data-col="4">NA</td>
-                  <td data-row="2" data-col="5">NA</td>
-                </tr>
-                <tr>
-                  <td data-row="3" data-col="1">22.8</td>
-                  <td data-row="3" data-col="2">4</td>
-                  <td data-row="3" data-col="3">NA</td>
-                  <td data-row="3" data-col="4">NA</td>
-                  <td data-row="3" data-col="5">NA</td>
-                </tr>
-                <tr>
-                  <td data-row="4" data-col="1">NA</td>
-                  <td data-row="4" data-col="2">NA</td>
-                  <td data-row="4" data-col="3">vs</td>
-                  <td data-row="4" data-col="4">am</td>
-                  <td data-row="4" data-col="5">gear</td>
-                </tr>
-                <tr>
-                  <td data-row="5" data-col="1">NA</td>
-                  <td data-row="5" data-col="2">NA</td>
-                  <td data-row="5" data-col="3">1</td>
-                  <td data-row="5" data-col="4">0</td>
-                  <td data-row="5" data-col="5">3</td>
-                </tr>
-                <tr>
-                  <td data-row="6" data-col="1">NA</td>
-                  <td data-row="6" data-col="2">NA</td>
-                  <td data-row="6" data-col="3">0</td>
-                  <td data-row="6" data-col="4">0</td>
-                  <td data-row="6" data-col="5">3</td>
-                </tr>
+                <tr><td data-row="1" data-col="1">21.0</td><td data-row="1" data-col="2">6</td><td data-row="1" data-col="3">NA</td><td data-row="1" data-col="4">NA</td><td data-row="1" data-col="5">NA</td></tr>
+                <tr><td data-row="2" data-col="1">21.0</td><td data-row="2" data-col="2">6</td><td data-row="2" data-col="3">NA</td><td data-row="2" data-col="4">NA</td><td data-row="2" data-col="5">NA</td></tr>
+                <tr><td data-row="3" data-col="1">22.8</td><td data-row="3" data-col="2">4</td><td data-row="3" data-col="3">NA</td><td data-row="3" data-col="4">NA</td><td data-row="3" data-col="5">NA</td></tr>
+                <tr><td data-row="4" data-col="1">NA</td><td data-row="4" data-col="2">NA</td><td data-row="4" data-col="3">vs</td><td data-row="4" data-col="4">am</td><td data-row="4" data-col="5">gear</td></tr>
+                <tr><td data-row="5" data-col="1">NA</td><td data-row="5" data-col="2">NA</td><td data-row="5" data-col="3">1</td><td data-row="5" data-col="4">0</td><td data-row="5" data-col="5">3</td></tr>
+                <tr><td data-row="6" data-col="1" class="tinytable_css_1">NA</td><td data-row="6" data-col="2" class="tinytable_css_1">NA</td><td data-row="6" data-col="3" class="tinytable_css_1">0</td><td data-row="6" data-col="4" class="tinytable_css_1">0</td><td data-row="6" data-col="5" class="tinytable_css_1">3</td></tr>
         </tbody>
       </table>
     </div>
@@ -726,90 +699,40 @@ Additional arguments are ignored.
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(x, y) <span class="sc">|&gt;</span> <span class="fu">format_tt</span>(<span class="at">replace =</span> <span class="st">""</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_ox34sbg0lm5wsqn5f6je = TinyTable.createTableFunctions("tinytable_ox34sbg0lm5wsqn5f6je");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '6', j: 1 }, { i: '6', j: 2 }, { i: '6', j: 3 }, { i: '6', j: 4 }, { i: '6', j: 5 } ], css_id: 'tinytable_css_xoouttwhpckic40ham8m',}, 
-          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 }, { i: '0', j: 5 } ], css_id: 'tinytable_css_az0r9p3516digerhid2e',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_ox34sbg0lm5wsqn5f6je.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_e71lg3wz7ykooebomfw8");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_ox34sbg0lm5wsqn5f6je td.tinytable_css_xoouttwhpckic40ham8m, #tinytable_ox34sbg0lm5wsqn5f6je th.tinytable_css_xoouttwhpckic40ham8m {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_ox34sbg0lm5wsqn5f6je td.tinytable_css_az0r9p3516digerhid2e, #tinytable_ox34sbg0lm5wsqn5f6je th.tinytable_css_az0r9p3516digerhid2e {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_e71lg3wz7ykooebomfw8 td.tinytable_css_1, #tinytable_e71lg3wz7ykooebomfw8 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_e71lg3wz7ykooebomfw8 td.tinytable_css_2, #tinytable_e71lg3wz7ykooebomfw8 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_ox34sbg0lm5wsqn5f6je" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_e71lg3wz7ykooebomfw8" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         <caption>Combine two tiny tables.</caption>
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">mpg</th>
-                <th scope="col" data-row="0" data-col="2">cyl</th>
-                <th scope="col" data-row="0" data-col="3">vs</th>
-                <th scope="col" data-row="0" data-col="4">am</th>
-                <th scope="col" data-row="0" data-col="5">gear</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">mpg</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2">cyl</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_2">vs</th>
+                <th scope="col" data-row="0" data-col="4" class="tinytable_css_2">am</th>
+                <th scope="col" data-row="0" data-col="5" class="tinytable_css_2">gear</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">21.0</td>
-                  <td data-row="1" data-col="2">6</td>
-                  <td data-row="1" data-col="3"> </td>
-                  <td data-row="1" data-col="4"> </td>
-                  <td data-row="1" data-col="5"> </td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1">21.0</td>
-                  <td data-row="2" data-col="2">6</td>
-                  <td data-row="2" data-col="3"> </td>
-                  <td data-row="2" data-col="4"> </td>
-                  <td data-row="2" data-col="5"> </td>
-                </tr>
-                <tr>
-                  <td data-row="3" data-col="1">22.8</td>
-                  <td data-row="3" data-col="2">4</td>
-                  <td data-row="3" data-col="3"> </td>
-                  <td data-row="3" data-col="4"> </td>
-                  <td data-row="3" data-col="5"> </td>
-                </tr>
-                <tr>
-                  <td data-row="4" data-col="1"> </td>
-                  <td data-row="4" data-col="2"> </td>
-                  <td data-row="4" data-col="3">vs</td>
-                  <td data-row="4" data-col="4">am</td>
-                  <td data-row="4" data-col="5">gear</td>
-                </tr>
-                <tr>
-                  <td data-row="5" data-col="1"> </td>
-                  <td data-row="5" data-col="2"> </td>
-                  <td data-row="5" data-col="3">1</td>
-                  <td data-row="5" data-col="4">0</td>
-                  <td data-row="5" data-col="5">3</td>
-                </tr>
-                <tr>
-                  <td data-row="6" data-col="1"> </td>
-                  <td data-row="6" data-col="2"> </td>
-                  <td data-row="6" data-col="3">0</td>
-                  <td data-row="6" data-col="4">0</td>
-                  <td data-row="6" data-col="5">3</td>
-                </tr>
+                <tr><td data-row="1" data-col="1">21.0</td><td data-row="1" data-col="2">6</td><td data-row="1" data-col="3"> </td><td data-row="1" data-col="4"> </td><td data-row="1" data-col="5"> </td></tr>
+                <tr><td data-row="2" data-col="1">21.0</td><td data-row="2" data-col="2">6</td><td data-row="2" data-col="3"> </td><td data-row="2" data-col="4"> </td><td data-row="2" data-col="5"> </td></tr>
+                <tr><td data-row="3" data-col="1">22.8</td><td data-row="3" data-col="2">4</td><td data-row="3" data-col="3"> </td><td data-row="3" data-col="4"> </td><td data-row="3" data-col="5"> </td></tr>
+                <tr><td data-row="4" data-col="1"> </td><td data-row="4" data-col="2"> </td><td data-row="4" data-col="3">vs</td><td data-row="4" data-col="4">am</td><td data-row="4" data-col="5">gear</td></tr>
+                <tr><td data-row="5" data-col="1"> </td><td data-row="5" data-col="2"> </td><td data-row="5" data-col="3">1</td><td data-row="5" data-col="4">0</td><td data-row="5" data-col="5">3</td></tr>
+                <tr><td data-row="6" data-col="1" class="tinytable_css_1"> </td><td data-row="6" data-col="2" class="tinytable_css_1"> </td><td data-row="6" data-col="3" class="tinytable_css_1">0</td><td data-row="6" data-col="4" class="tinytable_css_1">0</td><td data-row="6" data-col="5" class="tinytable_css_1">3</td></tr>
         </tbody>
       </table>
     </div>
@@ -818,83 +741,39 @@ Additional arguments are ignored.
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># omit y header</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind2</span>(x, y, <span class="at">headers =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_1mli4ynit4amro72a8es = TinyTable.createTableFunctions("tinytable_1mli4ynit4amro72a8es");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '5', j: 1 }, { i: '5', j: 2 }, { i: '5', j: 3 }, { i: '5', j: 4 }, { i: '5', j: 5 } ], css_id: 'tinytable_css_v7m2ve5x264shrjeynp1',}, 
-          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 }, { i: '0', j: 5 } ], css_id: 'tinytable_css_ttj737shjd4serdsmij6',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_1mli4ynit4amro72a8es.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_r2qybd9jd9z60e3uqaqb");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_1mli4ynit4amro72a8es td.tinytable_css_v7m2ve5x264shrjeynp1, #tinytable_1mli4ynit4amro72a8es th.tinytable_css_v7m2ve5x264shrjeynp1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_1mli4ynit4amro72a8es td.tinytable_css_ttj737shjd4serdsmij6, #tinytable_1mli4ynit4amro72a8es th.tinytable_css_ttj737shjd4serdsmij6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_r2qybd9jd9z60e3uqaqb td.tinytable_css_1, #tinytable_r2qybd9jd9z60e3uqaqb th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_r2qybd9jd9z60e3uqaqb td.tinytable_css_2, #tinytable_r2qybd9jd9z60e3uqaqb th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_1mli4ynit4amro72a8es" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_r2qybd9jd9z60e3uqaqb" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         <caption>Combine two tiny tables.</caption>
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">mpg</th>
-                <th scope="col" data-row="0" data-col="2">cyl</th>
-                <th scope="col" data-row="0" data-col="3">vs</th>
-                <th scope="col" data-row="0" data-col="4">am</th>
-                <th scope="col" data-row="0" data-col="5">gear</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">mpg</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2">cyl</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_2">vs</th>
+                <th scope="col" data-row="0" data-col="4" class="tinytable_css_2">am</th>
+                <th scope="col" data-row="0" data-col="5" class="tinytable_css_2">gear</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">21.0</td>
-                  <td data-row="1" data-col="2">6</td>
-                  <td data-row="1" data-col="3">NA</td>
-                  <td data-row="1" data-col="4">NA</td>
-                  <td data-row="1" data-col="5">NA</td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1">21.0</td>
-                  <td data-row="2" data-col="2">6</td>
-                  <td data-row="2" data-col="3">NA</td>
-                  <td data-row="2" data-col="4">NA</td>
-                  <td data-row="2" data-col="5">NA</td>
-                </tr>
-                <tr>
-                  <td data-row="3" data-col="1">22.8</td>
-                  <td data-row="3" data-col="2">4</td>
-                  <td data-row="3" data-col="3">NA</td>
-                  <td data-row="3" data-col="4">NA</td>
-                  <td data-row="3" data-col="5">NA</td>
-                </tr>
-                <tr>
-                  <td data-row="4" data-col="1">NA</td>
-                  <td data-row="4" data-col="2">NA</td>
-                  <td data-row="4" data-col="3">1</td>
-                  <td data-row="4" data-col="4">0</td>
-                  <td data-row="4" data-col="5">3</td>
-                </tr>
-                <tr>
-                  <td data-row="5" data-col="1">NA</td>
-                  <td data-row="5" data-col="2">NA</td>
-                  <td data-row="5" data-col="3">0</td>
-                  <td data-row="5" data-col="4">0</td>
-                  <td data-row="5" data-col="5">3</td>
-                </tr>
+                <tr><td data-row="1" data-col="1">21.0</td><td data-row="1" data-col="2">6</td><td data-row="1" data-col="3">NA</td><td data-row="1" data-col="4">NA</td><td data-row="1" data-col="5">NA</td></tr>
+                <tr><td data-row="2" data-col="1">21.0</td><td data-row="2" data-col="2">6</td><td data-row="2" data-col="3">NA</td><td data-row="2" data-col="4">NA</td><td data-row="2" data-col="5">NA</td></tr>
+                <tr><td data-row="3" data-col="1">22.8</td><td data-row="3" data-col="2">4</td><td data-row="3" data-col="3">NA</td><td data-row="3" data-col="4">NA</td><td data-row="3" data-col="5">NA</td></tr>
+                <tr><td data-row="4" data-col="1">NA</td><td data-row="4" data-col="2">NA</td><td data-row="4" data-col="3">1</td><td data-row="4" data-col="4">0</td><td data-row="4" data-col="5">3</td></tr>
+                <tr><td data-row="5" data-col="1" class="tinytable_css_1">NA</td><td data-row="5" data-col="2" class="tinytable_css_1">NA</td><td data-row="5" data-col="3" class="tinytable_css_1">0</td><td data-row="5" data-col="4" class="tinytable_css_1">0</td><td data-row="5" data-col="5" class="tinytable_css_1">3</td></tr>
         </tbody>
       </table>
     </div>
@@ -903,76 +782,38 @@ Additional arguments are ignored.
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># bind by position rather than column names</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind2</span>(x, y, <span class="at">use_names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_rj0c9zldpiava5ck2z08 = TinyTable.createTableFunctions("tinytable_rj0c9zldpiava5ck2z08");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '6', j: 1 }, { i: '6', j: 2 }, { i: '6', j: 3 } ], css_id: 'tinytable_css_wofmdpcryguudo4274gc',}, 
-          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 } ], css_id: 'tinytable_css_oapwhow2j6c0nmk1n7w9',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_rj0c9zldpiava5ck2z08.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_4scxuwqvk6dcnz7jkztv");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_rj0c9zldpiava5ck2z08 td.tinytable_css_wofmdpcryguudo4274gc, #tinytable_rj0c9zldpiava5ck2z08 th.tinytable_css_wofmdpcryguudo4274gc {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_rj0c9zldpiava5ck2z08 td.tinytable_css_oapwhow2j6c0nmk1n7w9, #tinytable_rj0c9zldpiava5ck2z08 th.tinytable_css_oapwhow2j6c0nmk1n7w9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_4scxuwqvk6dcnz7jkztv td.tinytable_css_1, #tinytable_4scxuwqvk6dcnz7jkztv th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_4scxuwqvk6dcnz7jkztv td.tinytable_css_2, #tinytable_4scxuwqvk6dcnz7jkztv th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_rj0c9zldpiava5ck2z08" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_4scxuwqvk6dcnz7jkztv" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         <caption>Combine two tiny tables.</caption>
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">mpg</th>
-                <th scope="col" data-row="0" data-col="2">cyl</th>
-                <th scope="col" data-row="0" data-col="3">gear</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">mpg</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2">cyl</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_2">gear</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">21.0</td>
-                  <td data-row="1" data-col="2">6</td>
-                  <td data-row="1" data-col="3">NA</td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1">21.0</td>
-                  <td data-row="2" data-col="2">6</td>
-                  <td data-row="2" data-col="3">NA</td>
-                </tr>
-                <tr>
-                  <td data-row="3" data-col="1">22.8</td>
-                  <td data-row="3" data-col="2">4</td>
-                  <td data-row="3" data-col="3">NA</td>
-                </tr>
-                <tr>
-                  <td data-row="4" data-col="1">vs</td>
-                  <td data-row="4" data-col="2">am</td>
-                  <td data-row="4" data-col="3">gear</td>
-                </tr>
-                <tr>
-                  <td data-row="5" data-col="1">1</td>
-                  <td data-row="5" data-col="2">0</td>
-                  <td data-row="5" data-col="3">3</td>
-                </tr>
-                <tr>
-                  <td data-row="6" data-col="1">0</td>
-                  <td data-row="6" data-col="2">0</td>
-                  <td data-row="6" data-col="3">3</td>
-                </tr>
+                <tr><td data-row="1" data-col="1">21.0</td><td data-row="1" data-col="2">6</td><td data-row="1" data-col="3">NA</td></tr>
+                <tr><td data-row="2" data-col="1">21.0</td><td data-row="2" data-col="2">6</td><td data-row="2" data-col="3">NA</td></tr>
+                <tr><td data-row="3" data-col="1">22.8</td><td data-row="3" data-col="2">4</td><td data-row="3" data-col="3">NA</td></tr>
+                <tr><td data-row="4" data-col="1">vs</td><td data-row="4" data-col="2">am</td><td data-row="4" data-col="3">gear</td></tr>
+                <tr><td data-row="5" data-col="1">1</td><td data-row="5" data-col="2">0</td><td data-row="5" data-col="3">3</td></tr>
+                <tr><td data-row="6" data-col="1" class="tinytable_css_1">0</td><td data-row="6" data-col="2" class="tinytable_css_1">0</td><td data-row="6" data-col="3" class="tinytable_css_1">3</td></tr>
         </tbody>
       </table>
     </div>
@@ -984,89 +825,40 @@ Additional arguments are ignored.
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">format_tt</span>(dat, <span class="at">i =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">digits =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span> <span class="fu">tt</span>()</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind2</span>(a, b)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_2j18qymr5s2dg87k3jcy = TinyTable.createTableFunctions("tinytable_2j18qymr5s2dg87k3jcy");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '7', j: 1 }, { i: '7', j: 2 }, { i: '7', j: 3 }, { i: '7', j: 4 } ], css_id: 'tinytable_css_z8314xb1j1b120jegv8h',}, 
-          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 } ], css_id: 'tinytable_css_f96snrj5mk4g1xwtfnd7',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_2j18qymr5s2dg87k3jcy.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_yhwhi1hj6jhsni8fj77f");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_2j18qymr5s2dg87k3jcy td.tinytable_css_z8314xb1j1b120jegv8h, #tinytable_2j18qymr5s2dg87k3jcy th.tinytable_css_z8314xb1j1b120jegv8h {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_2j18qymr5s2dg87k3jcy td.tinytable_css_f96snrj5mk4g1xwtfnd7, #tinytable_2j18qymr5s2dg87k3jcy th.tinytable_css_f96snrj5mk4g1xwtfnd7 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_yhwhi1hj6jhsni8fj77f td.tinytable_css_1, #tinytable_yhwhi1hj6jhsni8fj77f th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_yhwhi1hj6jhsni8fj77f td.tinytable_css_2, #tinytable_yhwhi1hj6jhsni8fj77f th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_2j18qymr5s2dg87k3jcy" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_yhwhi1hj6jhsni8fj77f" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">Sepal.Length</th>
-                <th scope="col" data-row="0" data-col="2">Sepal.Width</th>
-                <th scope="col" data-row="0" data-col="3">Petal.Length</th>
-                <th scope="col" data-row="0" data-col="4">Petal.Width</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">Sepal.Length</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2">Sepal.Width</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_2">Petal.Length</th>
+                <th scope="col" data-row="0" data-col="4" class="tinytable_css_2">Petal.Width</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">5</td>
-                  <td data-row="1" data-col="2">4</td>
-                  <td data-row="1" data-col="3">1</td>
-                  <td data-row="1" data-col="4">0.2</td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1">5</td>
-                  <td data-row="2" data-col="2">3</td>
-                  <td data-row="2" data-col="3">1</td>
-                  <td data-row="2" data-col="4">0.2</td>
-                </tr>
-                <tr>
-                  <td data-row="3" data-col="1">5</td>
-                  <td data-row="3" data-col="2">3</td>
-                  <td data-row="3" data-col="3">1</td>
-                  <td data-row="3" data-col="4">0.2</td>
-                </tr>
-                <tr>
-                  <td data-row="4" data-col="1">Sepal.Length</td>
-                  <td data-row="4" data-col="2">Sepal.Width</td>
-                  <td data-row="4" data-col="3">Petal.Length</td>
-                  <td data-row="4" data-col="4">Petal.Width</td>
-                </tr>
-                <tr>
-                  <td data-row="5" data-col="1">5.1</td>
-                  <td data-row="5" data-col="2">3.5</td>
-                  <td data-row="5" data-col="3">1.4</td>
-                  <td data-row="5" data-col="4">0.2</td>
-                </tr>
-                <tr>
-                  <td data-row="6" data-col="1">4.9</td>
-                  <td data-row="6" data-col="2">3</td>
-                  <td data-row="6" data-col="3">1.4</td>
-                  <td data-row="6" data-col="4">0.2</td>
-                </tr>
-                <tr>
-                  <td data-row="7" data-col="1">4.7</td>
-                  <td data-row="7" data-col="2">3.2</td>
-                  <td data-row="7" data-col="3">1.3</td>
-                  <td data-row="7" data-col="4">0.2</td>
-                </tr>
+                <tr><td data-row="1" data-col="1">5</td><td data-row="1" data-col="2">4</td><td data-row="1" data-col="3">1</td><td data-row="1" data-col="4">0.2</td></tr>
+                <tr><td data-row="2" data-col="1">5</td><td data-row="2" data-col="2">3</td><td data-row="2" data-col="3">1</td><td data-row="2" data-col="4">0.2</td></tr>
+                <tr><td data-row="3" data-col="1">5</td><td data-row="3" data-col="2">3</td><td data-row="3" data-col="3">1</td><td data-row="3" data-col="4">0.2</td></tr>
+                <tr><td data-row="4" data-col="1">Sepal.Length</td><td data-row="4" data-col="2">Sepal.Width</td><td data-row="4" data-col="3">Petal.Length</td><td data-row="4" data-col="4">Petal.Width</td></tr>
+                <tr><td data-row="5" data-col="1">5.1</td><td data-row="5" data-col="2">3.5</td><td data-row="5" data-col="3">1.4</td><td data-row="5" data-col="4">0.2</td></tr>
+                <tr><td data-row="6" data-col="1">4.9</td><td data-row="6" data-col="2">3</td><td data-row="6" data-col="3">1.4</td><td data-row="6" data-col="4">0.2</td></tr>
+                <tr><td data-row="7" data-col="1" class="tinytable_css_1">4.7</td><td data-row="7" data-col="2" class="tinytable_css_1">3.2</td><td data-row="7" data-col="3" class="tinytable_css_1">1.3</td><td data-row="7" data-col="4" class="tinytable_css_1">0.2</td></tr>
         </tbody>
       </table>
     </div>

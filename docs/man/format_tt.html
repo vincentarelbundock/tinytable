@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -12,10 +12,13 @@
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -77,10 +80,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-4e5466e430b1db38349d513585fd1d59.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-eec68b17241c1efd3eae2de50d816e3e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-b7e6eda410c8cdd4beeb41c71602fc7a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-80cea8fd26cb860b62981bb181f88914.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -109,6 +112,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -167,6 +199,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">HTML customization</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../vignettes/word.html">
+ <span class="dropdown-text">Microsoft Word <code>.docx</code></span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../vignettes/notebooks.html">
  <span class="dropdown-text">Notebooks</span></a>
   </li>  
@@ -191,6 +227,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="../vignettes/tinytable_tutorial_typst.pdf"> 
 <span class="menu-text">Tutorial (Typst)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../vignettes/tinytable-manual.docx"> 
+<span class="menu-text">Tutorial (Word)</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../vignettes/gallery.html"> 
@@ -282,6 +322,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../vignettes/word.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Microsoft Word</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../vignettes/notebooks.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Notebooks</span></a>
   </div>
@@ -326,7 +372,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../vignettes/word.html" class="sidebar-item-text sidebar-link">
+  <a href="../vignettes/tinytable-manual.docx" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Tutorial (Word)</span></a>
   </div>
 </li>
@@ -390,6 +436,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           </a> 
       </div>
       <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_docx.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_docx</code></span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../man/theme_html.html" class="sidebar-item-text sidebar-link">
@@ -544,7 +596,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="unnumbered anchored" data-anchor-id="format-columns-of-a-data-frame">Format columns of a data frame</h2>
 <section id="description" class="level3">
 <h3 class="anchored" data-anchor-id="description">Description</h3>
-<p>This function formats the columns of a data frame based on the column type (logical, date, numeric). It allows various formatting options like significant digits, decimal points, and scientific notation. It also includes custom formatting for date and boolean values. If this function is applied several times to the same cell, the last transformation is retained and the previous calls are ignored, except for the <code>escape</code> argument which can be applied to previously transformed data. Each call to <code>format_tt()</code> is recorded and later replayed sequentially at render time, so later calls operate on the output of earlier ones. Arguments are executed in a fixed order inside each call (see code below), so combining features such as <code>linebreak</code>, <code>escape</code>, <code>markdown</code>, etc. in a single call may produce surprising results. Chain multiple calls when you need finer control (e.g., <code>format_tt(escape = TRUE) |&gt; format_tt(linebreak = “&lt;br&gt;”)</code>), keeping in mind that the second call will see the already-escaped text.</p>
+<p>This function formats the columns of a data frame based on the column type (logical, date, numeric). It allows various formatting options like significant digits, decimal points, and scientific or engineering notation. It also includes custom formatting for date and boolean values. If this function is applied several times to the same cell, the last transformation is retained and the previous calls are ignored, except for the <code>escape</code> argument which can be applied to previously transformed data. Each call to <code>format_tt()</code> is recorded and later replayed sequentially at render time, so later calls operate on the output of earlier ones. Arguments are executed in a fixed order inside each call (see code below), so combining features such as <code>linebreak</code>, <code>escape</code>, <code>markdown</code>, etc. in a single call may produce surprising results. Chain multiple calls when you need finer control (e.g., <code>format_tt(escape = TRUE) |&gt; format_tt(linebreak = “&lt;br&gt;”)</code>), keeping in mind that the second call will see the already-escaped text.</p>
 </section>
 <section id="usage" class="level3">
 <h3 class="anchored" data-anchor-id="usage">Usage</h3>
@@ -570,7 +622,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   fn = get_option("tinytable_format_fn", default = NULL),
   sprintf = get_option("tinytable_format_sprintf", default = NULL),
   linebreak = get_option("tinytable_format_linebreak", default = NULL),
-  output = get_option("tinytable_format_output", default = NULL)
+  output = get_option("tinytable_format_output", default = NULL),
+  num_zero_leading = get_option("tinytable_format_num_zero_leading", default = TRUE)
 )
 
 tt_format(
@@ -595,7 +648,8 @@ tt_format(
   fn = get_option("tinytable_format_fn", default = NULL),
   sprintf = get_option("tinytable_format_sprintf", default = NULL),
   linebreak = get_option("tinytable_format_linebreak", default = NULL),
-  output = get_option("tinytable_format_output", default = NULL)
+  output = get_option("tinytable_format_output", default = NULL),
+  num_zero_leading = get_option("tinytable_format_num_zero_leading", default = TRUE)
 )
 </code></pre>
 </section>
@@ -624,7 +678,7 @@ A data frame or a vector to be formatted.
 <p>String: Table components to format "caption", "colnames", "groupi" (row group labels), "~groupi" (non-group rows), "groupj" (column group labels), "notes".</p>
 </li>
 <li>
-<p>If both the <code>i</code> and <code>j</code> are omitted (default: NULL), formatting is applied to all table elements, including caption, notes, and group labels.</p>
+<p>If both <code>i</code> and <code>j</code> are omitted, formatting applies to all table elements, including caption, notes, and group labels, except that <code>fn</code> applies only to body cells.</p>
 </li>
 </ul>
 </td>
@@ -640,13 +694,13 @@ A data frame or a vector to be formatted.
 <p>Integer vectors indicating column positions.</p>
 </li>
 <li>
-<p>Character vector indicating column names.</p>
+<p>Character vector of exact display labels. Each label selects all matching columns.</p>
 </li>
 <li>
-<p>A single string specifying a Perl-style regular expression used to match column names.</p>
+<p>A single string specifying a Perl-style regular expression matched against display labels.</p>
 </li>
 <li>
-<p>Unquoted expression: Non-standard evaluation is supported. When supplying an unquoted expression, it is first evaluated in the calling environment, then in an environment that includes the columns of the original data passed to <code>tt()</code>, and <code>groupi</code> indices. See examples below.</p>
+<p>Unquoted names such as <code>mpg</code> or <code>c(mpg, cyl)</code> refer to original data columns even when their display labels change. Objects in the calling environment take precedence.</p>
 </li>
 </ul>
 </td>
@@ -656,7 +710,7 @@ A data frame or a vector to be formatted.
 <code id="digits">digits</code>
 </td>
 <td>
-<p>Number of significant digits or decimal places, depending on the <code>num_fmt</code> argument.</p>
+<p>Number of significant digits or decimal places, depending on the <code>num_fmt</code> argument. In both significant digit formats, <code>digits = 0</code> rounds to zero decimal places.</p>
 <ul>
 <li>
 <p><code>num_fmt = “significant”</code> (default): <code>digits</code> is the minimum number of significant digits. Formatting is applied column-wise, so the smallest value in the column determines the decimal representation for the whole column.</p>
@@ -670,6 +724,9 @@ A data frame or a vector to be formatted.
 <li>
 <p><code>num_fmt = “scientific”</code>: <code>digits</code> is the number of decimal places in the mantissa of scientific notation (e.g., <code>digits = 2</code> gives <code>1.23e+04</code>).</p>
 </li>
+<li>
+<p><code>num_fmt = “engineering”</code>: <code>digits</code> sets the decimal places in the mantissa. The exponent is a multiple of three, so with <code>digits = 2</code>, <code>12000</code> prints as <code>12e+03</code> by default or <code>12.00e+03</code> with <code>num_zero = TRUE</code>.</p>
+</li>
 </ul>
 </td>
 </tr>
@@ -678,7 +735,7 @@ A data frame or a vector to be formatted.
 <code id="num_fmt">num_fmt</code>
 </td>
 <td>
-The format for numeric values; one of ‘significant’, ‘significant_cell’, ‘decimal’, or ‘scientific’. See the <code>digits</code> argument for details on how each format interprets the <code>digits</code> value.
+The format for numeric values; one of ‘significant’, ‘significant_cell’, ‘decimal’, ‘scientific’, or ‘engineering’. See the <code>digits</code> argument for details on how each format interprets the <code>digits</code> value. To preserve precision, <code>bit64::integer64</code> values with magnitude above <span class="math inline">\(2^{53}\)</span> always display as full integers, even with scientific or engineering notation or <code>num_suffix = TRUE</code>.
 </td>
 </tr>
 <tr>
@@ -686,7 +743,7 @@ The format for numeric values; one of ‘significant’, ‘significant_cell’,
 <code id="num_zero">num_zero</code>
 </td>
 <td>
-Logical; if TRUE, trailing zeros are kept in "decimal" format (but not in "significant" format).
+Logical. Set to <code>TRUE</code> to keep trailing zeros in <code>“decimal”</code> and <code>“engineering”</code> formats. The default is <code>FALSE</code>.
 </td>
 </tr>
 <tr>
@@ -694,7 +751,7 @@ Logical; if TRUE, trailing zeros are kept in "decimal" format (but not in "signi
 <code id="num_suffix">num_suffix</code>
 </td>
 <td>
-Logical; if TRUE display short numbers with <code>digits</code> significant digits and K (thousands), M (millions), B (billions), or T (trillions) suffixes.
+Logical; if TRUE display short numbers with <code>digits</code> significant digits and K (thousands), M (millions), B (billions), or T (trillions) suffixes. This takes precedence over <code>num_fmt</code>.
 </td>
 </tr>
 <tr>
@@ -798,7 +855,7 @@ Logical; if TRUE, render markdown syntax in cells. Ex: <code style="white-space:
 <code id="quarto">quarto</code>
 </td>
 <td>
-Logical. Enable Quarto data processing and wrap cell content in a <code>data-qmd</code> span (HTML) or <code style="white-space: pre;"></code> macro (LaTeX). See warnings in the Global Options section below.
+Logical. Enable Quarto data processing and wrap cell content in a <code>data-qmd</code> span (HTML) or <code style="white-space: pre;"></code> macro (LaTeX). Do not combine with <code>markdown=TRUE</code>: Quarto hands the cell content to Pandoc, which renders the markdown itself, so pre-rendering it in <code>tinytable</code> feeds HTML back to Pandoc and inserts spurious line breaks. See warnings in the Global Options section below.
 </td>
 </tr>
 <tr>
@@ -806,7 +863,7 @@ Logical. Enable Quarto data processing and wrap cell content in a <code>data-qmd
 <code id="fn">fn</code>
 </td>
 <td>
-Function for custom formatting. Accepts a vector and returns a character vector of the same length.
+Function for custom formatting. Accepts a vector and returns a character vector of the same length. By default, <code>fn</code> applies only to body cells. Use <code>i</code> to target other components explicitly, e.g., <code>i = “colnames”</code> or <code>i = “caption”</code>.
 </td>
 </tr>
 <tr>
@@ -814,7 +871,7 @@ Function for custom formatting. Accepts a vector and returns a character vector 
 <code id="sprintf">sprintf</code>
 </td>
 <td>
-String passed to the <code>?sprintf</code> function to format numbers or interpolate strings with a user-defined pattern (similar to the <code>glue</code> package, but using Base R).
+Pattern passed to <code>sprintf()</code>. Numeric conversions such as <code>“%.3f”</code> use the original numbers. String conversions such as <code>“[%s]”</code> wrap the current formatted values.
 </td>
 </tr>
 <tr>
@@ -830,7 +887,15 @@ NULL or a single string. If it is a string, replaces that string with appropriat
 <code id="output">output</code>
 </td>
 <td>
-Apply formatting only if the <code>tt()</code> object is rendered in the specified format. A character vector of one or more of "latex", "html", "typst", or "markdown". If <code>NULL</code> (default), apply formatting regardless of the output format.
+Apply formatting only if the <code>tt()</code> object is rendered in the specified format. A character vector of one or more of "latex", "html", "typst", "docx", or "markdown". If <code>NULL</code> (default), apply formatting regardless of the output format.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="num_zero_leading">num_zero_leading</code>
+</td>
+<td>
+Logical. When <code>digits</code> is set, use <code>FALSE</code> to display fractions such as <code>0.35</code> and <code>-0.35</code> as <code>.35</code> and <code>-.35</code>. Values rounded to zero keep their leading zero. Scientific and engineering notation and the Tabulator HTML engine are unaffected. In LaTeX, <code>style_tt(align = “d”)</code> uses siunitx, which restores the leading zero by default. Add <code>print-zero-integer=false</code> to the format string in <code>options(tinytable_siunitx_table_format = …)</code> to omit it even for zero.
 </td>
 </tr>
 </tbody></table>
@@ -869,6 +934,20 @@ Default values for function arguments
 </li>
 </ul>
 <h5 class="anchored">
+Printing
+</h5>
+<ul>
+<li>
+<p><code>tinytable_print_output</code>: Default output format when a table is printed, e.g.&nbsp;<code>“html”</code>, <code>“markdown”</code>, <code>“latex”</code>, <code>“typst”</code>, or <code>“dataframe”</code>. See <code>?print.tinytable</code>.</p>
+</li>
+<li>
+<p><code>tinytable_tempdir</code>: Directory where temporary HTML files are written when previewing tables in the viewer or browser.</p>
+</li>
+<li>
+<p><code>tinytable_print_rstudio_notebook</code>: How HTML tables are displayed when printed from a code chunk in a Quarto or R Markdown document in RStudio. <code>“auto”</code> (default) displays them inline below the chunk, or in the viewer pane when chunk output is sent to the console. <code>“inline”</code> always displays them inline. <code>“viewer”</code> always opens the viewer pane.</p>
+</li>
+</ul>
+<h5 class="anchored">
 Quarto
 </h5>
 <p>The <code>format_tt(quarto=TRUE)</code> argument enables Quarto data processing with some limitations:</p>
@@ -878,6 +957,12 @@ Quarto
 </li>
 <li>
 <p>Quarto processing may conflict with <code>tinytable</code> styling/formatting</p>
+</li>
+<li>
+<p><code>quarto=TRUE</code> should not be combined with <code>markdown=TRUE</code>. Quarto hands the cell content to Pandoc, which renders the markdown itself. Pre-rendering the markdown in <code>tinytable</code> feeds HTML back to Pandoc and inserts spurious line breaks.</p>
+</li>
+<li>
+<p>In HTML, cell content is wrapped in a <code style="white-space: pre;">&lt;span&gt;</code>, which cannot legally hold block-level elements. Pandoc thus flattens block content such as bulleted lists to inline elements: list markers are dropped and block boundaries become <code style="white-space: pre;">&lt;br&gt;</code>. See below for a workaround.</p>
 </li>
 </ol>
 <p>Options:</p>
@@ -891,6 +976,20 @@ Quarto
 <pre>x &lt;- data.frame(Math = "x^2^", Citation = "@Lovelace1842")
 fn &lt;- function(z) sprintf("&lt;span data-qmd='%s'&gt;&lt;/span&gt;", z)
 tt(x) |&gt; format_tt(i = 1, fn = fn)
+</pre>
+</div>
+<p>To render block-level markdown such as bulleted lists, emit a <code style="white-space: pre;">&lt;div&gt;</code> instead of a <code style="white-space: pre;">&lt;span&gt;</code>:</p>
+<div class="sourceCode r">
+<pre>options(tinytable_quarto_disable_processing = FALSE)
+
+x &lt;- data.frame(Thing = "Apple", Values = "- 50\n- 60\n- 70")
+div_it &lt;- function(z) sprintf('&lt;div data-qmd="%s"&gt;&lt;/div&gt;', z)
+tt(x) |&gt; format_tt(j = 2, fn = div_it, output = "html")
+</pre>
+</div>
+<p>A <code style="white-space: pre;">&lt;div&gt;</code> wraps cell content in <code style="white-space: pre;">&lt;p&gt;</code> or <code style="white-space: pre;">&lt;ul&gt;</code> tags, which carry a bottom margin. Add this to the document to keep cells tight:</p>
+<div class="sourceCode html">
+<pre>&lt;style&gt;.table td &gt; :last-child { margin-bottom: 0; }&lt;/style&gt;
 </pre>
 </div>
 <p>For more details on Quarto table processing: https://quarto.org/docs/authoring/tables.html#disabling-quarto-table-processing</p>
@@ -911,57 +1010,34 @@ tt(x) |&gt; format_tt(i = 1, fn = fn)
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">num_mark_big =</span> <span class="st">" "</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_az0r9p3516digerhid2e = TinyTable.createTableFunctions("tinytable_az0r9p3516digerhid2e");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '3', j: 1 }, { i: '3', j: 2 } ], css_id: 'tinytable_css_m6iz1213vqwhmg6nwism',}, 
-          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 } ], css_id: 'tinytable_css_xoouttwhpckic40ham8m',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_az0r9p3516digerhid2e.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_0z7yvidwksi8lw9ekbvn");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_az0r9p3516digerhid2e td.tinytable_css_m6iz1213vqwhmg6nwism, #tinytable_az0r9p3516digerhid2e th.tinytable_css_m6iz1213vqwhmg6nwism {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_az0r9p3516digerhid2e td.tinytable_css_xoouttwhpckic40ham8m, #tinytable_az0r9p3516digerhid2e th.tinytable_css_xoouttwhpckic40ham8m {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_0z7yvidwksi8lw9ekbvn td.tinytable_css_1, #tinytable_0z7yvidwksi8lw9ekbvn th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_0z7yvidwksi8lw9ekbvn td.tinytable_css_2, #tinytable_0z7yvidwksi8lw9ekbvn th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_az0r9p3516digerhid2e" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_0z7yvidwksi8lw9ekbvn" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">a</th>
-                <th scope="col" data-row="0" data-col="2">b</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">a</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2">b</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">10 001</td>
-                  <td data-row="1" data-col="2">9 999</td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1">9 999</td>
-                  <td data-row="2" data-col="2">10 000</td>
-                </tr>
-                <tr>
-                  <td data-row="3" data-col="1">10 000</td>
-                  <td data-row="3" data-col="2">9 998</td>
-                </tr>
+                <tr><td data-row="1" data-col="1">9 999</td><td data-row="1" data-col="2">10 001</td></tr>
+                <tr><td data-row="2" data-col="1">9 999</td><td data-row="2" data-col="2">9 999</td></tr>
+                <tr><td data-row="3" data-col="1" class="tinytable_css_1">10 003</td><td data-row="3" data-col="2" class="tinytable_css_1">10 001</td></tr>
         </tbody>
       </table>
     </div>
@@ -970,50 +1046,32 @@ tt(x) |&gt; format_tt(i = 1, fn = fn)
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="fu">tt</span>(<span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="fl">0.000123456789</span>, <span class="fl">12.4356789</span>)))</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">format_tt</span>(k, <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">num_fmt =</span> <span class="st">"significant_cell"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_ttj737shjd4serdsmij6 = TinyTable.createTableFunctions("tinytable_ttj737shjd4serdsmij6");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '2', j: 1 } ], css_id: 'tinytable_css_82gbyba75qkg3yz610je',}, 
-          { positions: [ { i: '0', j: 1 } ], css_id: 'tinytable_css_v7m2ve5x264shrjeynp1',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_ttj737shjd4serdsmij6.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_b92uyfn5xtf8jze0neo9");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_ttj737shjd4serdsmij6 td.tinytable_css_82gbyba75qkg3yz610je, #tinytable_ttj737shjd4serdsmij6 th.tinytable_css_82gbyba75qkg3yz610je {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_ttj737shjd4serdsmij6 td.tinytable_css_v7m2ve5x264shrjeynp1, #tinytable_ttj737shjd4serdsmij6 th.tinytable_css_v7m2ve5x264shrjeynp1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_b92uyfn5xtf8jze0neo9 td.tinytable_css_1, #tinytable_b92uyfn5xtf8jze0neo9 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_b92uyfn5xtf8jze0neo9 td.tinytable_css_2, #tinytable_b92uyfn5xtf8jze0neo9 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_ttj737shjd4serdsmij6" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_b92uyfn5xtf8jze0neo9" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">x</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">x</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">0.00012</td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1">12</td>
-                </tr>
+                <tr><td data-row="1" data-col="1">0.00012</td></tr>
+                <tr><td data-row="2" data-col="1" class="tinytable_css_1">12</td></tr>
         </tbody>
       </table>
     </div>
@@ -1029,66 +1087,36 @@ tt(x) |&gt; format_tt(i = 1, fn = fn)
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">format_tt</span>(<span class="at">j =</span> <span class="dv">2</span>, <span class="at">digits =</span> <span class="dv">1</span>, <span class="at">num_fmt =</span> <span class="st">"decimal"</span>, <span class="at">num_zero =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">format_tt</span>(<span class="at">j =</span> <span class="st">"c"</span>, <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">num_suffix =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_oapwhow2j6c0nmk1n7w9 = TinyTable.createTableFunctions("tinytable_oapwhow2j6c0nmk1n7w9");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '4', j: 1 }, { i: '4', j: 2 }, { i: '4', j: 3 } ], css_id: 'tinytable_css_qeqb7krdavzayko7xdvz',}, 
-          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 } ], css_id: 'tinytable_css_wofmdpcryguudo4274gc',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_oapwhow2j6c0nmk1n7w9.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_d2pgknlfvukg3g6r4n2l");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_oapwhow2j6c0nmk1n7w9 td.tinytable_css_qeqb7krdavzayko7xdvz, #tinytable_oapwhow2j6c0nmk1n7w9 th.tinytable_css_qeqb7krdavzayko7xdvz {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_oapwhow2j6c0nmk1n7w9 td.tinytable_css_wofmdpcryguudo4274gc, #tinytable_oapwhow2j6c0nmk1n7w9 th.tinytable_css_wofmdpcryguudo4274gc {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_d2pgknlfvukg3g6r4n2l td.tinytable_css_1, #tinytable_d2pgknlfvukg3g6r4n2l th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_d2pgknlfvukg3g6r4n2l td.tinytable_css_2, #tinytable_d2pgknlfvukg3g6r4n2l th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_oapwhow2j6c0nmk1n7w9" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_d2pgknlfvukg3g6r4n2l" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">a</th>
-                <th scope="col" data-row="0" data-col="2">b</th>
-                <th scope="col" data-row="0" data-col="3">c</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">a</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2">b</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_2">c</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">Food: Burger</td>
-                  <td data-row="1" data-col="2">1.4</td>
-                  <td data-row="1" data-col="3">99T</td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1">Food: Halloumi</td>
-                  <td data-row="2" data-col="2">201.4</td>
-                  <td data-row="2" data-col="3">7.3B</td>
-                </tr>
-                <tr>
-                  <td data-row="3" data-col="1">Food: Tofu</td>
-                  <td data-row="3" data-col="2">0.1</td>
-                  <td data-row="3" data-col="3">29M</td>
-                </tr>
-                <tr>
-                  <td data-row="4" data-col="1">Food: Beans</td>
-                  <td data-row="4" data-col="2">0.0</td>
-                  <td data-row="4" data-col="3">94K</td>
-                </tr>
+                <tr><td data-row="1" data-col="1">Food: Burger</td><td data-row="1" data-col="2">1.4</td><td data-row="1" data-col="3">99T</td></tr>
+                <tr><td data-row="2" data-col="1">Food: Halloumi</td><td data-row="2" data-col="2">201.4</td><td data-row="2" data-col="3">7.3B</td></tr>
+                <tr><td data-row="3" data-col="1">Food: Tofu</td><td data-row="3" data-col="2">0.1</td><td data-row="3" data-col="3">29M</td></tr>
+                <tr><td data-row="4" data-col="1" class="tinytable_css_1">Food: Beans</td><td data-row="4" data-col="2" class="tinytable_css_1">0.0</td><td data-row="4" data-col="3" class="tinytable_css_1">94K</td></tr>
         </tbody>
       </table>
     </div>
@@ -1097,50 +1125,32 @@ tt(x) |&gt; format_tt(i = 1, fn = fn)
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">tt</span>(<span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="fl">123456789.678</span>, <span class="fl">12435.6789</span>)))</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">format_tt</span>(y, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">num_mark_big =</span> <span class="st">" "</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_pf4j58zxq1x9sf9lfm3a = TinyTable.createTableFunctions("tinytable_pf4j58zxq1x9sf9lfm3a");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '2', j: 1 } ], css_id: 'tinytable_css_f96snrj5mk4g1xwtfnd7',}, 
-          { positions: [ { i: '0', j: 1 } ], css_id: 'tinytable_css_2j18qymr5s2dg87k3jcy',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_pf4j58zxq1x9sf9lfm3a.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_hrhbtbl80q6fau9p4zrg");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_pf4j58zxq1x9sf9lfm3a td.tinytable_css_f96snrj5mk4g1xwtfnd7, #tinytable_pf4j58zxq1x9sf9lfm3a th.tinytable_css_f96snrj5mk4g1xwtfnd7 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_pf4j58zxq1x9sf9lfm3a td.tinytable_css_2j18qymr5s2dg87k3jcy, #tinytable_pf4j58zxq1x9sf9lfm3a th.tinytable_css_2j18qymr5s2dg87k3jcy {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_hrhbtbl80q6fau9p4zrg td.tinytable_css_1, #tinytable_hrhbtbl80q6fau9p4zrg th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_hrhbtbl80q6fau9p4zrg td.tinytable_css_2, #tinytable_hrhbtbl80q6fau9p4zrg th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_pf4j58zxq1x9sf9lfm3a" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_hrhbtbl80q6fau9p4zrg" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">x</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">x</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">123 456 790</td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1">12 436</td>
-                </tr>
+                <tr><td data-row="1" data-col="1">123 456 790</td></tr>
+                <tr><td data-row="2" data-col="1" class="tinytable_css_1">12 436</td></tr>
         </tbody>
       </table>
     </div>
@@ -1149,50 +1159,32 @@ tt(x) |&gt; format_tt(i = 1, fn = fn)
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">tt</span>(<span class="fu">data.frame</span>(<span class="at">Text =</span> <span class="fu">c</span>(<span class="st">"_italicized text_"</span>, <span class="st">"__bold text__"</span>)))</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">format_tt</span>(x, <span class="at">markdown =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_j370kih19rgivbbkr05e = TinyTable.createTableFunctions("tinytable_j370kih19rgivbbkr05e");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '2', j: 1 } ], css_id: 'tinytable_css_4gh3zm4e2o12s6shyg3j',}, 
-          { positions: [ { i: '0', j: 1 } ], css_id: 'tinytable_css_menlwde9s7aqhnp5zkg3',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_j370kih19rgivbbkr05e.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_5qjpjgf31tofrrbaw45k");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_j370kih19rgivbbkr05e td.tinytable_css_4gh3zm4e2o12s6shyg3j, #tinytable_j370kih19rgivbbkr05e th.tinytable_css_4gh3zm4e2o12s6shyg3j {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_j370kih19rgivbbkr05e td.tinytable_css_menlwde9s7aqhnp5zkg3, #tinytable_j370kih19rgivbbkr05e th.tinytable_css_menlwde9s7aqhnp5zkg3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_5qjpjgf31tofrrbaw45k td.tinytable_css_1, #tinytable_5qjpjgf31tofrrbaw45k th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_5qjpjgf31tofrrbaw45k td.tinytable_css_2, #tinytable_5qjpjgf31tofrrbaw45k th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_j370kih19rgivbbkr05e" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_5qjpjgf31tofrrbaw45k" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">Text</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">Text</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1"><em>italicized text</em></td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1"><strong>bold text</strong></td>
-                </tr>
+                <tr><td data-row="1" data-col="1"><em>italicized text</em></td></tr>
+                <tr><td data-row="2" data-col="1" class="tinytable_css_1"><strong>bold text</strong></td></tr>
         </tbody>
       </table>
     </div>
@@ -1202,47 +1194,31 @@ tt(x) |&gt; format_tt(i = 1, fn = fn)
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Text =</span> <span class="st">"First line&lt;br&gt;Second line"</span>)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(d) <span class="sc">|&gt;</span> <span class="fu">format_tt</span>(<span class="at">linebreak =</span> <span class="st">"&lt;br&gt;"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_ohy7ez828s72y26i1eaz = TinyTable.createTableFunctions("tinytable_ohy7ez828s72y26i1eaz");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '1', j: 1 } ], css_id: 'tinytable_css_l1dxsal3536n9wtk08sj',}, 
-          { positions: [ { i: '0', j: 1 } ], css_id: 'tinytable_css_elvrezuxfccegj4rl35y',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_ohy7ez828s72y26i1eaz.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_rxksrq7vsdnfkbgp5f2s");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_ohy7ez828s72y26i1eaz td.tinytable_css_l1dxsal3536n9wtk08sj, #tinytable_ohy7ez828s72y26i1eaz th.tinytable_css_l1dxsal3536n9wtk08sj {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_ohy7ez828s72y26i1eaz td.tinytable_css_elvrezuxfccegj4rl35y, #tinytable_ohy7ez828s72y26i1eaz th.tinytable_css_elvrezuxfccegj4rl35y {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_rxksrq7vsdnfkbgp5f2s td.tinytable_css_1, #tinytable_rxksrq7vsdnfkbgp5f2s th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_rxksrq7vsdnfkbgp5f2s td.tinytable_css_2, #tinytable_rxksrq7vsdnfkbgp5f2s th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_ohy7ez828s72y26i1eaz" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_rxksrq7vsdnfkbgp5f2s" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">Text</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">Text</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">First line<br>Second line</td>
-                </tr>
+                <tr><td data-row="1" data-col="1" class="tinytable_css_1">First line<br>Second line</td></tr>
         </tbody>
       </table>
     </div>
@@ -1258,65 +1234,36 @@ tt(x) |&gt; format_tt(i = 1, fn = fn)
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(dat) <span class="sc">|&gt;</span></span>
 <span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">format_tt</span>(<span class="at">i =</span> w <span class="sc">&gt;</span> <span class="dv">150000</span>, <span class="at">j =</span> w, <span class="at">digits =</span> <span class="dv">0</span>, <span class="at">num_mark_big =</span> <span class="st">","</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_nhlh90d6k7waxo6274nf = TinyTable.createTableFunctions("tinytable_nhlh90d6k7waxo6274nf");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '3', j: 1 }, { i: '3', j: 2 }, { i: '3', j: 3 }, { i: '3', j: 4 } ], css_id: 'tinytable_css_y5ty2err126mwgkph52q',}, 
-          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 }, { i: '0', j: 3 }, { i: '0', j: 4 } ], css_id: 'tinytable_css_sb8oola25w0s2n2igczr',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_nhlh90d6k7waxo6274nf.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_d8f9i3lhn486jnej283f");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_nhlh90d6k7waxo6274nf td.tinytable_css_y5ty2err126mwgkph52q, #tinytable_nhlh90d6k7waxo6274nf th.tinytable_css_y5ty2err126mwgkph52q {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_nhlh90d6k7waxo6274nf td.tinytable_css_sb8oola25w0s2n2igczr, #tinytable_nhlh90d6k7waxo6274nf th.tinytable_css_sb8oola25w0s2n2igczr {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_d8f9i3lhn486jnej283f td.tinytable_css_1, #tinytable_d8f9i3lhn486jnej283f th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_d8f9i3lhn486jnej283f td.tinytable_css_2, #tinytable_d8f9i3lhn486jnej283f th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_nhlh90d6k7waxo6274nf" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_d8f9i3lhn486jnej283f" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">w</th>
-                <th scope="col" data-row="0" data-col="2">x</th>
-                <th scope="col" data-row="0" data-col="3">y</th>
-                <th scope="col" data-row="0" data-col="4">z</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">w</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2">x</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_2">y</th>
+                <th scope="col" data-row="0" data-col="4" class="tinytable_css_2">z</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">143002.2</td>
-                  <td data-row="1" data-col="2">1.434020</td>
-                  <td data-row="1" data-col="3">1972-06-16</td>
-                  <td data-row="1" data-col="4">TRUE</td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1">201399.2</td>
-                  <td data-row="2" data-col="2">201.399000</td>
-                  <td data-row="2" data-col="3">1970-08-21</td>
-                  <td data-row="2" data-col="4">TRUE</td>
-                </tr>
-                <tr>
-                  <td data-row="3" data-col="1">100188.4</td>
-                  <td data-row="3" data-col="2">0.134588</td>
-                  <td data-row="3" data-col="3">1970-07-18</td>
-                  <td data-row="3" data-col="4">FALSE</td>
-                </tr>
+                <tr><td data-row="1" data-col="1">143002.2</td><td data-row="1" data-col="2">1.434020</td><td data-row="1" data-col="3">1972-06-16</td><td data-row="1" data-col="4">TRUE</td></tr>
+                <tr><td data-row="2" data-col="1">201,399</td><td data-row="2" data-col="2">201.399000</td><td data-row="2" data-col="3">1970-08-21</td><td data-row="2" data-col="4">TRUE</td></tr>
+                <tr><td data-row="3" data-col="1" class="tinytable_css_1">100188.4</td><td data-row="3" data-col="2" class="tinytable_css_1">0.134588</td><td data-row="3" data-col="3" class="tinytable_css_1">1970-07-18</td><td data-row="3" data-col="4" class="tinytable_css_1">FALSE</td></tr>
         </tbody>
       </table>
     </div>
@@ -1325,57 +1272,34 @@ tt(x) |&gt; format_tt(i = 1, fn = fn)
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">a =</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="at">b =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="cn">NA</span>, <span class="dv">5</span>))</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(tab) <span class="sc">|&gt;</span> <span class="fu">format_tt</span>(<span class="at">replace =</span> <span class="st">"-"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_jxibo3rnpiszk8qqx2v8 = TinyTable.createTableFunctions("tinytable_jxibo3rnpiszk8qqx2v8");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '3', j: 1 }, { i: '3', j: 2 } ], css_id: 'tinytable_css_9hy8llawc2nlnrbhkfmd',}, 
-          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 } ], css_id: 'tinytable_css_kfokxihq4bwr0gnv6koq',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_jxibo3rnpiszk8qqx2v8.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_sksckrcc99bqosd8n93o");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_jxibo3rnpiszk8qqx2v8 td.tinytable_css_9hy8llawc2nlnrbhkfmd, #tinytable_jxibo3rnpiszk8qqx2v8 th.tinytable_css_9hy8llawc2nlnrbhkfmd {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_jxibo3rnpiszk8qqx2v8 td.tinytable_css_kfokxihq4bwr0gnv6koq, #tinytable_jxibo3rnpiszk8qqx2v8 th.tinytable_css_kfokxihq4bwr0gnv6koq {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_sksckrcc99bqosd8n93o td.tinytable_css_1, #tinytable_sksckrcc99bqosd8n93o th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_sksckrcc99bqosd8n93o td.tinytable_css_2, #tinytable_sksckrcc99bqosd8n93o th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_jxibo3rnpiszk8qqx2v8" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_sksckrcc99bqosd8n93o" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">a</th>
-                <th scope="col" data-row="0" data-col="2">b</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">a</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2">b</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">-</td>
-                  <td data-row="1" data-col="2">3</td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1">1</td>
-                  <td data-row="2" data-col="2">-</td>
-                </tr>
-                <tr>
-                  <td data-row="3" data-col="1">2</td>
-                  <td data-row="3" data-col="2">5</td>
-                </tr>
+                <tr><td data-row="1" data-col="1">-</td><td data-row="1" data-col="2">3</td></tr>
+                <tr><td data-row="2" data-col="1">1</td><td data-row="2" data-col="2">-</td></tr>
+                <tr><td data-row="3" data-col="1" class="tinytable_css_1">2</td><td data-row="3" data-col="2" class="tinytable_css_1">5</td></tr>
         </tbody>
       </table>
     </div>
@@ -1387,57 +1311,34 @@ tt(x) |&gt; format_tt(i = 1, fn = fn)
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(dat) <span class="sc">|&gt;</span> <span class="fu">format_tt</span>(<span class="at">escape =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>
-
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_vgwkw9n66yrg0e4x6omd = TinyTable.createTableFunctions("tinytable_vgwkw9n66yrg0e4x6omd");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          { positions: [ { i: '3', j: 1 }, { i: '3', j: 2 } ], css_id: 'tinytable_css_rmxlfa8v500whut6iu5f',}, 
-          { positions: [ { i: '0', j: 1 }, { i: '0', j: 2 } ], css_id: 'tinytable_css_zybi2nyy26u2g64bhuv3',}, 
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_vgwkw9n66yrg0e4x6omd.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_q44i548xoueqqs6dwxk2");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    /* tinytable css entries after */
-    #tinytable_vgwkw9n66yrg0e4x6omd td.tinytable_css_rmxlfa8v500whut6iu5f, #tinytable_vgwkw9n66yrg0e4x6omd th.tinytable_css_rmxlfa8v500whut6iu5f {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
-    #tinytable_vgwkw9n66yrg0e4x6omd td.tinytable_css_zybi2nyy26u2g64bhuv3, #tinytable_vgwkw9n66yrg0e4x6omd th.tinytable_css_zybi2nyy26u2g64bhuv3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_q44i548xoueqqs6dwxk2 td.tinytable_css_1, #tinytable_q44i548xoueqqs6dwxk2 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_q44i548xoueqqs6dwxk2 td.tinytable_css_2, #tinytable_q44i548xoueqqs6dwxk2 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_vgwkw9n66yrg0e4x6omd" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_q44i548xoueqqs6dwxk2" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
-                <th scope="col" data-row="0" data-col="1">LaTeX</th>
-                <th scope="col" data-row="0" data-col="2">HTML</th>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">LaTeX</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2">HTML</th>
               </tr>
         </thead>
         
         <tbody>
-                <tr>
-                  <td data-row="1" data-col="1">Dollars $</td>
-                  <td data-row="1" data-col="2">&lt;br&gt;</td>
-                </tr>
-                <tr>
-                  <td data-row="2" data-col="1">Percent %</td>
-                  <td data-row="2" data-col="2">&lt;sup&gt;4&lt;/sup&gt;</td>
-                </tr>
-                <tr>
-                  <td data-row="3" data-col="1">Underscore _</td>
-                  <td data-row="3" data-col="2">&lt;emph&gt;blah&lt;/emph&gt;</td>
-                </tr>
+                <tr><td data-row="1" data-col="1">Dollars $</td><td data-row="1" data-col="2">&lt;br&gt;</td></tr>
+                <tr><td data-row="2" data-col="1">Percent %</td><td data-row="2" data-col="2">&lt;sup&gt;4&lt;/sup&gt;</td></tr>
+                <tr><td data-row="3" data-col="1" class="tinytable_css_1">Underscore _</td><td data-row="3" data-col="2" class="tinytable_css_1">&lt;emph&gt;blah&lt;/emph&gt;</td></tr>
         </tbody>
       </table>
     </div>
