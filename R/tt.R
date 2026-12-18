@@ -147,14 +147,6 @@ tt.default <- function(
     stop("The `colnames` argument must be TRUE, FALSE, 'label', or a function.", call. = FALSE)
   }
 
-  # factors should all be characters (for replace, etc.)
-  # it might be dangerous to leave non-numerics, but what about dates and other character-coercibles?
-  for (i in seq_along(x)) {
-    if (is.factor(x[[i]])) {
-      x[[i]] <- as.character(x[[i]])
-    }
-  }
-
   assert_numeric(width, lower = 0, null.ok = TRUE)
   if (!length(width) %in% c(0, 1, ncol(x))) {
     msg <- sprintf("The `width` argument must have length 1 or %s.", ncol(x))
@@ -183,6 +175,11 @@ tt.default <- function(
   # formatting options are limited here
   # after creating the table since the new lazy system
   tab <- x
+  # Keep factors in the source data for selectors. Display values can be
+  # replaced freely without adding factor levels.
+  for (i in seq_along(tab)) {
+    if (is.factor(tab[[i]])) tab[[i]] <- as.character(tab[[i]])
+  }
   if (!is.null(digits)) {
     tab <- format_tt(tab, digits = digits)
   }

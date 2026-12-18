@@ -35,8 +35,13 @@ tab <- datasummary_balance(
   ~Treatment,
   training,
   fmt = 3,
-  stars = TRUE,
+  dinm = FALSE,
   output = "data.frame"
 )
-p <- tt(tab) |> style_tt(align = "lllllldl") |> save_tt("latex")
+# Supply a starred estimate explicitly. modelsummary only adds difference
+# columns automatically when its optional estimatr dependency is installed.
+tab$Difference <- rep_len(c("0.123***", "-0.42*", "1.1"), nrow(tab))
+p <- tt(tab) |> style_tt(j = "Difference", align = "d") |> save_tt("latex")
+expect_true(grepl("0.123***", p, fixed = TRUE))
 expect_inherits(p, "character")
+expect_true(grepl("table-format=-1.3,", p, fixed = TRUE))

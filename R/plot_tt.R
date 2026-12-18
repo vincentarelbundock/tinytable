@@ -4,9 +4,9 @@
 #' tinytable objects. This function can handle both local and web-based images.
 #'
 #' @param x A tinytable object.
-#' @param i Integer vector, the row indices where images are to be inserted. If `NULL`,
+#' @param i Row indices or a function such as `complete.cases` that selects rows as in `style_tt()`. If `NULL`,
 #'    images will be inserted in all rows.
-#' @param j Column indices, unquoted data names, or quoted display labels as in `style_tt()`. If `NULL`,
+#' @param j Column indices, unquoted data names, quoted display labels, or a function such as `is.numeric` as in `style_tt()`. If `NULL`,
 #'    images will be inserted in all columns.
 #' @param height Numeric, the height of the images in the table in em units.
 #' @param height_plot Numeric, the height of generated plot images in pixels (default: 400).
@@ -130,6 +130,8 @@ plot_tt <- function(
   } else {
     assert_function(fun, null.ok = TRUE)
   }
+
+  if (!len) return(x)
 
   # built-in plots
   if (identical(fun, "histogram")) {

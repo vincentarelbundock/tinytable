@@ -31,6 +31,8 @@ format_vector_replace <- function(
         match_idx <- !is.na(ori_chr) & ori_chr == as.character(old)
       }
 
+      if (!any(match_idx)) next
+      if (is.factor(result)) result <- as.character(result)
       result[match_idx] <- new
     }
   }
