@@ -100,7 +100,14 @@ subset.tinytable <- function(x, subset, select, drop = FALSE, ...) {
   # Update dimensions and names
   x@nrow <- nrow(x@data_body) + nrow(x@group_data_i)
   x@ncol <- new_ncol
-  x@names <- names(x@data_body)
+  # Preserve suppressed headers and user-supplied labels.
+  if (length(x@names)) x@names <- x@names[kept]
+  if (length(x@width) > 1L) {
+    x@width <- if (length(x@width) == old_ncol) x@width[kept] else NULL
+    if (sum(x@width) == 0) x@width <- NULL
+    # Repeated selections can exceed the page width, just as in tt().
+    if (sum(x@width) > 1) x@width <- percent_sum_100(x@width) / 100
+  }
 
   # Update width_cols to match new column count
   if (length(x@width_cols) > 0) {

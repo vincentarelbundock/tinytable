@@ -9,6 +9,7 @@ footnote_markers <- function(x) {
     bootstrap = "<sup>%s</sup>",
     tabulator = "<sup>%s</sup>",
     typst = "#super[%s]",
+    docx = "\001%s\002",
     markdown = "^%s^"
   )
 

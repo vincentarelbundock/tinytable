@@ -29,7 +29,7 @@ format_vector(
 \arguments{
 \item{x}{A vector to be formatted.}
 
-\item{output}{Output format. One of "html", "latex", "typst", "markdown", etc.}
+\item{output}{Output format. One of "html", "latex", "typst", "docx", "markdown", etc.}
 
 \item{digits}{Number of significant digits or decimal places, depending on the \code{num_fmt} argument.
 \itemize{
@@ -84,6 +84,7 @@ format_vector(
 \item{linebreak}{NULL or a single string. If it is a string, replaces that string with appropriate line break sequences depending on the output format (HTML: \verb{<br>}, LaTeX: \verb{\\\\\\\\}, Typst: \verb{\\\\ }). Markdown output is excluded from line break replacement.}
 }
 \value{
+For \code{output = "docx"}, the result contains WordprocessingML runs.
 A character vector with formatted values.
 }
 \description{

@@ -2,6 +2,8 @@
 
 ## Development
 
+* Word export now creates editable tables with colors, text styles, borders, merged cells, widths, and embedded images. Standalone `.docx` files use the system zip command or the optional `zip` package. Quarto and R Markdown use the same Word renderer. See `theme_docx()` for pagination and caption numbering.
+
 * Typst: `style_tt(alignv = )` now keeps cells left-aligned inside figures unless `align` specifies another horizontal alignment. Thanks to @elipousson for Issue #700.
 * Standalone Bootstrap and Tabulator tables now embed their built-in dependencies with `portable = TRUE`. Downloads are cached for the R session, with a warning if a link is needed instead. Linked tables use exact library versions. Bootstrap loads once, and Tabulator uses its own SVG checkmarks and crosses instead of Font Awesome.
 

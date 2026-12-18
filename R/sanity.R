@@ -155,6 +155,7 @@ sanitize_output <- function(x, output) {
       "latex",
       "html",
       "typst",
+      "docx",
       "dataframe",
       "markdown",
       "knitr",
@@ -232,7 +233,8 @@ infer_output <- function(x) {
       out <- "html"
     } else if (isTRUE(pandoc_to == "typst")) {
       out <- "typst"
-    # docx, markdown variants, and unknown formats
+    } else if (isTRUE(pandoc_to == "docx")) {
+      out <- "docx"
     } else if (!is.null(pandoc_to)) {
       out <- "markdown"
     }

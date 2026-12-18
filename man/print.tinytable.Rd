@@ -15,6 +15,7 @@
 \item \code{"html"}: HTML table. In interactive mode, displayed in the viewer pane.
 \item \code{"latex"}: LaTeX table using tabularray.
 \item \code{"markdown"}: plain text markdown table.
+\item \code{"docx"}: WordprocessingML for an editable Word table.
 \item \code{"typst"}: Typst table.
 \item \code{"dataframe"}: formatted data frame.
 \item \code{"knitr"}: PNG screenshot via \code{webshot2}, returned through \code{knitr::include_graphics()}. Useful for embedding styled tables in Rmarkdown or Quarto documents. Requires the \code{webshot2} package.

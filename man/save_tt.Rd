@@ -23,6 +23,7 @@ tt_save(
 \item{output}{String or file path.
 \itemize{
 \item If \code{output} is "markdown", "latex", "html", or "typst", the table is returned in a string as an \code{R} object.
+\item If \code{output} is "docx", return a WordprocessingML fragment. Use a .docx file path to create a document with embedded images.
 \item If \code{output} is "dataframe", the formatted table is returned as a data frame.
 \item If \code{output} is a valid file path, the table is saved to file. The supported extensions are: .docx, .html, .png, .pdf, .tex, .typ, and .md (with aliases .txt, .Rmd and .qmd).
 \item If \code{theme_html(portable = TRUE)} or \code{theme_typst(portable = TRUE)} is used,
@@ -43,6 +44,7 @@ This function saves an object of class tinytable to a specified file and format,
 \item \code{.pdf} output requires a full LaTeX installation on the local computer.
 \item \code{.png} output requires the \code{webshot2} package.
 \item \code{.html} self-contained files and \code{theme_typst(portable = TRUE)} require the \code{base64enc} package.
+\item Standalone \code{.docx} files use the system \code{zip} command via \code{utils::zip()} or the optional \code{zip} package. Pandoc is unnecessary for standalone Word export.
 }
 }
 

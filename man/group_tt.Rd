@@ -53,7 +53,7 @@ Spanning labels to identify groups of rows or columns
 Alias for \code{group_tt()}
 }
 \details{
-Warning: The \code{style_tt()} can normally be used to style the group headers, as expected, but that feature is not available for Markdown and Word tables.
+Use \code{style_tt()} to style group headers in Word, HTML, LaTeX and Typst. Markdown has limited styling support.
 }
 \section{Markdown limitations}{
 
@@ -66,15 +66,17 @@ ANSI escape codes by setting \code{theme_markdown(ansi = TRUE)}. This allows for
 compatible terminal environments.
 }
 
-\section{Word limitations}{
+\section{Word output}{
 
 
-Word tables only support these styles: italic, bold, strikeout. The \code{width} argument is also unavailable.
-Moreover, the \code{style_tt()} function cannot be used to style headers inserted by the \code{group_tt()} function;
-instead, you should style the headers directly in the header definition using markdown syntax:
-\code{group_tt(i = list("*italic header*" = 2))}. These limitations are due to the fact that we create
-Word documents by converting a markdown table to .docx via the Pandoc software, which requires
-going through a text-only intermediate format.
+Word tables are editable. Cell styles, colors, borders, row and column groups,
+merged cells, widths, captions and notes are written directly as WordprocessingML.
+Use \code{theme_docx()} to control pagination and caption numbering.
+Word uses 11 points per em. Decimal alignment centers the text. Trimmed rules
+span the full cell. HTML CSS and LaTeX commands are specific to their own formats.
+Use \code{format_tt(markdown = TRUE)} for simple inline emphasis, code and links.
+For full Pandoc Markdown processing in a knitted document, set the
+\code{tinytable_print_output} option to \code{"markdown"} and accept Markdown's styling limits.
 }
 
 \examples{

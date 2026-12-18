@@ -90,3 +90,34 @@ expect_equal(spans[[1]][["colspan"]], 2L)
 s <- subset(g, select = 1:2)
 expect_equal(unname(unlist(s@group_data_j[1, ])), c("AAA", ""))
 expect_inherits(build_tt(s, "html"), "tinytable")
+
+# Automatic widths use the final selected columns, preserving user CSS.
+width_tab <- tt(mtcars[1:2, 1:3], width = c(.2, .3, .5))
+selected <- subset(width_tab, select = c(3, 2))
+html <- build_tt(selected, "html")
+expect_true(grepl("width: 62.5%;", html@table_string, fixed = TRUE))
+expect_true(grepl("width: 37.5%;", html@table_string, fixed = TRUE))
+expect_equal(unique(html@style_other$html_css[html@style_other$j == 1]), "width: 62.5%;")
+custom <- width_tab |> theme_html(j = 1, css = "padding: 3px;")
+expect_true(grepl("padding: 3px;", save_tt(subset(custom, select = 2:3), "html"), fixed = TRUE))
+
+zero <- subset(tt(mtcars[1:2, 1:3], width = c(0, .5, .5)), select = 1)
+expect_null(zero@width)
+expect_false(grepl("table-layout: fixed; width: 0%", save_tt(zero, "html"), fixed = TRUE))
+
+check_width_options <- function() {
+  old <- options(tinytable_html_engine = "tinytable", tinytable_html_class = "custom",
+                 tinytable_html_portable = TRUE)
+  on.exit(options(old))
+  dat <- data.frame(x = 1, y = 2)
+  x <- tt(dat, width = c(.4, .6))
+  expect_true(x@html_portable)
+  expect_identical(x@html_class, "custom")
+  options(tinytable_html_engine = "bootstrap")
+  expect_identical(tt(dat, width = c(.4, .6))@html_engine, "bootstrap")
+  explicit <- tt(dat, width = c(.4, .6), engine = "tinytable", height = 2)
+  expect_identical(explicit@html_engine, "tinytable")
+  grid <- tt(dat, width = c(.4, .6), theme = "grid")
+  expect_identical(grid@html_class, "table table-bordered")
+}
+check_width_options()

@@ -191,6 +191,12 @@ tt.default <- function(
     colnames = colnames
   )
 
+  # Apply HTML defaults once, before the selected theme. Widths and
+  # padding below are cell styles and should not reset theme choices.
+  if (is.null(engine) && (length(width) > 1L || !is.null(height))) {
+    out <- theme_html(out, css = NULL)
+  }
+
   if (is.null(theme)) {
     out <- theme_tinytable(out)
   } else if (is.function(theme)) {
@@ -222,9 +228,9 @@ tt.default <- function(
     )
 
     # HTML: use CSS padding for row height
-    out <- theme_html(
+    out <- style_tt(
       out,
-      css = sprintf(
+      html_css = sprintf(
         "padding-top: %s; padding-bottom: %s;",
         format_markup_unit(height / 2, "em"),
         format_markup_unit(height / 2, "em")
@@ -245,12 +251,12 @@ tt.default <- function(
     out <- style_tt(out, finalize = fun_typst_height)
   }
 
-  # HTML: add column width styles if multiple widths specified
-  if (!is.null(width) && length(width) > 1) {
-    for (j in seq_len(ncol(x))) {
-      css <- sprintf("width: %s;", format_markup_unit(width[j] / sum(width) * 100, "%"))
-      out <- theme_html(out, j = j, css = css)
-    }
+  # Resolve relative widths after subsetting, at the original position
+  # in the style queue so explicit CSS added later can still override them.
+  if (length(width) > 1L) {
+    widths <- call("html_width_style", x = quote(x))
+    attr(widths, "output") <- "html"
+    out@lazy_style <- c(out@lazy_style, list(widths))
   }
 
   return(out)

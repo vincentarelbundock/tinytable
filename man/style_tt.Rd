@@ -127,13 +127,13 @@ tt_style(
 
 \item{line_width}{Width of the line in em units (default: 0.1).}
 
-\item{line_type}{Style of the line: "solid" (default), "dashed", or "dotted". Ignored in Markdown and Word output, and by the Tabulator HTML engine, which always draw solid rules.}
+\item{line_type}{Style of the line: "solid" (default), "dashed", or "dotted". Ignored in Markdown output, and by the Tabulator HTML engine, which always draw solid rules.}
 
 \item{line_trim}{String specifying line trimming. Acceptable values: "l" (left), "r" (right), "lr" (both sides). When specified, shortens the lines by 0.8pt on the specified side(s). Default: NULL (no trimming).}
 
 \item{finalize}{A function applied to the table object at the very end of table-building, for post-processing. For example, the function could use regular expressions to add LaTeX commands to the text version of the table hosted in \code{x@table_string}, or it could programmatically change the caption in \code{x@caption}.}
 
-\item{output}{Apply styling only when the table is rendered in the specified format. A character vector of one or more of "latex", "html", "typst", or "markdown". If \code{NULL} (default), styling is applied regardless of the output format.}
+\item{output}{Apply styling only when the table is rendered in the specified format. A character vector of one or more of "latex", "html", "typst", "docx", or "markdown". If \code{NULL} (default), styling is applied regardless of the output format.}
 
 \item{...}{extra arguments are ignored}
 }
@@ -161,15 +161,17 @@ ANSI escape codes by setting \code{theme_markdown(ansi = TRUE)}. This allows for
 compatible terminal environments.
 }
 
-\section{Word limitations}{
+\section{Word output}{
 
 
-Word tables only support these styles: italic, bold, strikeout. The \code{width} argument is also unavailable.
-Moreover, the \code{style_tt()} function cannot be used to style headers inserted by the \code{group_tt()} function;
-instead, you should style the headers directly in the header definition using markdown syntax:
-\code{group_tt(i = list("*italic header*" = 2))}. These limitations are due to the fact that we create
-Word documents by converting a markdown table to .docx via the Pandoc software, which requires
-going through a text-only intermediate format.
+Word tables are editable. Cell styles, colors, borders, row and column groups,
+merged cells, widths, captions and notes are written directly as WordprocessingML.
+Use \code{theme_docx()} to control pagination and caption numbering.
+Word uses 11 points per em. Decimal alignment centers the text. Trimmed rules
+span the full cell. HTML CSS and LaTeX commands are specific to their own formats.
+Use \code{format_tt(markdown = TRUE)} for simple inline emphasis, code and links.
+For full Pandoc Markdown processing in a knitted document, set the
+\code{tinytable_print_output} option to \code{"markdown"} and accept Markdown's styling limits.
 }
 
 \examples{

@@ -279,6 +279,7 @@ setMethod("as.character", "tinytable", function(x) {
 
 setClass("tinytable_tabularray", contains = "tinytable")
 setClass("tinytable_html", contains = "tinytable")
+setClass("tinytable_docx", contains = "tinytable")
 setClass("tinytable_typst", contains = "tinytable")
 setClass("tinytable_grid", contains = "tinytable")
 setClass("tinytable_dataframe", contains = "tinytable")

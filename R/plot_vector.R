@@ -3,9 +3,10 @@
 #' @details
 #' This function creates plots by creating a temporary `tt()` object and applying `plot_tt()`. It returns a character vector containing the image paths or HTML tags for the plots.
 #'
-#' @param output Output format. One of "html", "latex", "typst", "markdown", etc.
+#' @param output Output format. One of "html", "latex", "typst", "docx", "markdown", etc.
 #' @inheritParams plot_tt
-#' @return A character vector with plot file paths or HTML tags.
+#' @return For `output = "docx"`, the result contains local image paths.
+#' A character vector with plot file paths or HTML tags.
 #' @export
 #' @examples
 #' \dontrun{
@@ -68,5 +69,6 @@ plot_vector <- function(
 
   # Extract the plot paths/HTML from the built table
   plot_data <- built_result@data_body$x
+  if (output == "docx") return(attr(built_result, "docx_images")$path)
   return(plot_data)
 }

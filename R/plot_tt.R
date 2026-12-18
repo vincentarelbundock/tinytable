@@ -28,7 +28,7 @@
 #' @param images Character vector, the paths to the images to be inserted. Paths are relative to the main table file or Quarto (Rmarkdown) document.
 #' @param sprintf Character string, a sprintf format string to format the generated cell content. Default is "%s" which displays the content as-is. Use this to wrap images or plots in custom markup.
 #' @param assets Path to the directory where generated assets are stored. This path is relative to the location where a table is saved.
-#' @param output Apply plot insertion only when the table is rendered in the specified format. A character vector of one or more of "latex", "html", "typst", or "markdown". If `NULL` (default), plots are inserted regardless of the output format.
+#' @param output Apply plot insertion only when the table is rendered in the specified format. A character vector of one or more of "latex", "html", "typst", "docx", or "markdown". If `NULL` (default), plots are inserted regardless of the output format.
 #' @param ... Extra arguments are passed to the function in `fun`. Important: Custom plotting functions must always have `...` as an argument.
 #'
 #' @return A modified tinytable object with images or plots inserted.
@@ -94,7 +94,7 @@ plot_tt <- function(
     assets = "tinytable_assets",
     output = NULL,
     ...) {
-  assert_subset(output, c("latex", "html", "typst", "markdown"), null.ok = TRUE)
+  assert_subset(output, c("latex", "html", "typst", "docx", "markdown"), null.ok = TRUE)
 
   # non-standard evaluation before anything else
   tmp <- nse_i_j(x, i_expr = substitute(i), j_expr = substitute(j), pf = parent.frame())
@@ -242,7 +242,14 @@ plot_tt_lazy <- function(
     # quarto requires relative links or url
     # print("html") must be run from a tempdir on linux, so we need absolute paths
     # LaTeX requires relative paths with forward slashes
-    if (isTRUE(x@output == "latex")) {
+    if (identical(x@output, "docx")) {
+      # save_tt sets output_dir to the directory of the Word file. In
+      # knitr it is the document's working directory.
+      images <- path.expand(images)
+      if (.Platform$OS.type == "windows") images <- chartr("\\", "/", images)
+      relative <- !grepl("^(/|[A-Za-z]:/)", images)
+      images[relative] <- file.path(x@output_dir, images[relative])
+    } else if (isTRUE(x@output == "latex")) {
       # For LaTeX: convert backslashes to forward slashes for cross-platform compatibility
       images <- gsub("\\\\", "/", images)
     } else if (!is_quarto) {
@@ -258,7 +265,7 @@ plot_tt_lazy <- function(
     images <- NULL
 
     # path_assets directory stores dynamically generated plots
-    if (is_portable || is_typst_portable) {
+    if (is_portable || is_typst_portable || x@output == "docx") {
       path_assets <- tempdir()
       # quarto and LaTeX require relative paths from the project folder
     } else if (is_quarto || isTRUE(x@output == "latex")) {
@@ -354,6 +361,26 @@ plot_tt_lazy <- function(
       }
     }
     cell <- base::sprintf('<img src="%s" style="height: %sem;">', images, format_markup_num(height))
+  } else if (isTRUE(x@output == "docx")) {
+    media <- attr(x, "docx_images")
+    index <- seq_along(images) + length(media$id)
+    ext <- tolower(tools::file_ext(images))
+    ext[ext == "jpg"] <- "jpeg"
+    if (!all(ext %in% c("png", "jpeg", "gif")) || !all(file.exists(images))) {
+      stop("Word images must be local PNG, JPEG, or GIF files.", call. = FALSE)
+    }
+    attr(x, "docx_images") <- rbind(media, data.frame(
+      id = paste0("image", index), path = normalizePath(images, winslash = "/"),
+      target = paste0("media/image", index, ".", ext),
+      height = height, ratio = width_plot / height_plot
+    ))
+    # Bind each placeholder to the cell that plot_tt actually wrote.
+    # Text in another cell must never be able to select a media file.
+    cells <- attr(x, "docx_image_cells")
+    if (is.null(cells)) cells <- matrix(NA_integer_, x@nhead + nrow(out), ncol(out))
+    cells[x@nhead + resolve_i_body(i), j] <- index
+    attr(x, "docx_image_cells") <- cells
+    cell <- docx_image_marker(index)
   } else if (isTRUE(x@output == "markdown")) {
     cell <- "![](%s){ height=%s }"
     cell <- base::sprintf(cell, images, format_markup_num(height * 16))

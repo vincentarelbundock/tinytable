@@ -4,9 +4,10 @@
 #' This function formats a vector by passing it to `format_tt()`. All formatting arguments must be of length 1 or `length(x)`.
 #'
 #' @param x A vector to be formatted.
-#' @param output Output format. One of "html", "latex", "typst", "markdown", etc.
+#' @param output Output format. One of "html", "latex", "typst", "docx", "markdown", etc.
 #' @inheritParams format_tt
-#' @return A character vector with formatted values.
+#' @return For `output = "docx"`, the result contains WordprocessingML runs.
+#' A character vector with formatted values.
 #' @export
 #' @examples
 #' # Format numeric vector
@@ -72,5 +73,15 @@ format_vector <- function(
 
   # Extract the formatted vector values from the built table
   formatted_data <- built_result@data_body$x
+  if (output == "docx") {
+    # tt() initially renders NA as text. Preserve missing inputs in the
+    # vector API unless the caller supplied a replacement or formatter.
+    if (isFALSE(replace) && is.null(fn) && is.null(other) && is.null(bool)) {
+      missing <- is.na(x)
+      if (is.numeric(x) || is.complex(x)) missing <- missing & !is.nan(x)
+      formatted_data[missing] <- NA_character_
+    }
+    return(vapply(formatted_data, docx_runs, character(1), style = list(), USE.NAMES = FALSE))
+  }
   return(formatted_data)
 }

@@ -4,7 +4,7 @@
 #' This function applies styling to a vector. It allows customization of text style (bold, italic, monospace), text color, font size, and text decorations (underline, strikeout). The styling is applied element-wise to the vector. Vectors are coerced with `as.character()` before styling.
 #'
 #' @param x A vector to be styled.
-#' @param output Output format for styling. One of "html", "latex", "typst", "markdown", "ansi". Defaults to "html".
+#' @param output Output format for styling. One of "html", "latex", "typst", "docx", "markdown", "ansi". Defaults to "html".
 #' @param bold Logical; if `TRUE`, text is styled in bold. Must be of length 1 or `length(x)`.
 #' @param italic Logical; if `TRUE`, text is styled in italic. Must be of length 1 or `length(x)`.
 #' @param monospace Logical; if `TRUE`, text is styled in monospace font. Must be of length 1 or `length(x)`.
@@ -22,7 +22,8 @@
 #'   - Color names with luminance levels from the `ninecolors` package.
 #' @param fontsize Font size in em units. Must be of length 1 or `length(x)`. Can be `NULL` for default size.
 #' @param indent Text indentation in em units. Must be of length 1 or `length(x)`. Positive values only.
-#' @return A character vector with applied styling.
+#' @return For `output = "docx"`, the result contains WordprocessingML paragraphs.
+#' A character vector with applied styling.
 #' @export
 #' @examples
 #' # Basic styling
@@ -58,7 +59,7 @@ style_vector <- function(
   }
 
   # Input validation
-  assert_choice(output, choice = c("html", "latex", "typst", "markdown", "ansi"))
+  assert_choice(output, choice = c("html", "latex", "typst", "docx", "markdown", "ansi"))
 
   # Length validation - all styling arguments must be length 1 or length(x)
   n <- length(x)
@@ -120,11 +121,21 @@ style_vector <- function(
     stringsAsFactors = FALSE
   )
 
+  # Only explicit flags may turn off inherited Word styles.
+  flags <- c("bold", "italic", "monospace", "smallcap", "underline", "strikeout")
+  if (output == "docx") {
+    styles[setdiff(flags, names(match.call()))] <- NULL
+  }
+
   # Select appropriate styling function based on output format
   style_fun <- switch(output,
     "html" = style_string_html,
     "latex" = style_string_latex,
     "typst" = style_string_typst,
+    "docx" = function(text, s) {
+      s$color <- docx_colors(s$color)
+      docx_paragraph(text, s)
+    },
     "markdown" = style_string_markdown,
     "ansi" = style_string_ansi
   )
@@ -136,13 +147,12 @@ style_vector <- function(
     current_style <- lapply(styles[i, ], function(col) {
       if (is.na(col)) NULL else col
     })
-    # Convert logical NA to FALSE for style functions
-    current_style$bold <- isTRUE(current_style$bold)
-    current_style$italic <- isTRUE(current_style$italic)
-    current_style$monospace <- isTRUE(current_style$monospace)
-    current_style$smallcap <- isTRUE(current_style$smallcap)
-    current_style$underline <- isTRUE(current_style$underline)
-    current_style$strikeout <- isTRUE(current_style$strikeout)
+    if (output != "docx") {
+      # Other backends treat an unset flag as FALSE.
+      for (flag in flags) {
+        current_style[[flag]] <- isTRUE(current_style[[flag]])
+      }
+    }
 
     styled_x[i] <- style_fun(x[i], current_style)
   }
