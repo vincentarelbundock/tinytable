@@ -1,11 +1,11 @@
 // TinyTable JavaScript Framework
-// Function factory for creating table-specific operations
-window.TinyTable = {
-  // A page may include this script once per table. Reuse the same load
-  // listener so the browser registers it only once for the whole document.
-  ruleTables: window.TinyTable?.ruleTables || new Set(),
-  watchRules: window.TinyTable?.watchRules || tinytable_watch_rules,
+// Keep one load listener per document even if an older bundle replaces TinyTable.
+window.TinyTableRules = window.TinyTableRules || {
+  tables: new Set(),
+  watch: tinytable_watch_rules
+};
 
+window.TinyTable = {
   // Helper to create Tabulator instance with Luxon dependency
   createTabulator: function(elementId, config) {
     const { DateTime } = window.luxon || {};
@@ -16,8 +16,8 @@ window.TinyTable = {
   },
 
   createTableFunctions: function (tableId) {
-    this.ruleTables.add(tableId);
-    window.addEventListener("load", this.watchRules, { once: true });
+    window.TinyTableRules.tables.add(tableId);
+    window.addEventListener("load", window.TinyTableRules.watch, { once: true });
     const spans = []; // {top, left, rowspan, colspan}
 
     function resolveToAnchor(i, j) {
@@ -242,8 +242,8 @@ function tinytable_rank_sorter(a, b, aRow, bRow, column, dir, sorterParams) {
 
 // Resolve the surface once per table, never from an individual cell's text.
 function tinytable_watch_rules() {
-  const tables = Array.from(window.TinyTable.ruleTables, id => document.getElementById(id)).filter(Boolean);
-  window.TinyTable.ruleTables.clear();
+  const tables = Array.from(window.TinyTableRules.tables, id => document.getElementById(id)).filter(Boolean);
+  window.TinyTableRules.tables.clear();
   if (!tables.length) return;
 
   // The browser's canvas can be dark even when all ancestors are transparent.

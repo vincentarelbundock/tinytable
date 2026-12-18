@@ -50,9 +50,15 @@
     --tt-border-width-tbody: 2px;
 }
 
+/* Bootstrap paints its own cell backgrounds, even on contrasting panels. */
+.tinytable.table {
+    --tt-line-color: var(--bs-table-color, var(--tt-auto-line, black));
+}
+
 /* A dark screen background usually disappears on paper. */
 @media print {
-    .tinytable {
+    .tinytable, .tinytable.table {
+        --tt-print-line: black;
         --tt-line-color: black;
     }
 }
