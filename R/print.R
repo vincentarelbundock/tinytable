@@ -91,18 +91,15 @@ knit_print.tinytable <- function(
 #' @param visible Whether the object is visible
 #' @keywords internal
 #' @return HTML output for pkgdown examples
+#' @rawNamespace S3method(pkgdown::pkgdown_print, tinytable)
 #' @export
 pkgdown_print.tinytable <- function(x, visible = TRUE) {
   if (!visible) {
     return(invisible())
   }
 
-  # Build table with HTML output for pkgdown
   x <- build_tt(x, output = "html")
-  out <- x@table_string
-
-  # Return as browsable HTML (similar to knit_print pattern)
-  htmlText <- paste(enc2utf8(out), collapse = " ")
+  htmlText <- enc2utf8(html_fragment(x@table_string))
   attr(htmlText, "html") <- TRUE
   attr(htmlText, "browsable_html") <- TRUE
   class(htmlText) <- c("html", "character")

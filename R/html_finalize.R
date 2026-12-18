@@ -160,29 +160,31 @@ setMethod(
     }
 
     if (isTRUE(getOption("knitr.in.progress"))) {
-      # Rmarkdown and Quarto load their own html, which we probably don't want to override
-      out <- lines_drop(
-        out,
-        "jsdelivr.*bootstrap",
-        fixed = FALSE,
-        unique = FALSE
-      )
-      # avoid nesting full HTML page inside an HTML page
-      out <- lines_drop_between(
-        out,
-        regex_start = "<!-- preamble start -->",
-        regex_end = "<!-- preamble end -->",
-        fixed = TRUE
-      )
-      out <- lines_drop_between(
-        out,
-        regex_start = "<!-- postamble start -->",
-        regex_end = "<!-- postamble end -->",
-        fixed = TRUE
-      )
+      out <- html_fragment(out)
     }
 
     x@table_string <- out
 
     return(x)
   })
+
+# knitr and pkgdown supply their own document and Bootstrap dependencies.
+html_fragment <- function(out) {
+  # knitr may already have stripped the document wrapper.
+  if (!grepl("<!-- preamble start -->", out, fixed = TRUE)) {
+    return(out)
+  }
+  out <- lines_drop(out, "jsdelivr.*bootstrap", unique = FALSE)
+  out <- lines_drop_between(
+    out,
+    regex_start = "<!-- preamble start -->",
+    regex_end = "<!-- preamble end -->",
+    fixed = TRUE
+  )
+  lines_drop_between(
+    out,
+    regex_start = "<!-- postamble start -->",
+    regex_end = "<!-- postamble end -->",
+    fixed = TRUE
+  )
+}
