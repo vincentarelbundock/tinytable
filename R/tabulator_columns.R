@@ -173,7 +173,7 @@ tabulator_apply_columns <- function(x) {
 
     # 1) base column specs
     # Clean the full vector at once so de-duplication is consistent
-    fields <- tabulator_clean_column_name(x@names)
+    fields <- tabulator_clean_column_name(names(x@data))
     columns <- lapply(seq_along(x@data), function(j) {
         col_name <- x@names[j]
         field <- fields[j]

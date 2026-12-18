@@ -20,6 +20,29 @@ tab <- tt(dat, colnames = "label") |> save_tt("dataframe")
 expect_equal(unlist(tab[1, ]), c("Cylinders", "Miles per Gallon", "Horse Power"))
 
 
+# Issue #710: transform the full header once, leaving data names unchanged.
+dat <- data.frame(sample_size = 100, mean_age = 42)
+calls <- 0L
+tab <- tt(dat, colnames = function(x) {
+  calls <<- calls + 1L
+  tools::toTitleCase(gsub("_", " ", x))
+})
+expect_identical(names(tab), c("Sample Size", "Mean Age"))
+expect_identical(names(dat), c("sample_size", "mean_age"))
+expect_identical(names(tab@data), names(dat))
+expect_identical(save_tt(tab, "dataframe")[[2]], c("Mean Age", "42"))
+expect_identical(names(subset(tab, select = 2:1)), c("Mean Age", "Sample Size"))
+expect_identical(calls, 1L)
+expect_identical(names(tt(dat, rownames = TRUE, colnames = toupper)),
+                 c("ROWNAME", "SAMPLE_SIZE", "MEAN_AGE"))
+expect_error(tt(dat, colnames = nchar), "character vector")
+expect_error(tt(dat, colnames = function(x) x[1]), "one label per column")
+
+labs <- c(sample_size = "N")
+expect_error(tt(dat, colnames = function(x) labs[x]), "missing values")
+labs["mean_age"] <- "Age"
+expect_identical(names(tt(dat, colnames = function(x) labs[x])), c("N", "Age"))
+
 # Regression: colnames = FALSE must not create a phantom header row (i = 0)
 # or duplicate body row 1 in @style_other
 x <- build_tt(tt(mtcars[1:3, 1:3], colnames = FALSE), "html")
