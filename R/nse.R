@@ -120,6 +120,12 @@ predicate_columns <- function(fn, data, expr) {
 # see data rows only. When the table has no group rows, @index_body is the
 # identity mapping and this is a no-op. Unmarked `i` is returned unchanged.
 nse_remap_i <- function(i, x) {
+  if (is.matrix(i) && is.logical(i) && nrow(i) == length(x@index_body) &&
+      nrow(i) != nrow(x)) {
+    mask <- matrix(FALSE, nrow(x), ncol(i))
+    mask[x@index_body, ] <- i
+    return(mask)
+  }
   if (isTRUE(attr(i, "tt_nse_data_rows")) && length(x@index_body) > 0) {
     i <- x@index_body[as.vector(i, mode = "integer")]
   }

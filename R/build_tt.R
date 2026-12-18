@@ -26,27 +26,12 @@ rbind_body_groupi <- function(x) {
   ))
   colnames(final_df) <- colnames(x@data_body)
 
-  # Insert body data at index_body positions
-  if (nrow(x@data_body) > 0 && length(x@index_body) > 0) {
-    ok <- !is.na(x@index_body) & x@index_body >= 1 & x@index_body <= total_rows
-    if (any(ok)) {
-      final_df[x@index_body[ok], ] <- x@data_body[which(ok), , drop = FALSE]
-    }
-  }
-
-  # Insert group i data at group_index_i positions
-  if (nrow(x@group_data_i) > 0 && length(x@group_index_i) > 0) {
-    idx <- x@group_index_i[seq_len(nrow(x@group_data_i))]
-    ok <- !is.na(idx) & idx >= 1 & idx <= total_rows
-    if (any(ok)) {
-      final_df[idx[ok], ] <- x@group_data_i[which(ok), , drop = FALSE]
-    }
-  }
+  stopifnot(length(x@index_body) == nrow(x@data_body),
+            length(x@group_index_i) == nrow(x@group_data_i))
+  final_df[x@index_body, ] <- x@data_body
+  final_df[x@group_index_i, ] <- x@group_data_i
 
   x@data_body <- final_df
-
-  # before format_tt() because we need the indices
-  x@nrow <- nrow(x@data) + nrow(x@group_data_i)
 
   return(x)
 }
@@ -63,19 +48,20 @@ build_format <- function(x, output) {
     x@index_body <- setdiff(seq_len(nrow(x)), x@group_index_i)
   }
 
-  # format each component individually, including groups before inserting them into the body
+  # Tabulator also consumes this queue when preparing its columns.
+  x@lazy_format <- Filter(function(l) {
+    targets <- attr(l, "output")
+    is.null(targets) || output %in% targets
+  }, x@lazy_format)
   for (l in x@lazy_format) {
-    o <- attr(l, "output")
-    if (is.null(o) || x@output %in% o) {
-      l[["x"]] <- x
-      x <- eval(l)
-    }
+    l[["x"]] <- x
+    x <- eval(l)
   }
 
   x
 }
 
-build_tt <- function(x, output = NULL) {
+build_tt <- function(x, output = NULL, data_only = FALSE) {
   x <- sanitize_output(x, output)
   output <- infer_output(x)
 
@@ -117,14 +103,7 @@ build_tt <- function(x, output = NULL) {
 
   if (output == "docx") x@lazy_style <- c(x@lazy_style, explicit_styles)
 
-  # plots and images
-  for (l in x@lazy_plot) {
-    o <- attr(l, "output")
-    if (is.null(o) || x@output %in% o) {
-      l[["x"]] <- x
-      x <- eval(l)
-    }
-  }
+  x <- build_plots(x)
 
   # add footnote markers just after formatting, otherwise appending converts to string
   x <- footnote_markers(x)
@@ -142,6 +121,7 @@ build_tt <- function(x, output = NULL) {
     p <- lazy_style[[k]]
     o <- attr(p, "output")
     if (is.null(o) || x@output %in% o) {
+      if (inherits(x, "tinytable_tabulator") && isTRUE(attr(p, "tt_group_j"))) next
       # With no column names, the bottom group occupies style row 0.
       if (!length(x@names) && isTRUE(attr(p, "tt_group_j"))) {
         p$i <- p$i + 1L
@@ -161,11 +141,12 @@ build_tt <- function(x, output = NULL) {
   x <- style_notes(x)
   x <- style_caption(x)
 
-  # Typst consumes styles by coordinate. For explicit selections it only
-  # needs referenced cells. Public finalize callbacks still see a full grid.
+  # These renderers can use explicit coordinates. Keep the full grid for
+  # wildcard selections and public style finalize callbacks.
   iseq <- c(1L - seq_len(x@nhead), seq_len(nrow(x)))
   jseq <- seq_len(ncol(x))
-  sparse <- output == "typst" && !anyNA(x@style$i) && !anyNA(x@style$j) &&
+  sparse <- output %in% c("markdown", "dataframe", "latex", "typst") &&
+    !anyNA(x@style$i) && !anyNA(x@style$j) &&
     !any(vapply(lazy_style, function(p) is.function(p$finalize), logical(1)))
   if (sparse) {
     rect <- unique(data.frame(i = as.numeric(x@style$i), j = as.numeric(x@style$j)))
@@ -189,6 +170,15 @@ build_tt <- function(x, output = NULL) {
 
   # inline plots must be re-boxed for `alignv` to have an effect in LaTeX (#673)
   x <- plot_alignv_latex(x)
+
+  # A data frame export needs styled cells and labels, but no Markdown
+  # borders or padding. Keep layout when a finalize callback can inspect it.
+  if (data_only && output == "dataframe" && !x@ansi &&
+      !any(vapply(x@lazy_finalize, function(p) is.null(attr(p, "output")), logical(1)))) {
+    if (nrow(x@style)) x <- style_grid_body(x)
+    x@data_body <- stats::setNames(as.data.frame(grid_values(x)), names(x@data_body))
+    return(x)
+  }
 
   # draw the table
   x <- build_eval(x)
@@ -241,4 +231,16 @@ build_finalize <- function(x, fn, output = NULL) {
   attr(fn, "output") <- output
   x@lazy_finalize <- c(x@lazy_finalize, list(fn))
   return(x)
+}
+
+build_plots <- function(x) {
+  # plots and images
+  for (l in x@lazy_plot) {
+    o <- attr(l, "output")
+    if (is.null(o) || x@output %in% o) {
+      l[["x"]] <- x
+      x <- eval(l)
+    }
+  }
+  x
 }

@@ -86,19 +86,21 @@ docx_table <- function(x) {
   borders <- docx_borders(x@style_lines, nr, nc, x@nhead, styles)
   image_cells <- attr(x, "docx_image_cells")
   # Ordinary cells with the same properties can share XML construction.
-  # Rich runs, merged cells, drawings and fixed widths need individual handling.
+  # Rich runs, merged cells and drawings need individual handling.
   cells <- matrix("", nr, nc)
   plain <- styles$colspan == 1 & styles$rowspan == 1 &
-    owner == seq_along(owner) & !fixed & !grepl("[$\001-\006\016]", values)
+    owner == seq_along(owner) & !grepl("[$\001-\006\016]", values)
   if (!is.null(image_cells)) plain[!is.na(image_cells)] <- FALSE
   idx <- which(plain)
   if (length(idx)) {
     style_props <- styles[idx, STYLE_PROPS_BASE, drop = FALSE]
+    widths <- if (fixed) round(5000 * fraction[styles$j])
+    if (fixed) style_props$width <- widths[idx]
     key <- do.call(paste, c(style_props, as.data.frame(borders[idx, , drop = FALSE])))
     for (group in split(idx, key)) {
       k <- group[1]
       s <- lapply(styles, `[[`, k)
-      cell <- docx_cell_properties(s, borders[k, ], 1L, "", NULL)
+      cell <- docx_cell_properties(s, borders[k, ], 1L, "", widths[k])
       cells[group] <- paste0("<w:tc><w:tcPr>", cell, "</w:tcPr>",
                               docx_paragraph(values[group], s), "</w:tc>")
     }

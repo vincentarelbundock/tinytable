@@ -32,7 +32,7 @@ format_vector_replace <- function(
       }
 
       if (!any(match_idx)) next
-      if (is.factor(result)) result <- as.character(result)
+      if (is.object(result)) result <- as.character(result)
       result[match_idx] <- new
     }
   }

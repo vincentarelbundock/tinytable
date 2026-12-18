@@ -16,47 +16,7 @@ get_default_line_color <- function(x) {
   }
 }
 
-style_to_css <- function(row) {
-  out <- character()
-
-  row$align <- map_align(row$align, "css")
-  row$alignv <- map_alignv(row$alignv, "css")
-
-  # simple properties
-  if (isTRUE(row$bold))      out <- c(out, "font-weight: bold")
-  if (isTRUE(row$italic))    out <- c(out, "font-style: italic")
-  if (isTRUE(row$monospace)) out <- c(out, "font-family: monospace")
-  if (isTRUE(row$smallcap))  out <- c(out, "font-variant: small-caps")
-  if (!is.na(row$align))     {
-    out <- c(out, paste0("text-align: ", row$align))
-  }
-  if (!is.na(row$alignv))    out <- c(out, paste0("vertical-align: ", row$alignv))
-  if (!is.na(row$fontsize))  out <- c(out, paste0("font-size: ", format_markup_unit(row$fontsize, "em")))
-  if (!is.na(row$indent))    out <- c(out, paste0("padding-left: ", format_markup_unit(row$indent, "em")))
-  if (!is.na(row$color)) {
-    out <- c(out, paste0("color: ", standardize_colors(row$color, "hex")))
-  }
-  if (!is.na(row$background)) {
-    out <- c(out, paste0("background-color: ", standardize_colors(row$background, "hex")))
-  }
-  if (!is.na(row$html_css)) {
-    out <- c(out, html_css = row$html_css)
-  }
-
-  # text decorations can be multiple
-  td <- c()
-  if (isTRUE(row$underline)) td <- c(td, "underline")
-  if (isTRUE(row$strikeout)) td <- c(td, "line-through")
-  if (length(td)) out <- c(out, paste0("text-decoration: ", paste(td, collapse = " ")))
-
-  # combine
-  out <- paste(out, collapse = "; ")
-  return(out)
-}
-
-# Vectorized counterpart used by the HTML backend. Keeping the property order
-# identical to style_to_css() preserves byte-for-byte CSS output while avoiding
-# one-row data-frame extraction and S3 dispatch for every styled cell.
+# Shared by static HTML and Tabulator.
 styles_to_css <- function(x) {
   n <- nrow(x)
   if (n == 0L) {

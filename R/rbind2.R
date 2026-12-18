@@ -94,7 +94,25 @@ setMethod(
     }
 
     out@output <- x@output
-    out@notes <- c(x@notes, y@notes)
+    notes <- y@notes
+    if (any(vapply(notes, is.list, logical(1)))) {
+      # Let rbindlist match duplicate names exactly as it did for the data.
+      ids <- stats::setNames(as.list(seq_along(y_df)), names(y_df))
+      aligned <- data.table::rbindlist(list(x_df[0, , drop = FALSE], ids),
+        fill = TRUE, use.names = use_names)
+      columns <- match(seq_along(y_df), unlist(aligned, use.names = FALSE))
+      header <- as.integer(headers && length(y_labels) > 0L)
+      for (k in seq_along(notes)) {
+        n <- notes[[k]]
+        if (!is.list(n)) next
+        n$j <- columns[intersect(n$j, seq_along(columns))]
+        n$i <- intersect(n$i, 0:nrow(y_df))
+        if (!header) n$i <- setdiff(n$i, 0L)
+        n$i <- n$i + nrow(x_df) + header
+        notes[[k]] <- n
+      }
+    }
+    out@notes <- c(x@notes, notes)
     out@width <- x@width
     out@caption <- x@caption
 

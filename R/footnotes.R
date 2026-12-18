@@ -22,25 +22,22 @@ footnote_markers <- function(x) {
     paste0(value, sprintf(sup_format, sup))
   }
 
-  # Helper function to update column names and x@names
-  update_column_names <- function(x, n, sup) {
-    if (0 %in% n$i) {
-      colnames(tab)[n$j] <- add_superscript(colnames(tab)[n$j], sup)
-      x@names[n$j] <- add_superscript(x@names[n$j], sup)
-    }
-    return(x)
-  }
-
   for (idx in seq_along(notes)) {
     n <- notes[[idx]]
+    if (!is.list(n)) next
     sup <- names(notes)[idx]
-
-    if (is.list(n)) {
-      # Add superscript to table cells
-      tab[n$i, n$j] <- add_superscript(tab[n$i, n$j], sup)
-
-      # Update column names and x@names if needed
-      x <- update_column_names(x, n, sup)
+    cols <- intersect(n$j, seq_len(ncol(tab)))
+    rows <- intersect(n$i, seq_len(nrow(tab)))
+    if (length(setdiff(n$j, cols)) || length(setdiff(n$i, c(0L, rows)))) {
+      warning("Ignoring footnote markers outside the table.", call. = FALSE)
+    }
+    if (length(rows)) {
+      for (col in cols) {
+        tab[[col]][rows] <- add_superscript(tab[[col]][rows], sup)
+      }
+    }
+    if (0 %in% n$i && length(x@names) && length(cols)) {
+      x@names[cols] <- add_superscript(x@names[cols], sup)
     }
   }
 

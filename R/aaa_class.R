@@ -120,15 +120,9 @@ tinytable_init <- function(.Object,
   } else if (isFALSE(colnames) || is.null(colnames(data))) {
     .Object@names <- character()
   } else if (identical(colnames, "label")) {
-    cols <- character()
-    for (cn in colnames(data)) {
-      lab <- attr(data[[cn]], "label")
-      if (!is.null(lab)) {
-        cols <- c(cols, lab)
-      } else {
-        cols <- c(cols, cn)
-      }
-    }
+    cols <- vapply(seq_along(data), function(k) {
+      attr(data[[k]], "label", exact = TRUE) %||% colnames(data)[k]
+    }, character(1))
     .Object@names <- cols
   }
 

@@ -43,17 +43,12 @@ apply_group_j <- function(x, i, j, format_fn, components, ...) {
     return(x)
   }
 
-  if (!"groupj" %in% components && !any(i < 0, na.rm = TRUE)) {
-    return(x)
-  }
-
+  if (is.matrix(i) || !nrow(x@group_data_j)) return(x)
   data_slot <- x@group_data_j
-
   rows <- if ("groupj" %in% components) {
     seq_len(nrow(data_slot))
   } else {
-    indices <- i[i < 0 & !is.na(i)]
-    indices - min(indices) + 1
+    intersect(i + x@nhead, seq_len(nrow(data_slot)))
   }
   x@group_data_j <- update_group_data_cells(data_slot, rows, unique(j), format_fn, ...)
   return(x)
@@ -112,6 +107,21 @@ apply_format <- function(
     ori <- if (is.null(original)) x else original
   }
 
+  # User formatters must not silently fall back to unformatted data.
+  call_formatter <- function(vec, col, ...) {
+    tryCatch({
+      value <- format_fn(vec = vec, ...)
+      if (length(value) && !length(value) %in% c(1L, length(vec))) {
+        stop("Expected one value or one per selected row.")
+      }
+      value
+    }, error = function(e) {
+      # Numeric sprintf conversions may deliberately skip text columns.
+      if (identical(format_fn, format_vector_sprintf) && !is.numeric(vec)) return(NULL)
+      stop("Formatting column ", col, " failed: ", conditionMessage(e), call. = FALSE)
+    })
+  }
+
   # Apply formatting to specified components only
   headers <- attr(j, "header_columns") %||% j
   x <- apply_colnames(x, i, headers, format_fn, components = components, ...)
@@ -158,10 +168,7 @@ apply_format <- function(
           which(x@group_index_i %in% i)
         }
         if (!length(idx_group)) next
-        tmp <- tryCatch(
-          format_fn(x@group_data_i[idx_group, col], ...),
-          error = function(e) NULL
-        )
+        tmp <- call_formatter(x@group_data_i[idx_group, col], col, ...)
         if (length(tmp) > 0) {
           x@group_data_i[idx_group, col] <- tmp
         }
@@ -169,10 +176,7 @@ apply_format <- function(
     }
 
     format_column <- function(vec, rows, col, original, idx) {
-      formatted <- tryCatch(
-        format_fn(vec = vec, vec_original = original, ...),
-        error = function(e) NULL
-      )
+      formatted <- call_formatter(vec, col, vec_original = original, ...)
       if (length(formatted)) {
         list(col = col, idx = idx, values = formatted)
       }
@@ -188,8 +192,8 @@ apply_format <- function(
       if (is.factor(result$values) && is.character(out[[col]])) {
         result$values <- as.character(result$values)
       }
-      # Factors and integer64 columns cannot hold arbitrary formatted text.
-      if (is.character(result$values) && inherits(out[[col]], c("factor", "integer64"))) {
+      # Class-specific replacement (Date, factor, integer64) can reject text.
+      if (is.character(result$values) && is.object(out[[col]])) {
         out[[col]] <- as.character(out[[col]])
       }
       out[result$idx, col] <- result$values

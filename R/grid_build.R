@@ -275,32 +275,20 @@ assemble_table_string <- function(body, header, width_cols, x = NULL) {
 # MAIN FUNCTION
 # =============================================================================
 
+grid_values <- function(x) {
+  tab <- as.matrix(x@data_body)
+  if (length(colnames(x))) {
+    tab <- rbind(colnames(x), tab)
+  }
+  tab
+}
+
 build_eval_grid <- function(x, width_cols = NULL, ...) {
   is_matrix <- is.matrix(x)
-  if (is_matrix) {
-    tab <- x
-  } else {
-    tab <- x@data_body
-  }
-
-  if (is.null(width_cols)) {
-    width_cols <- x@width_cols
-  }
-
-  # Apply text styling before padding (for non-matrix formats)
-  if (!is_matrix && inherits(x, "tinytable") && nrow(x@style) > 0) {
-    x <- style_grid_body(x)
-    tab <- x@data_body
-  }
-
-  if (length(colnames(x)) != 0) {
-    tab <- as.matrix(tab)
-    tab <- base::rbind(colnames(x), tab)
-    header <- TRUE
-  } else {
-    tab <- as.matrix(tab)
-    header <- FALSE
-  }
+  if (!is_matrix && nrow(x@style)) x <- style_grid_body(x)
+  tab <- if (is_matrix) x else grid_values(x)
+  if (is.null(width_cols)) width_cols <- x@width_cols
+  header <- length(colnames(x)) != 0L
 
   # pad for readability
   padded <- sprintf(" %s ", tab)

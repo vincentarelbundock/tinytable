@@ -30,7 +30,11 @@ format_vector_custom <- function(vec, fn = NULL, ...) {
   if (!is.function(fn)) {
     return(NULL)
   }
-  fn(vec)
+  value <- fn(vec)
+  if (length(value) != length(vec)) {
+    stop("Expected one value per selected row.", call. = FALSE)
+  }
+  value
 }
 
 format_vector_math <- function(vec, math = FALSE, output = NULL, vec_original = vec, ...) {
@@ -86,6 +90,9 @@ format_vector_quarto <- function(vec, output_format, ...) {
     if (!length(vec)) return(vec)
     ifelse(is.na(vec), NA_character_, paste0("\005", vec, "\006"))
   } else if (output_format %in% c("html", "bootstrap", "tabulator")) {
+    vec <- gsub("&", "&amp;", vec, fixed = TRUE)
+    vec <- gsub('"', "&quot;", vec, fixed = TRUE)
+    vec <- gsub("<", "&lt;", vec, fixed = TRUE)
     sprintf('<span data-qmd="%s"></span>', vec)
   } else if (output_format == "latex") {
     assert_dependency("xfun")
