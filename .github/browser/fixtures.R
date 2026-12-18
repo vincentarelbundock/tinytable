@@ -6,6 +6,7 @@ writeLines(get("asset_sha", asNamespace("tinytable")), file.path(out, "revision"
 
 x <- tt(data.frame(Label = c("North", "", "South"), Value = 1:3)) |>
   theme_striped() |>
+  style_tt(i = 0, j = 1, color = "red") |>
   style_tt(i = 1, j = 1, rowspan = 2, color = "white", background = "#123456", bold = TRUE) |>
   style_tt(i = 3, j = 2, line = "b", line_width = 0.15, line_color = "#2255bb")
 save_tt(x, file.path(out, "linked.html"), overwrite = TRUE)

@@ -1,5 +1,5 @@
 # Updated by make assets-update. The commit must contain the entire bundle.
-asset_sha <- "d5eefe50cc66b4302745b9313bc1e98cdf61d76f"
+asset_sha <- "d3f5e324b89323bdacfb3f02ac46bdd66a3ec3c9"
 
 asset_url <- function(file) {
   sprintf(

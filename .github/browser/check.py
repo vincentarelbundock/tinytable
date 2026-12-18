@@ -85,8 +85,22 @@ def check(page, case, mode):
         return color;
     }""")
 
-    def check_styles():
-        host = page.locator("body").evaluate("e => getComputedStyle(e).color")
+    black = "rgb(0, 0, 0)"
+    white = "rgb(255, 255, 255)"
+
+    def check_styles(expected):
+        # Observer updates are batched on the next animation frame.
+        page.wait_for_function(
+            """color => [...document.querySelectorAll("table.tinytable thead th")].every(
+                th => getComputedStyle(th, "::before").borderTopColor === color
+            )""",
+            arg=expected,
+            timeout=5000,
+        )
+        assert (
+            table.locator("thead th").first.evaluate("e => getComputedStyle(e).color")
+            == "rgb(255, 0, 0)"
+        )
         assert first.evaluate("""e => {
             const s = getComputedStyle(e);
             return [s.color, s.backgroundColor, s.fontWeight];
@@ -100,16 +114,16 @@ def check(page, case, mode):
         assert stripe.evaluate("""e => {
             const s = getComputedStyle(e, "::after");
             return [s.borderBottomColor, getComputedStyle(e).backgroundColor];
-        }""") == [host, overlay]
+        }""") == [expected, overlay]
         if case == "toggle":
             orange = tables.last.locator("tbody td").last
             assert orange.evaluate("""e => {
                 const s = getComputedStyle(e);
                 return [s.color, getComputedStyle(e, "::after").borderBottomColor,
                         getComputedStyle(e.parentNode).backgroundColor, parseFloat(s.paddingLeft) > 1];
-            }""") == ["rgb(255, 165, 0)", host, overlay, True]
+            }""") == ["rgb(255, 165, 0)", expected, overlay, True]
 
-    check_styles()
+    check_styles(white if case == "darkly" else black)
     if case == "toggle":
         for theme in ("dark", "light"):
             page.locator(".quarto-color-scheme-toggle").first.click()
@@ -120,14 +134,24 @@ def check(page, case, mode):
                 "t => getComputedStyle(document.body).backgroundColor === (t === 'dark' ? 'rgb(34, 34, 34)' : 'rgb(255, 255, 255)')",
                 arg=theme,
             )
-            check_styles()
+            check_styles(white if theme == "dark" else black)
+        # Two tables on different surfaces must update independently.
+        tables.last.evaluate("t => t.parentElement.style.backgroundColor = '#222'")
+        page.wait_for_function(
+            """() => {
+            const [a,b] = document.querySelectorAll("table.tinytable");
+            const rule = t => getComputedStyle(t.querySelector("th"), "::before").borderTopColor;
+            return rule(a) === "rgb(0, 0, 0)" && rule(b) === "rgb(255, 255, 255)";
+        }""",
+            timeout=5000,
+        )
         assert not errors, errors
         return
 
     if case == "bootstrap":
         for theme in ("dark", "light"):
             page.evaluate("t => document.documentElement.dataset.bsTheme = t", theme)
-            check_styles()
+            check_styles(white if theme == "dark" else black)
         assert page.evaluate("bootstrap.Tooltip.VERSION") == "5.3.8"
         assert table.evaluate(
             "e => getComputedStyle(e).getPropertyValue('--bs-table-bg')"
@@ -153,7 +177,26 @@ def check(page, case, mode):
         )
         check_color()
         if not quarto:
-            check_styles()
+            check_styles(white if bg == "#222222" else black)
+
+    if case == "portable":
+        page.evaluate("document.body.style.backgroundColor = '#222'")
+        check_styles(white)
+        page.emulate_media(media="print")
+        check_styles(black)
+        page.emulate_media(media="screen")
+        check_styles(white)
+        panel = page.locator(".container").first
+        for background, expected in [
+            ("white", black),
+            ("rgba(0, 0, 0, .2)", white),
+            ("rgba(255, 255, 255, .8)", black),
+            ("#222", white),
+        ]:
+            panel.evaluate("(e, bg) => e.style.backgroundColor = bg", background)
+            check_styles(expected)
+        table.evaluate("e => e.style.setProperty('--tt-line-color', '#014785')")
+        check_styles("rgb(1, 71, 133)")
     assert not errors, errors
 
 
