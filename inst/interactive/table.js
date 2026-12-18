@@ -350,7 +350,16 @@
     headers[j].style.width = width + "px";
     save();
   }
-  let dragged;
+  let dragged, dropTarget;
+  const marker = el("div", null, null, "tt-drop-marker");
+  function clearTarget() {
+    marker.remove();
+    dropTarget = undefined;
+  }
+  function endDrag() {
+    clearTarget();
+    dragged = undefined;
+  }
   headers.forEach((h, j) => {
     const col = cols[j];
     if (col.sort) {
@@ -367,11 +376,34 @@
       h.title = "Drag or press Alt + Left/Right to move";
       h.addEventListener("dragstart", e => {
         dragged = j;
+        e.dataTransfer.effectAllowed = "move";
         e.dataTransfer.setData("text/plain", labels[j]);
       });
-      h.addEventListener("dragend", () => { dragged = undefined; });
-      h.addEventListener("dragover", e => { if (canMove(dragged, j)) e.preventDefault(); });
-      h.addEventListener("drop", e => { e.preventDefault(); move(dragged, j); });
+      h.addEventListener("dragend", endDrag);
+      h.addEventListener("dragover", e => {
+        if (dragged === j || !canMove(dragged, j)) return clearTarget();
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        dropTarget = j;
+        // move() fills the target slot, on the edge away from the source.
+        const box = h.getBoundingClientRect();
+        const edge = headers[dragged].getBoundingClientRect().left < box.left ? box.right : box.left;
+        const bounds = frame.getBoundingClientRect();
+        const x = edge - bounds.left + frame.scrollLeft;
+        marker.style.left = Math.max(2, Math.min(x, frame.scrollWidth - 2)) + "px";
+        marker.style.top = box.top - bounds.top + frame.scrollTop + "px";
+        marker.style.height = table.getBoundingClientRect().bottom - box.top + "px";
+        if (!marker.parentNode) frame.append(marker);
+      });
+      h.addEventListener("dragleave", e => {
+        if (dropTarget === j && !h.contains(e.relatedTarget)) clearTarget();
+      });
+      h.addEventListener("drop", e => {
+        e.preventDefault();
+        const from = dragged;
+        endDrag();
+        move(from, j);
+      });
       h.addEventListener("keydown", e => {
         if (!e.altKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
         e.preventDefault();

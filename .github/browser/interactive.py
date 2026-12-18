@@ -14,6 +14,14 @@ def check_interactive(page, case, scripts):
     def escape():
         page.keyboard.press("Escape")
 
+    def check_bottom_rule():
+        assert page.locator("tbody").first.evaluate(
+            "body => parseFloat(getComputedStyle(body).borderBottomWidth) > 0")
+        # Only explicitly styled cells should carry their own rule as rows move.
+        assert page.locator("tbody td").evaluate_all("""cells => cells.filter(cell =>
+            parseFloat(getComputedStyle(cell, '::after').borderBottomWidth) > 0
+        ).map(cell => cell.textContent.trim())""") == (["B"] if case == "display" else [])
+
     if not scripts:
         assert ids() == "ABCDEF"
         assert page.get_by_role("searchbox").count() == 0
@@ -22,9 +30,11 @@ def check_interactive(page, case, scripts):
     if case == "display":
         field("Search table").fill("0.05")
         assert ids() == "AB"
+        check_bottom_rule()
         click("Clear search")
         click("Sort by p")
         assert ids() == "BACEFD"
+        check_bottom_rule()
         bold = page.locator('tbody tr:first-child td[data-col="2"]')
         assert bold.evaluate("c => getComputedStyle(c).fontWeight") == "700"
         click("Sort by p")
@@ -57,8 +67,31 @@ def check_interactive(page, case, scripts):
 
     assert case == "full"
     assert ids() == "AB"
+    # A move takes the hovered column's slot. Preview its far edge in each direction.
+    def drag_preview(source, target, edge):
+        return page.evaluate("""([source, target, edge]) => {
+            const head = j => document.querySelector('thead tr:last-child th[data-col="' + j + '"]');
+            const dataTransfer = new DataTransfer();
+            const fire = (j, type) => head(j).dispatchEvent(new DragEvent(type,
+                {dataTransfer, bubbles: true, cancelable: true}));
+            fire(source, 'dragstart');
+            fire(target, 'dragover');
+            const marker = document.querySelector('.tt-drop-marker')?.getBoundingClientRect();
+            const bounds = head(target).getBoundingClientRect();
+            const correct = edge ? marker && Math.abs(marker.left + marker.width / 2 - bounds[edge]) < 3
+                && marker.height > bounds.height : !marker;
+            if (edge) fire(target, 'drop');
+            else fire(source, 'dragend');
+            return correct && !document.querySelector('.tt-drop-marker');
+        }""", [source, target, edge])
+
+    assert drag_preview(1, 3, None)  # Different header group
+    assert drag_preview(1, 2, "right")
+    assert ids() == "AB"
+    assert drag_preview(1, 2, "left")
     click("Next page")
     assert ids() == "CD"
+    check_bottom_rule()
     field("Search table").fill("0.049")
     assert ids() == "B"
     click("Clear search")

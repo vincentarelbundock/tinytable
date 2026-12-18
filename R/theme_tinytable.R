@@ -34,6 +34,11 @@ theme_tinytable <- function(x, ...) {
       )
     }
     # bottom
+    if (identical(x@output, "html") && length(x@html_interactive)) {
+      # The final visible row changes with sorting, filtering and pagination.
+      x@html_interactive$bottom_rule <- TRUE
+      return(x)
+    }
     x <- style_tt(
       x,
       i = nrow(x),

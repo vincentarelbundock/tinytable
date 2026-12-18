@@ -5,7 +5,28 @@
   --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
   --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
 }
-.tt-interactive .tt-frame { overflow: auto; }
+.tt-interactive .tt-frame { position: relative; overflow: auto; }
+.tt-interactive .tt-drop-marker {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  width: 4px;
+  margin-left: -2px;
+  background: #2675e8;
+  box-shadow: 0 0 0 1px Canvas;
+}
+.tt-interactive .tt-drop-marker::before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: inherit;
+  box-shadow: 0 0 0 3px #2675e8;
+}
+@media (forced-colors: active) {
+  .tt-interactive .tt-drop-marker { background: Highlight; forced-color-adjust: none; }
+}
 .tt-interactive .tt-page-scroll { overflow: visible; }
 .tt-interactive .tt-sticky { position: sticky; top: 0; z-index: 2; background: Canvas; color: CanvasText; }
 .tt-interactive .tt-bar, .tt-interactive .tt-pager {

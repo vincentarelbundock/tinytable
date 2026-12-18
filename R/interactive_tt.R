@@ -233,7 +233,10 @@ interactive_html <- function(x, out) {
     path <- system.file("interactive", file, package = "tinytable", mustWork = TRUE)
     paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
   }
-  script <- paste0("<style>\n", assets("table.css"), "\n</style>\n<script>\n",
+  bottom <- if (isTRUE(x@html_interactive$bottom_rule)) {
+    sprintf("#tinytable_%s > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }\n", x@id)
+  }
+  script <- paste0("<style>\n", bottom, assets("table.css"), "\n</style>\n<script>\n",
     assets("table.js"), "\n(document.getElementById('tinytable_", x@id, "'),",
     interactive_config(x), ");\n</script>\n")
   sub("<!-- postamble start -->", paste0(script, "<!-- postamble start -->"), out, fixed = TRUE)

@@ -15,7 +15,9 @@ base <- tt(dat, caption = "Results", notes = "Source") |>
   format_tt(j = "p", digits = 2, num_fmt = "decimal", num_zero = TRUE) |>
   format_tt(j = "day", date = "%b %Y") |>
   style_tt(j = "p", bold = function(x) x < .05)
-write_table(interactive_tt(base, filter = TRUE), "display")
+write_table(base |>
+  style_tt(i = 2, j = 1, line = "b", line_color = "red") |>
+  interactive_tt(filter = TRUE), "display")
 full <- base |>
   group_tt(j = list(Results = 1:2, Details = 3:5)) |>
   interactive_tt(filter = list(p = "range", team = "select", id = "text",
