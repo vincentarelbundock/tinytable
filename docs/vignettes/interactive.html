@@ -708,6 +708,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 .tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
 .tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
 .tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
+.tt-interactive .tt-options { width: min(19em, 70vw); height: 16em; overflow: auto; }
+.tt-interactive .tt-options > div { position: relative; }
+.tt-interactive .tt-options label {
+  position: absolute;
+  margin: 0;
+  height: 2em;
+  white-space: nowrap;
+  min-width: 100%;
+}
 .tt-interactive .tt-bound select { flex: none; }
 .tt-interactive .tt-bound input { flex: auto; }
 .tt-interactive .tt-bound input[type=number] { width: 9em; }
@@ -892,6 +901,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     panel.setAttribute("aria-label", title);
     const trigger = button(parent, label, () => {
       if (panel.matches(":popover-open")) return panel.hidePopover();
+      if (build) {
+        build(panel, heading);
+        build = null;
+      }
       panel.showPopover();
       const box = trigger.getBoundingClientRect();
       panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
@@ -905,7 +918,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     });
     const heading = el("div", panel, null, "tt-panel-heading");
     el("strong", heading, title);
-    build(panel, heading);
     return trigger;
   }
 
@@ -929,8 +941,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     });
   }
+  function syncToggle(j, shown) {
+    if (!toggles[j]) return;
+    toggles[j].checked = shown.includes(j);
+    toggles[j].disabled = toggles[j].checked && shown.length === 1;
+  }
   if (cols.some(c => c.hide)) {
     menu(toolbar, "Columns", "Visible columns", panel => {
+      const shown = visible();
       for (const j of indices) {
         if (!cols[j].hide) continue;
         const label = el("label", panel);
@@ -939,6 +957,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           layout();
           render();
         });
+        syncToggle(j, shown);
         label.append(labels[j]);
       }
     });
@@ -961,18 +980,92 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (type === "boolean") return /^(true|false)$/i.test(s) ? lower(s) : null;
     return s;
   }
+  function checkboxList(panel, values, change) {
+    const virtual = values.length > 100;
+    const list = virtual ? el("div", panel, null, "tt-options") : panel;
+    const content = virtual ? el("div", list) : list;
+    let selected = new Set();
+    const boxes = new Map();
+    function add(i) {
+      const v = values[i];
+      const label = el("label", content);
+      const box = input(label, "checkbox", v || "(blank)", () => {
+        if (box.checked) selected.add(v);
+        else selected.delete(v);
+        change("values", Array.from(selected));
+      });
+      box.checked = selected.has(v);
+      label.append(v || "(blank)");
+      boxes.set(i, box);
+      if (virtual) {
+        label.style.top = (2 * i) + "em";
+        label.title = v;
+        box.dataset.index = i;
+        const next = boxes.get(i + 1);
+        if (next) content.insertBefore(label, next.parentElement);
+      }
+    }
+    if (virtual) {
+      // Keep a few rows above and below the viewport for keyboard navigation.
+      content.style.height = (2 * values.length) + "em";
+      function draw() {
+        const step = content.getBoundingClientRect().height / values.length;
+        if (!step) return;
+        const start = Math.max(0, Math.floor(list.scrollTop / step) - 3);
+        const end = Math.min(values.length, Math.ceil((list.scrollTop + list.clientHeight) / step) + 3);
+        for (const [i, box] of boxes) {
+          if (i < start || i >= end) {
+            box.parentElement.remove();
+            boxes.delete(i);
+          }
+        }
+        for (let i = end - 1; i >= start; i--) if (!boxes.has(i)) add(i);
+      }
+      list.addEventListener("scroll", draw);
+      list.addEventListener("keydown", e => {
+        const i = Number(e.target.dataset.index);
+        const keys = {ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: values.length - 1,
+          PageDown: Math.min(i + 8, values.length - 1), PageUp: Math.max(i - 8, 0)};
+        const next = keys[e.key];
+        if (!Number.isInteger(next)) return;
+        e.preventDefault();
+        if (next < 0 || next >= values.length) return;
+        if (!boxes.has(next)) {
+          list.scrollTop = next * content.getBoundingClientRect().height / values.length;
+          draw();
+        }
+        boxes.get(next).focus();
+      });
+      for (let i = 0; i < 12; i++) add(i);
+    } else {
+      values.forEach((_, i) => add(i));
+    }
+    return f => {
+      selected = new Set(f.values);
+      for (const [i, box] of boxes) box.checked = selected.has(values[i]);
+    };
+  }
+
   function filterColumn(j) {
     const col = cols[j];
-    const missing = new Set(col.missing);
-    const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
-    let type = col.filter;
-    if (type === "auto") {
-      type = col.type === "integer64" ? "range" : col.type;
-      if (type === "text" && new Set(values).size <= 10) type = "select";
-      if (values.some(v => v !== null && typed(v, type, false) === null)) type = "text";
-    }
+    let type = col.filter, keys, reset;
     const parse = v => typed(v, type, col.type === "integer64");
-    const keys = values.map(v => v === null ? null : parse(v));
+    function prepare() {
+      if (keys) return;
+      const missing = new Set(col.missing);
+      const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
+      const automatic = type === "auto";
+      if (automatic) {
+        type = col.type === "integer64" ? "range" : col.type;
+        if (type === "text" && new Set(values).size <= 10) type = "select";
+      }
+      keys = type === "text" || type === "select" ? values :
+        values.map(v => v === null ? null : parse(v));
+      if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
+        type = "text";
+        keys = values;
+      }
+    }
     const fields = [];
     const current = () => state.filters[j] || {};
     function change(name, v) {
@@ -981,6 +1074,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       else f[name] = v;
       if (Object.keys(f).length) state.filters[j] = f;
       else delete state.filters[j];
+      reset.disabled = !state.filters[j];
       update();
     }
     function clear() {
@@ -988,13 +1082,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       sync();
     }
     function sync() { fields.forEach(fn => fn(current())); }
-    let reset;
     const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      prepare();
       reset = button(heading, "↺", () => {
         clear();
         update();
         panel.querySelector("input,select")?.focus();
       }, "Clear filter");
+      fields.push(() => { reset.disabled = !state.filters[j]; });
       function choices(name, items, parent = el("label", panel, name)) {
         const box = el("select", parent, null, "tt-control");
         box.setAttribute("aria-label", name);
@@ -1007,17 +1102,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         fields.push(f => { box.value = f[name] || ""; });
       }
       if (type === "select") {
-        const boxes = [];
-        for (const v of new Set(keys)) {
-          if (v === null) continue;
-          const label = el("label", panel);
-          const box = input(label, "checkbox", v, () =>
-            change("values", boxes.filter(b => b.checked).map(b => b.value)));
-          box.value = v;
-          boxes.push(box);
-          label.append(v || "(blank)");
-        }
-        fields.push(f => boxes.forEach(b => { b.checked = !!f.values?.includes(b.value); }));
+        const values = new Set(keys);
+        values.delete(null);
+        fields.push(checkboxList(panel, Array.from(values), change));
       } else if (type === "boolean") {
         choices("Value", [["", "All"], ["true", "True"], ["false", "False"]]);
       } else {
@@ -1037,22 +1124,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           fields.push(f => { field.value = f[name] || ""; });
         }
       }
-      if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
+      if (col.missing.length) choices("Missing", [["", "Default"], ["only", "Only missing"],
         ["exclude", "Exclude missing"], ["include", "Include missing"]]);
+      sync();
     });
-    sync();
-    filterFields[j] = {trigger, reset, clear, matches(row) {
+
+    // Persisted filters can be active before their menus have ever opened.
+    function predicate() {
+      prepare();
       const f = current();
-      const k = keys[row.id];
-      if (f.Missing === "only") return k === null;
-      if (k === null) return f.Missing === "include";
-      if (f.Contains && !lower(k).includes(lower(f.Contains))) return false;
-      if (f.values && !f.values.includes(k)) return false;
-      if (f.Value && k !== f.Value) return false;
-      if (f.Minimum && (f["Minimum comparison"] ? k <= parse(f.Minimum) : k < parse(f.Minimum))) return false;
-      if (f.Maximum && (f["Maximum comparison"] ? k >= parse(f.Maximum) : k > parse(f.Maximum))) return false;
-      return true;
-    }};
+      const contains = f.Contains && lower(f.Contains);
+      const selected = f.values && new Set(f.values);
+      const min = f.Minimum && parse(f.Minimum);
+      const max = f.Maximum && parse(f.Maximum);
+      return row => {
+        const k = keys[row.id];
+        if (f.Missing === "only") return k === null;
+        if (k === null) return f.Missing === "include";
+        if (contains && !lower(k).includes(contains)) return false;
+        if (selected && !selected.has(k)) return false;
+        if (f.Value && k !== f.Value) return false;
+        if (f.Minimum && (f["Minimum comparison"] ? k <= min : k < min)) return false;
+        if (f.Maximum && (f["Maximum comparison"] ? k >= max : k > max)) return false;
+        return true;
+      };
+    }
+    filterFields[j] = {trigger, clear, predicate};
   }
 
   function sortBy(j, multi) {
@@ -1080,11 +1177,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const query = lower(state.search.trim());
     const active = indices.filter(j => filterFields[j] && state.filters[j]);
     tags.replaceChildren();
-    filterFields.forEach(({trigger, reset}, j) => {
-      const enabled = active.includes(j);
-      trigger.classList.toggle("tt-active", enabled);
-      reset.disabled = !enabled;
-    });
+    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", !!state.filters[j]));
+    const predicates = active.map(j => filterFields[j].predicate());
     function removeFilters(columns) {
       columns.forEach(j => filterFields[j].clear());
       update();
@@ -1101,8 +1195,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const buckets = new Map();
     for (const row of rows) {
       if (query && !searchCols.some(j => lower(row.text[j]).includes(query) ||
-          lower(value(row, j)).includes(query))) continue;
-      if (!active.every(j => filterFields[j].matches(row))) continue;
+          (cols[j].raw && lower(value(row, j)).includes(query)))) continue;
+      if (!predicates.every(matches => matches(row))) continue;
       if (!buckets.has(row.group)) buckets.set(row.group, []);
       buckets.get(row.group).push(row);
     }
@@ -1221,10 +1315,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       const hidden = !shown.includes(j);
       const h = headers[j];
       h.hidden = hidden;
-      if (toggles[j]) {
-        toggles[j].checked = !hidden;
-        toggles[j].disabled = !hidden && shown.length === 1;
-      }
+      syncToggle(j, shown);
       if (state.widths[j]) h.style.width = h.style.minWidth = state.widths[j] + "px";
       else {
         h.style.removeProperty("width");
@@ -1594,6 +1685,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 .tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
 .tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
 .tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
+.tt-interactive .tt-options { width: min(19em, 70vw); height: 16em; overflow: auto; }
+.tt-interactive .tt-options > div { position: relative; }
+.tt-interactive .tt-options label {
+  position: absolute;
+  margin: 0;
+  height: 2em;
+  white-space: nowrap;
+  min-width: 100%;
+}
 .tt-interactive .tt-bound select { flex: none; }
 .tt-interactive .tt-bound input { flex: auto; }
 .tt-interactive .tt-bound input[type=number] { width: 9em; }
@@ -1778,6 +1878,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     panel.setAttribute("aria-label", title);
     const trigger = button(parent, label, () => {
       if (panel.matches(":popover-open")) return panel.hidePopover();
+      if (build) {
+        build(panel, heading);
+        build = null;
+      }
       panel.showPopover();
       const box = trigger.getBoundingClientRect();
       panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
@@ -1791,7 +1895,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     });
     const heading = el("div", panel, null, "tt-panel-heading");
     el("strong", heading, title);
-    build(panel, heading);
     return trigger;
   }
 
@@ -1815,8 +1918,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     });
   }
+  function syncToggle(j, shown) {
+    if (!toggles[j]) return;
+    toggles[j].checked = shown.includes(j);
+    toggles[j].disabled = toggles[j].checked && shown.length === 1;
+  }
   if (cols.some(c => c.hide)) {
     menu(toolbar, "Columns", "Visible columns", panel => {
+      const shown = visible();
       for (const j of indices) {
         if (!cols[j].hide) continue;
         const label = el("label", panel);
@@ -1825,6 +1934,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           layout();
           render();
         });
+        syncToggle(j, shown);
         label.append(labels[j]);
       }
     });
@@ -1847,18 +1957,92 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (type === "boolean") return /^(true|false)$/i.test(s) ? lower(s) : null;
     return s;
   }
+  function checkboxList(panel, values, change) {
+    const virtual = values.length > 100;
+    const list = virtual ? el("div", panel, null, "tt-options") : panel;
+    const content = virtual ? el("div", list) : list;
+    let selected = new Set();
+    const boxes = new Map();
+    function add(i) {
+      const v = values[i];
+      const label = el("label", content);
+      const box = input(label, "checkbox", v || "(blank)", () => {
+        if (box.checked) selected.add(v);
+        else selected.delete(v);
+        change("values", Array.from(selected));
+      });
+      box.checked = selected.has(v);
+      label.append(v || "(blank)");
+      boxes.set(i, box);
+      if (virtual) {
+        label.style.top = (2 * i) + "em";
+        label.title = v;
+        box.dataset.index = i;
+        const next = boxes.get(i + 1);
+        if (next) content.insertBefore(label, next.parentElement);
+      }
+    }
+    if (virtual) {
+      // Keep a few rows above and below the viewport for keyboard navigation.
+      content.style.height = (2 * values.length) + "em";
+      function draw() {
+        const step = content.getBoundingClientRect().height / values.length;
+        if (!step) return;
+        const start = Math.max(0, Math.floor(list.scrollTop / step) - 3);
+        const end = Math.min(values.length, Math.ceil((list.scrollTop + list.clientHeight) / step) + 3);
+        for (const [i, box] of boxes) {
+          if (i < start || i >= end) {
+            box.parentElement.remove();
+            boxes.delete(i);
+          }
+        }
+        for (let i = end - 1; i >= start; i--) if (!boxes.has(i)) add(i);
+      }
+      list.addEventListener("scroll", draw);
+      list.addEventListener("keydown", e => {
+        const i = Number(e.target.dataset.index);
+        const keys = {ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: values.length - 1,
+          PageDown: Math.min(i + 8, values.length - 1), PageUp: Math.max(i - 8, 0)};
+        const next = keys[e.key];
+        if (!Number.isInteger(next)) return;
+        e.preventDefault();
+        if (next < 0 || next >= values.length) return;
+        if (!boxes.has(next)) {
+          list.scrollTop = next * content.getBoundingClientRect().height / values.length;
+          draw();
+        }
+        boxes.get(next).focus();
+      });
+      for (let i = 0; i < 12; i++) add(i);
+    } else {
+      values.forEach((_, i) => add(i));
+    }
+    return f => {
+      selected = new Set(f.values);
+      for (const [i, box] of boxes) box.checked = selected.has(values[i]);
+    };
+  }
+
   function filterColumn(j) {
     const col = cols[j];
-    const missing = new Set(col.missing);
-    const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
-    let type = col.filter;
-    if (type === "auto") {
-      type = col.type === "integer64" ? "range" : col.type;
-      if (type === "text" && new Set(values).size <= 10) type = "select";
-      if (values.some(v => v !== null && typed(v, type, false) === null)) type = "text";
-    }
+    let type = col.filter, keys, reset;
     const parse = v => typed(v, type, col.type === "integer64");
-    const keys = values.map(v => v === null ? null : parse(v));
+    function prepare() {
+      if (keys) return;
+      const missing = new Set(col.missing);
+      const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
+      const automatic = type === "auto";
+      if (automatic) {
+        type = col.type === "integer64" ? "range" : col.type;
+        if (type === "text" && new Set(values).size <= 10) type = "select";
+      }
+      keys = type === "text" || type === "select" ? values :
+        values.map(v => v === null ? null : parse(v));
+      if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
+        type = "text";
+        keys = values;
+      }
+    }
     const fields = [];
     const current = () => state.filters[j] || {};
     function change(name, v) {
@@ -1867,6 +2051,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       else f[name] = v;
       if (Object.keys(f).length) state.filters[j] = f;
       else delete state.filters[j];
+      reset.disabled = !state.filters[j];
       update();
     }
     function clear() {
@@ -1874,13 +2059,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       sync();
     }
     function sync() { fields.forEach(fn => fn(current())); }
-    let reset;
     const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      prepare();
       reset = button(heading, "↺", () => {
         clear();
         update();
         panel.querySelector("input,select")?.focus();
       }, "Clear filter");
+      fields.push(() => { reset.disabled = !state.filters[j]; });
       function choices(name, items, parent = el("label", panel, name)) {
         const box = el("select", parent, null, "tt-control");
         box.setAttribute("aria-label", name);
@@ -1893,17 +2079,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         fields.push(f => { box.value = f[name] || ""; });
       }
       if (type === "select") {
-        const boxes = [];
-        for (const v of new Set(keys)) {
-          if (v === null) continue;
-          const label = el("label", panel);
-          const box = input(label, "checkbox", v, () =>
-            change("values", boxes.filter(b => b.checked).map(b => b.value)));
-          box.value = v;
-          boxes.push(box);
-          label.append(v || "(blank)");
-        }
-        fields.push(f => boxes.forEach(b => { b.checked = !!f.values?.includes(b.value); }));
+        const values = new Set(keys);
+        values.delete(null);
+        fields.push(checkboxList(panel, Array.from(values), change));
       } else if (type === "boolean") {
         choices("Value", [["", "All"], ["true", "True"], ["false", "False"]]);
       } else {
@@ -1923,22 +2101,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           fields.push(f => { field.value = f[name] || ""; });
         }
       }
-      if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
+      if (col.missing.length) choices("Missing", [["", "Default"], ["only", "Only missing"],
         ["exclude", "Exclude missing"], ["include", "Include missing"]]);
+      sync();
     });
-    sync();
-    filterFields[j] = {trigger, reset, clear, matches(row) {
+
+    // Persisted filters can be active before their menus have ever opened.
+    function predicate() {
+      prepare();
       const f = current();
-      const k = keys[row.id];
-      if (f.Missing === "only") return k === null;
-      if (k === null) return f.Missing === "include";
-      if (f.Contains && !lower(k).includes(lower(f.Contains))) return false;
-      if (f.values && !f.values.includes(k)) return false;
-      if (f.Value && k !== f.Value) return false;
-      if (f.Minimum && (f["Minimum comparison"] ? k <= parse(f.Minimum) : k < parse(f.Minimum))) return false;
-      if (f.Maximum && (f["Maximum comparison"] ? k >= parse(f.Maximum) : k > parse(f.Maximum))) return false;
-      return true;
-    }};
+      const contains = f.Contains && lower(f.Contains);
+      const selected = f.values && new Set(f.values);
+      const min = f.Minimum && parse(f.Minimum);
+      const max = f.Maximum && parse(f.Maximum);
+      return row => {
+        const k = keys[row.id];
+        if (f.Missing === "only") return k === null;
+        if (k === null) return f.Missing === "include";
+        if (contains && !lower(k).includes(contains)) return false;
+        if (selected && !selected.has(k)) return false;
+        if (f.Value && k !== f.Value) return false;
+        if (f.Minimum && (f["Minimum comparison"] ? k <= min : k < min)) return false;
+        if (f.Maximum && (f["Maximum comparison"] ? k >= max : k > max)) return false;
+        return true;
+      };
+    }
+    filterFields[j] = {trigger, clear, predicate};
   }
 
   function sortBy(j, multi) {
@@ -1966,11 +2154,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const query = lower(state.search.trim());
     const active = indices.filter(j => filterFields[j] && state.filters[j]);
     tags.replaceChildren();
-    filterFields.forEach(({trigger, reset}, j) => {
-      const enabled = active.includes(j);
-      trigger.classList.toggle("tt-active", enabled);
-      reset.disabled = !enabled;
-    });
+    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", !!state.filters[j]));
+    const predicates = active.map(j => filterFields[j].predicate());
     function removeFilters(columns) {
       columns.forEach(j => filterFields[j].clear());
       update();
@@ -1987,8 +2172,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const buckets = new Map();
     for (const row of rows) {
       if (query && !searchCols.some(j => lower(row.text[j]).includes(query) ||
-          lower(value(row, j)).includes(query))) continue;
-      if (!active.every(j => filterFields[j].matches(row))) continue;
+          (cols[j].raw && lower(value(row, j)).includes(query)))) continue;
+      if (!predicates.every(matches => matches(row))) continue;
       if (!buckets.has(row.group)) buckets.set(row.group, []);
       buckets.get(row.group).push(row);
     }
@@ -2107,10 +2292,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       const hidden = !shown.includes(j);
       const h = headers[j];
       h.hidden = hidden;
-      if (toggles[j]) {
-        toggles[j].checked = !hidden;
-        toggles[j].disabled = !hidden && shown.length === 1;
-      }
+      syncToggle(j, shown);
       if (state.widths[j]) h.style.width = h.style.minWidth = state.widths[j] + "px";
       else {
         h.style.removeProperty("width");
@@ -2479,6 +2661,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 .tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
 .tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
 .tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
+.tt-interactive .tt-options { width: min(19em, 70vw); height: 16em; overflow: auto; }
+.tt-interactive .tt-options > div { position: relative; }
+.tt-interactive .tt-options label {
+  position: absolute;
+  margin: 0;
+  height: 2em;
+  white-space: nowrap;
+  min-width: 100%;
+}
 .tt-interactive .tt-bound select { flex: none; }
 .tt-interactive .tt-bound input { flex: auto; }
 .tt-interactive .tt-bound input[type=number] { width: 9em; }
@@ -2663,6 +2854,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     panel.setAttribute("aria-label", title);
     const trigger = button(parent, label, () => {
       if (panel.matches(":popover-open")) return panel.hidePopover();
+      if (build) {
+        build(panel, heading);
+        build = null;
+      }
       panel.showPopover();
       const box = trigger.getBoundingClientRect();
       panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
@@ -2676,7 +2871,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     });
     const heading = el("div", panel, null, "tt-panel-heading");
     el("strong", heading, title);
-    build(panel, heading);
     return trigger;
   }
 
@@ -2700,8 +2894,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     });
   }
+  function syncToggle(j, shown) {
+    if (!toggles[j]) return;
+    toggles[j].checked = shown.includes(j);
+    toggles[j].disabled = toggles[j].checked && shown.length === 1;
+  }
   if (cols.some(c => c.hide)) {
     menu(toolbar, "Columns", "Visible columns", panel => {
+      const shown = visible();
       for (const j of indices) {
         if (!cols[j].hide) continue;
         const label = el("label", panel);
@@ -2710,6 +2910,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           layout();
           render();
         });
+        syncToggle(j, shown);
         label.append(labels[j]);
       }
     });
@@ -2732,18 +2933,92 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (type === "boolean") return /^(true|false)$/i.test(s) ? lower(s) : null;
     return s;
   }
+  function checkboxList(panel, values, change) {
+    const virtual = values.length > 100;
+    const list = virtual ? el("div", panel, null, "tt-options") : panel;
+    const content = virtual ? el("div", list) : list;
+    let selected = new Set();
+    const boxes = new Map();
+    function add(i) {
+      const v = values[i];
+      const label = el("label", content);
+      const box = input(label, "checkbox", v || "(blank)", () => {
+        if (box.checked) selected.add(v);
+        else selected.delete(v);
+        change("values", Array.from(selected));
+      });
+      box.checked = selected.has(v);
+      label.append(v || "(blank)");
+      boxes.set(i, box);
+      if (virtual) {
+        label.style.top = (2 * i) + "em";
+        label.title = v;
+        box.dataset.index = i;
+        const next = boxes.get(i + 1);
+        if (next) content.insertBefore(label, next.parentElement);
+      }
+    }
+    if (virtual) {
+      // Keep a few rows above and below the viewport for keyboard navigation.
+      content.style.height = (2 * values.length) + "em";
+      function draw() {
+        const step = content.getBoundingClientRect().height / values.length;
+        if (!step) return;
+        const start = Math.max(0, Math.floor(list.scrollTop / step) - 3);
+        const end = Math.min(values.length, Math.ceil((list.scrollTop + list.clientHeight) / step) + 3);
+        for (const [i, box] of boxes) {
+          if (i < start || i >= end) {
+            box.parentElement.remove();
+            boxes.delete(i);
+          }
+        }
+        for (let i = end - 1; i >= start; i--) if (!boxes.has(i)) add(i);
+      }
+      list.addEventListener("scroll", draw);
+      list.addEventListener("keydown", e => {
+        const i = Number(e.target.dataset.index);
+        const keys = {ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: values.length - 1,
+          PageDown: Math.min(i + 8, values.length - 1), PageUp: Math.max(i - 8, 0)};
+        const next = keys[e.key];
+        if (!Number.isInteger(next)) return;
+        e.preventDefault();
+        if (next < 0 || next >= values.length) return;
+        if (!boxes.has(next)) {
+          list.scrollTop = next * content.getBoundingClientRect().height / values.length;
+          draw();
+        }
+        boxes.get(next).focus();
+      });
+      for (let i = 0; i < 12; i++) add(i);
+    } else {
+      values.forEach((_, i) => add(i));
+    }
+    return f => {
+      selected = new Set(f.values);
+      for (const [i, box] of boxes) box.checked = selected.has(values[i]);
+    };
+  }
+
   function filterColumn(j) {
     const col = cols[j];
-    const missing = new Set(col.missing);
-    const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
-    let type = col.filter;
-    if (type === "auto") {
-      type = col.type === "integer64" ? "range" : col.type;
-      if (type === "text" && new Set(values).size <= 10) type = "select";
-      if (values.some(v => v !== null && typed(v, type, false) === null)) type = "text";
-    }
+    let type = col.filter, keys, reset;
     const parse = v => typed(v, type, col.type === "integer64");
-    const keys = values.map(v => v === null ? null : parse(v));
+    function prepare() {
+      if (keys) return;
+      const missing = new Set(col.missing);
+      const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
+      const automatic = type === "auto";
+      if (automatic) {
+        type = col.type === "integer64" ? "range" : col.type;
+        if (type === "text" && new Set(values).size <= 10) type = "select";
+      }
+      keys = type === "text" || type === "select" ? values :
+        values.map(v => v === null ? null : parse(v));
+      if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
+        type = "text";
+        keys = values;
+      }
+    }
     const fields = [];
     const current = () => state.filters[j] || {};
     function change(name, v) {
@@ -2752,6 +3027,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       else f[name] = v;
       if (Object.keys(f).length) state.filters[j] = f;
       else delete state.filters[j];
+      reset.disabled = !state.filters[j];
       update();
     }
     function clear() {
@@ -2759,13 +3035,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       sync();
     }
     function sync() { fields.forEach(fn => fn(current())); }
-    let reset;
     const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      prepare();
       reset = button(heading, "↺", () => {
         clear();
         update();
         panel.querySelector("input,select")?.focus();
       }, "Clear filter");
+      fields.push(() => { reset.disabled = !state.filters[j]; });
       function choices(name, items, parent = el("label", panel, name)) {
         const box = el("select", parent, null, "tt-control");
         box.setAttribute("aria-label", name);
@@ -2778,17 +3055,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         fields.push(f => { box.value = f[name] || ""; });
       }
       if (type === "select") {
-        const boxes = [];
-        for (const v of new Set(keys)) {
-          if (v === null) continue;
-          const label = el("label", panel);
-          const box = input(label, "checkbox", v, () =>
-            change("values", boxes.filter(b => b.checked).map(b => b.value)));
-          box.value = v;
-          boxes.push(box);
-          label.append(v || "(blank)");
-        }
-        fields.push(f => boxes.forEach(b => { b.checked = !!f.values?.includes(b.value); }));
+        const values = new Set(keys);
+        values.delete(null);
+        fields.push(checkboxList(panel, Array.from(values), change));
       } else if (type === "boolean") {
         choices("Value", [["", "All"], ["true", "True"], ["false", "False"]]);
       } else {
@@ -2808,22 +3077,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           fields.push(f => { field.value = f[name] || ""; });
         }
       }
-      if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
+      if (col.missing.length) choices("Missing", [["", "Default"], ["only", "Only missing"],
         ["exclude", "Exclude missing"], ["include", "Include missing"]]);
+      sync();
     });
-    sync();
-    filterFields[j] = {trigger, reset, clear, matches(row) {
+
+    // Persisted filters can be active before their menus have ever opened.
+    function predicate() {
+      prepare();
       const f = current();
-      const k = keys[row.id];
-      if (f.Missing === "only") return k === null;
-      if (k === null) return f.Missing === "include";
-      if (f.Contains && !lower(k).includes(lower(f.Contains))) return false;
-      if (f.values && !f.values.includes(k)) return false;
-      if (f.Value && k !== f.Value) return false;
-      if (f.Minimum && (f["Minimum comparison"] ? k <= parse(f.Minimum) : k < parse(f.Minimum))) return false;
-      if (f.Maximum && (f["Maximum comparison"] ? k >= parse(f.Maximum) : k > parse(f.Maximum))) return false;
-      return true;
-    }};
+      const contains = f.Contains && lower(f.Contains);
+      const selected = f.values && new Set(f.values);
+      const min = f.Minimum && parse(f.Minimum);
+      const max = f.Maximum && parse(f.Maximum);
+      return row => {
+        const k = keys[row.id];
+        if (f.Missing === "only") return k === null;
+        if (k === null) return f.Missing === "include";
+        if (contains && !lower(k).includes(contains)) return false;
+        if (selected && !selected.has(k)) return false;
+        if (f.Value && k !== f.Value) return false;
+        if (f.Minimum && (f["Minimum comparison"] ? k <= min : k < min)) return false;
+        if (f.Maximum && (f["Maximum comparison"] ? k >= max : k > max)) return false;
+        return true;
+      };
+    }
+    filterFields[j] = {trigger, clear, predicate};
   }
 
   function sortBy(j, multi) {
@@ -2851,11 +3130,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const query = lower(state.search.trim());
     const active = indices.filter(j => filterFields[j] && state.filters[j]);
     tags.replaceChildren();
-    filterFields.forEach(({trigger, reset}, j) => {
-      const enabled = active.includes(j);
-      trigger.classList.toggle("tt-active", enabled);
-      reset.disabled = !enabled;
-    });
+    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", !!state.filters[j]));
+    const predicates = active.map(j => filterFields[j].predicate());
     function removeFilters(columns) {
       columns.forEach(j => filterFields[j].clear());
       update();
@@ -2872,8 +3148,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const buckets = new Map();
     for (const row of rows) {
       if (query && !searchCols.some(j => lower(row.text[j]).includes(query) ||
-          lower(value(row, j)).includes(query))) continue;
-      if (!active.every(j => filterFields[j].matches(row))) continue;
+          (cols[j].raw && lower(value(row, j)).includes(query)))) continue;
+      if (!predicates.every(matches => matches(row))) continue;
       if (!buckets.has(row.group)) buckets.set(row.group, []);
       buckets.get(row.group).push(row);
     }
@@ -2992,10 +3268,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       const hidden = !shown.includes(j);
       const h = headers[j];
       h.hidden = hidden;
-      if (toggles[j]) {
-        toggles[j].checked = !hidden;
-        toggles[j].disabled = !hidden && shown.length === 1;
-      }
+      syncToggle(j, shown);
       if (state.widths[j]) h.style.width = h.style.minWidth = state.widths[j] + "px";
       else {
         h.style.removeProperty("width");
@@ -3408,6 +3681,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 .tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
 .tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
 .tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
+.tt-interactive .tt-options { width: min(19em, 70vw); height: 16em; overflow: auto; }
+.tt-interactive .tt-options > div { position: relative; }
+.tt-interactive .tt-options label {
+  position: absolute;
+  margin: 0;
+  height: 2em;
+  white-space: nowrap;
+  min-width: 100%;
+}
 .tt-interactive .tt-bound select { flex: none; }
 .tt-interactive .tt-bound input { flex: auto; }
 .tt-interactive .tt-bound input[type=number] { width: 9em; }
@@ -3592,6 +3874,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     panel.setAttribute("aria-label", title);
     const trigger = button(parent, label, () => {
       if (panel.matches(":popover-open")) return panel.hidePopover();
+      if (build) {
+        build(panel, heading);
+        build = null;
+      }
       panel.showPopover();
       const box = trigger.getBoundingClientRect();
       panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
@@ -3605,7 +3891,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     });
     const heading = el("div", panel, null, "tt-panel-heading");
     el("strong", heading, title);
-    build(panel, heading);
     return trigger;
   }
 
@@ -3629,8 +3914,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     });
   }
+  function syncToggle(j, shown) {
+    if (!toggles[j]) return;
+    toggles[j].checked = shown.includes(j);
+    toggles[j].disabled = toggles[j].checked && shown.length === 1;
+  }
   if (cols.some(c => c.hide)) {
     menu(toolbar, "Columns", "Visible columns", panel => {
+      const shown = visible();
       for (const j of indices) {
         if (!cols[j].hide) continue;
         const label = el("label", panel);
@@ -3639,6 +3930,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           layout();
           render();
         });
+        syncToggle(j, shown);
         label.append(labels[j]);
       }
     });
@@ -3661,18 +3953,92 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (type === "boolean") return /^(true|false)$/i.test(s) ? lower(s) : null;
     return s;
   }
+  function checkboxList(panel, values, change) {
+    const virtual = values.length > 100;
+    const list = virtual ? el("div", panel, null, "tt-options") : panel;
+    const content = virtual ? el("div", list) : list;
+    let selected = new Set();
+    const boxes = new Map();
+    function add(i) {
+      const v = values[i];
+      const label = el("label", content);
+      const box = input(label, "checkbox", v || "(blank)", () => {
+        if (box.checked) selected.add(v);
+        else selected.delete(v);
+        change("values", Array.from(selected));
+      });
+      box.checked = selected.has(v);
+      label.append(v || "(blank)");
+      boxes.set(i, box);
+      if (virtual) {
+        label.style.top = (2 * i) + "em";
+        label.title = v;
+        box.dataset.index = i;
+        const next = boxes.get(i + 1);
+        if (next) content.insertBefore(label, next.parentElement);
+      }
+    }
+    if (virtual) {
+      // Keep a few rows above and below the viewport for keyboard navigation.
+      content.style.height = (2 * values.length) + "em";
+      function draw() {
+        const step = content.getBoundingClientRect().height / values.length;
+        if (!step) return;
+        const start = Math.max(0, Math.floor(list.scrollTop / step) - 3);
+        const end = Math.min(values.length, Math.ceil((list.scrollTop + list.clientHeight) / step) + 3);
+        for (const [i, box] of boxes) {
+          if (i < start || i >= end) {
+            box.parentElement.remove();
+            boxes.delete(i);
+          }
+        }
+        for (let i = end - 1; i >= start; i--) if (!boxes.has(i)) add(i);
+      }
+      list.addEventListener("scroll", draw);
+      list.addEventListener("keydown", e => {
+        const i = Number(e.target.dataset.index);
+        const keys = {ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: values.length - 1,
+          PageDown: Math.min(i + 8, values.length - 1), PageUp: Math.max(i - 8, 0)};
+        const next = keys[e.key];
+        if (!Number.isInteger(next)) return;
+        e.preventDefault();
+        if (next < 0 || next >= values.length) return;
+        if (!boxes.has(next)) {
+          list.scrollTop = next * content.getBoundingClientRect().height / values.length;
+          draw();
+        }
+        boxes.get(next).focus();
+      });
+      for (let i = 0; i < 12; i++) add(i);
+    } else {
+      values.forEach((_, i) => add(i));
+    }
+    return f => {
+      selected = new Set(f.values);
+      for (const [i, box] of boxes) box.checked = selected.has(values[i]);
+    };
+  }
+
   function filterColumn(j) {
     const col = cols[j];
-    const missing = new Set(col.missing);
-    const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
-    let type = col.filter;
-    if (type === "auto") {
-      type = col.type === "integer64" ? "range" : col.type;
-      if (type === "text" && new Set(values).size <= 10) type = "select";
-      if (values.some(v => v !== null && typed(v, type, false) === null)) type = "text";
-    }
+    let type = col.filter, keys, reset;
     const parse = v => typed(v, type, col.type === "integer64");
-    const keys = values.map(v => v === null ? null : parse(v));
+    function prepare() {
+      if (keys) return;
+      const missing = new Set(col.missing);
+      const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
+      const automatic = type === "auto";
+      if (automatic) {
+        type = col.type === "integer64" ? "range" : col.type;
+        if (type === "text" && new Set(values).size <= 10) type = "select";
+      }
+      keys = type === "text" || type === "select" ? values :
+        values.map(v => v === null ? null : parse(v));
+      if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
+        type = "text";
+        keys = values;
+      }
+    }
     const fields = [];
     const current = () => state.filters[j] || {};
     function change(name, v) {
@@ -3681,6 +4047,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       else f[name] = v;
       if (Object.keys(f).length) state.filters[j] = f;
       else delete state.filters[j];
+      reset.disabled = !state.filters[j];
       update();
     }
     function clear() {
@@ -3688,13 +4055,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       sync();
     }
     function sync() { fields.forEach(fn => fn(current())); }
-    let reset;
     const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      prepare();
       reset = button(heading, "↺", () => {
         clear();
         update();
         panel.querySelector("input,select")?.focus();
       }, "Clear filter");
+      fields.push(() => { reset.disabled = !state.filters[j]; });
       function choices(name, items, parent = el("label", panel, name)) {
         const box = el("select", parent, null, "tt-control");
         box.setAttribute("aria-label", name);
@@ -3707,17 +4075,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         fields.push(f => { box.value = f[name] || ""; });
       }
       if (type === "select") {
-        const boxes = [];
-        for (const v of new Set(keys)) {
-          if (v === null) continue;
-          const label = el("label", panel);
-          const box = input(label, "checkbox", v, () =>
-            change("values", boxes.filter(b => b.checked).map(b => b.value)));
-          box.value = v;
-          boxes.push(box);
-          label.append(v || "(blank)");
-        }
-        fields.push(f => boxes.forEach(b => { b.checked = !!f.values?.includes(b.value); }));
+        const values = new Set(keys);
+        values.delete(null);
+        fields.push(checkboxList(panel, Array.from(values), change));
       } else if (type === "boolean") {
         choices("Value", [["", "All"], ["true", "True"], ["false", "False"]]);
       } else {
@@ -3737,22 +4097,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           fields.push(f => { field.value = f[name] || ""; });
         }
       }
-      if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
+      if (col.missing.length) choices("Missing", [["", "Default"], ["only", "Only missing"],
         ["exclude", "Exclude missing"], ["include", "Include missing"]]);
+      sync();
     });
-    sync();
-    filterFields[j] = {trigger, reset, clear, matches(row) {
+
+    // Persisted filters can be active before their menus have ever opened.
+    function predicate() {
+      prepare();
       const f = current();
-      const k = keys[row.id];
-      if (f.Missing === "only") return k === null;
-      if (k === null) return f.Missing === "include";
-      if (f.Contains && !lower(k).includes(lower(f.Contains))) return false;
-      if (f.values && !f.values.includes(k)) return false;
-      if (f.Value && k !== f.Value) return false;
-      if (f.Minimum && (f["Minimum comparison"] ? k <= parse(f.Minimum) : k < parse(f.Minimum))) return false;
-      if (f.Maximum && (f["Maximum comparison"] ? k >= parse(f.Maximum) : k > parse(f.Maximum))) return false;
-      return true;
-    }};
+      const contains = f.Contains && lower(f.Contains);
+      const selected = f.values && new Set(f.values);
+      const min = f.Minimum && parse(f.Minimum);
+      const max = f.Maximum && parse(f.Maximum);
+      return row => {
+        const k = keys[row.id];
+        if (f.Missing === "only") return k === null;
+        if (k === null) return f.Missing === "include";
+        if (contains && !lower(k).includes(contains)) return false;
+        if (selected && !selected.has(k)) return false;
+        if (f.Value && k !== f.Value) return false;
+        if (f.Minimum && (f["Minimum comparison"] ? k <= min : k < min)) return false;
+        if (f.Maximum && (f["Maximum comparison"] ? k >= max : k > max)) return false;
+        return true;
+      };
+    }
+    filterFields[j] = {trigger, clear, predicate};
   }
 
   function sortBy(j, multi) {
@@ -3780,11 +4150,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const query = lower(state.search.trim());
     const active = indices.filter(j => filterFields[j] && state.filters[j]);
     tags.replaceChildren();
-    filterFields.forEach(({trigger, reset}, j) => {
-      const enabled = active.includes(j);
-      trigger.classList.toggle("tt-active", enabled);
-      reset.disabled = !enabled;
-    });
+    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", !!state.filters[j]));
+    const predicates = active.map(j => filterFields[j].predicate());
     function removeFilters(columns) {
       columns.forEach(j => filterFields[j].clear());
       update();
@@ -3801,8 +4168,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const buckets = new Map();
     for (const row of rows) {
       if (query && !searchCols.some(j => lower(row.text[j]).includes(query) ||
-          lower(value(row, j)).includes(query))) continue;
-      if (!active.every(j => filterFields[j].matches(row))) continue;
+          (cols[j].raw && lower(value(row, j)).includes(query)))) continue;
+      if (!predicates.every(matches => matches(row))) continue;
       if (!buckets.has(row.group)) buckets.set(row.group, []);
       buckets.get(row.group).push(row);
     }
@@ -3921,10 +4288,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       const hidden = !shown.includes(j);
       const h = headers[j];
       h.hidden = hidden;
-      if (toggles[j]) {
-        toggles[j].checked = !hidden;
-        toggles[j].disabled = !hidden && shown.length === 1;
-      }
+      syncToggle(j, shown);
       if (state.widths[j]) h.style.width = h.style.minWidth = state.widths[j] + "px";
       else {
         h.style.removeProperty("width");
@@ -4269,6 +4633,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 .tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
 .tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
 .tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
+.tt-interactive .tt-options { width: min(19em, 70vw); height: 16em; overflow: auto; }
+.tt-interactive .tt-options > div { position: relative; }
+.tt-interactive .tt-options label {
+  position: absolute;
+  margin: 0;
+  height: 2em;
+  white-space: nowrap;
+  min-width: 100%;
+}
 .tt-interactive .tt-bound select { flex: none; }
 .tt-interactive .tt-bound input { flex: auto; }
 .tt-interactive .tt-bound input[type=number] { width: 9em; }
@@ -4453,6 +4826,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     panel.setAttribute("aria-label", title);
     const trigger = button(parent, label, () => {
       if (panel.matches(":popover-open")) return panel.hidePopover();
+      if (build) {
+        build(panel, heading);
+        build = null;
+      }
       panel.showPopover();
       const box = trigger.getBoundingClientRect();
       panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
@@ -4466,7 +4843,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     });
     const heading = el("div", panel, null, "tt-panel-heading");
     el("strong", heading, title);
-    build(panel, heading);
     return trigger;
   }
 
@@ -4490,8 +4866,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     });
   }
+  function syncToggle(j, shown) {
+    if (!toggles[j]) return;
+    toggles[j].checked = shown.includes(j);
+    toggles[j].disabled = toggles[j].checked && shown.length === 1;
+  }
   if (cols.some(c => c.hide)) {
     menu(toolbar, "Columns", "Visible columns", panel => {
+      const shown = visible();
       for (const j of indices) {
         if (!cols[j].hide) continue;
         const label = el("label", panel);
@@ -4500,6 +4882,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           layout();
           render();
         });
+        syncToggle(j, shown);
         label.append(labels[j]);
       }
     });
@@ -4522,18 +4905,92 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (type === "boolean") return /^(true|false)$/i.test(s) ? lower(s) : null;
     return s;
   }
+  function checkboxList(panel, values, change) {
+    const virtual = values.length > 100;
+    const list = virtual ? el("div", panel, null, "tt-options") : panel;
+    const content = virtual ? el("div", list) : list;
+    let selected = new Set();
+    const boxes = new Map();
+    function add(i) {
+      const v = values[i];
+      const label = el("label", content);
+      const box = input(label, "checkbox", v || "(blank)", () => {
+        if (box.checked) selected.add(v);
+        else selected.delete(v);
+        change("values", Array.from(selected));
+      });
+      box.checked = selected.has(v);
+      label.append(v || "(blank)");
+      boxes.set(i, box);
+      if (virtual) {
+        label.style.top = (2 * i) + "em";
+        label.title = v;
+        box.dataset.index = i;
+        const next = boxes.get(i + 1);
+        if (next) content.insertBefore(label, next.parentElement);
+      }
+    }
+    if (virtual) {
+      // Keep a few rows above and below the viewport for keyboard navigation.
+      content.style.height = (2 * values.length) + "em";
+      function draw() {
+        const step = content.getBoundingClientRect().height / values.length;
+        if (!step) return;
+        const start = Math.max(0, Math.floor(list.scrollTop / step) - 3);
+        const end = Math.min(values.length, Math.ceil((list.scrollTop + list.clientHeight) / step) + 3);
+        for (const [i, box] of boxes) {
+          if (i < start || i >= end) {
+            box.parentElement.remove();
+            boxes.delete(i);
+          }
+        }
+        for (let i = end - 1; i >= start; i--) if (!boxes.has(i)) add(i);
+      }
+      list.addEventListener("scroll", draw);
+      list.addEventListener("keydown", e => {
+        const i = Number(e.target.dataset.index);
+        const keys = {ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: values.length - 1,
+          PageDown: Math.min(i + 8, values.length - 1), PageUp: Math.max(i - 8, 0)};
+        const next = keys[e.key];
+        if (!Number.isInteger(next)) return;
+        e.preventDefault();
+        if (next < 0 || next >= values.length) return;
+        if (!boxes.has(next)) {
+          list.scrollTop = next * content.getBoundingClientRect().height / values.length;
+          draw();
+        }
+        boxes.get(next).focus();
+      });
+      for (let i = 0; i < 12; i++) add(i);
+    } else {
+      values.forEach((_, i) => add(i));
+    }
+    return f => {
+      selected = new Set(f.values);
+      for (const [i, box] of boxes) box.checked = selected.has(values[i]);
+    };
+  }
+
   function filterColumn(j) {
     const col = cols[j];
-    const missing = new Set(col.missing);
-    const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
-    let type = col.filter;
-    if (type === "auto") {
-      type = col.type === "integer64" ? "range" : col.type;
-      if (type === "text" && new Set(values).size <= 10) type = "select";
-      if (values.some(v => v !== null && typed(v, type, false) === null)) type = "text";
-    }
+    let type = col.filter, keys, reset;
     const parse = v => typed(v, type, col.type === "integer64");
-    const keys = values.map(v => v === null ? null : parse(v));
+    function prepare() {
+      if (keys) return;
+      const missing = new Set(col.missing);
+      const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
+      const automatic = type === "auto";
+      if (automatic) {
+        type = col.type === "integer64" ? "range" : col.type;
+        if (type === "text" && new Set(values).size <= 10) type = "select";
+      }
+      keys = type === "text" || type === "select" ? values :
+        values.map(v => v === null ? null : parse(v));
+      if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
+        type = "text";
+        keys = values;
+      }
+    }
     const fields = [];
     const current = () => state.filters[j] || {};
     function change(name, v) {
@@ -4542,6 +4999,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       else f[name] = v;
       if (Object.keys(f).length) state.filters[j] = f;
       else delete state.filters[j];
+      reset.disabled = !state.filters[j];
       update();
     }
     function clear() {
@@ -4549,13 +5007,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       sync();
     }
     function sync() { fields.forEach(fn => fn(current())); }
-    let reset;
     const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      prepare();
       reset = button(heading, "↺", () => {
         clear();
         update();
         panel.querySelector("input,select")?.focus();
       }, "Clear filter");
+      fields.push(() => { reset.disabled = !state.filters[j]; });
       function choices(name, items, parent = el("label", panel, name)) {
         const box = el("select", parent, null, "tt-control");
         box.setAttribute("aria-label", name);
@@ -4568,17 +5027,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         fields.push(f => { box.value = f[name] || ""; });
       }
       if (type === "select") {
-        const boxes = [];
-        for (const v of new Set(keys)) {
-          if (v === null) continue;
-          const label = el("label", panel);
-          const box = input(label, "checkbox", v, () =>
-            change("values", boxes.filter(b => b.checked).map(b => b.value)));
-          box.value = v;
-          boxes.push(box);
-          label.append(v || "(blank)");
-        }
-        fields.push(f => boxes.forEach(b => { b.checked = !!f.values?.includes(b.value); }));
+        const values = new Set(keys);
+        values.delete(null);
+        fields.push(checkboxList(panel, Array.from(values), change));
       } else if (type === "boolean") {
         choices("Value", [["", "All"], ["true", "True"], ["false", "False"]]);
       } else {
@@ -4598,22 +5049,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           fields.push(f => { field.value = f[name] || ""; });
         }
       }
-      if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
+      if (col.missing.length) choices("Missing", [["", "Default"], ["only", "Only missing"],
         ["exclude", "Exclude missing"], ["include", "Include missing"]]);
+      sync();
     });
-    sync();
-    filterFields[j] = {trigger, reset, clear, matches(row) {
+
+    // Persisted filters can be active before their menus have ever opened.
+    function predicate() {
+      prepare();
       const f = current();
-      const k = keys[row.id];
-      if (f.Missing === "only") return k === null;
-      if (k === null) return f.Missing === "include";
-      if (f.Contains && !lower(k).includes(lower(f.Contains))) return false;
-      if (f.values && !f.values.includes(k)) return false;
-      if (f.Value && k !== f.Value) return false;
-      if (f.Minimum && (f["Minimum comparison"] ? k <= parse(f.Minimum) : k < parse(f.Minimum))) return false;
-      if (f.Maximum && (f["Maximum comparison"] ? k >= parse(f.Maximum) : k > parse(f.Maximum))) return false;
-      return true;
-    }};
+      const contains = f.Contains && lower(f.Contains);
+      const selected = f.values && new Set(f.values);
+      const min = f.Minimum && parse(f.Minimum);
+      const max = f.Maximum && parse(f.Maximum);
+      return row => {
+        const k = keys[row.id];
+        if (f.Missing === "only") return k === null;
+        if (k === null) return f.Missing === "include";
+        if (contains && !lower(k).includes(contains)) return false;
+        if (selected && !selected.has(k)) return false;
+        if (f.Value && k !== f.Value) return false;
+        if (f.Minimum && (f["Minimum comparison"] ? k <= min : k < min)) return false;
+        if (f.Maximum && (f["Maximum comparison"] ? k >= max : k > max)) return false;
+        return true;
+      };
+    }
+    filterFields[j] = {trigger, clear, predicate};
   }
 
   function sortBy(j, multi) {
@@ -4641,11 +5102,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const query = lower(state.search.trim());
     const active = indices.filter(j => filterFields[j] && state.filters[j]);
     tags.replaceChildren();
-    filterFields.forEach(({trigger, reset}, j) => {
-      const enabled = active.includes(j);
-      trigger.classList.toggle("tt-active", enabled);
-      reset.disabled = !enabled;
-    });
+    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", !!state.filters[j]));
+    const predicates = active.map(j => filterFields[j].predicate());
     function removeFilters(columns) {
       columns.forEach(j => filterFields[j].clear());
       update();
@@ -4662,8 +5120,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const buckets = new Map();
     for (const row of rows) {
       if (query && !searchCols.some(j => lower(row.text[j]).includes(query) ||
-          lower(value(row, j)).includes(query))) continue;
-      if (!active.every(j => filterFields[j].matches(row))) continue;
+          (cols[j].raw && lower(value(row, j)).includes(query)))) continue;
+      if (!predicates.every(matches => matches(row))) continue;
       if (!buckets.has(row.group)) buckets.set(row.group, []);
       buckets.get(row.group).push(row);
     }
@@ -4782,10 +5240,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       const hidden = !shown.includes(j);
       const h = headers[j];
       h.hidden = hidden;
-      if (toggles[j]) {
-        toggles[j].checked = !hidden;
-        toggles[j].disabled = !hidden && shown.length === 1;
-      }
+      syncToggle(j, shown);
       if (state.widths[j]) h.style.width = h.style.minWidth = state.widths[j] + "px";
       else {
         h.style.removeProperty("width");
@@ -5138,6 +5593,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 .tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
 .tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
 .tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
+.tt-interactive .tt-options { width: min(19em, 70vw); height: 16em; overflow: auto; }
+.tt-interactive .tt-options > div { position: relative; }
+.tt-interactive .tt-options label {
+  position: absolute;
+  margin: 0;
+  height: 2em;
+  white-space: nowrap;
+  min-width: 100%;
+}
 .tt-interactive .tt-bound select { flex: none; }
 .tt-interactive .tt-bound input { flex: auto; }
 .tt-interactive .tt-bound input[type=number] { width: 9em; }
@@ -5322,6 +5786,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     panel.setAttribute("aria-label", title);
     const trigger = button(parent, label, () => {
       if (panel.matches(":popover-open")) return panel.hidePopover();
+      if (build) {
+        build(panel, heading);
+        build = null;
+      }
       panel.showPopover();
       const box = trigger.getBoundingClientRect();
       panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
@@ -5335,7 +5803,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     });
     const heading = el("div", panel, null, "tt-panel-heading");
     el("strong", heading, title);
-    build(panel, heading);
     return trigger;
   }
 
@@ -5359,8 +5826,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     });
   }
+  function syncToggle(j, shown) {
+    if (!toggles[j]) return;
+    toggles[j].checked = shown.includes(j);
+    toggles[j].disabled = toggles[j].checked && shown.length === 1;
+  }
   if (cols.some(c => c.hide)) {
     menu(toolbar, "Columns", "Visible columns", panel => {
+      const shown = visible();
       for (const j of indices) {
         if (!cols[j].hide) continue;
         const label = el("label", panel);
@@ -5369,6 +5842,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           layout();
           render();
         });
+        syncToggle(j, shown);
         label.append(labels[j]);
       }
     });
@@ -5391,18 +5865,92 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (type === "boolean") return /^(true|false)$/i.test(s) ? lower(s) : null;
     return s;
   }
+  function checkboxList(panel, values, change) {
+    const virtual = values.length > 100;
+    const list = virtual ? el("div", panel, null, "tt-options") : panel;
+    const content = virtual ? el("div", list) : list;
+    let selected = new Set();
+    const boxes = new Map();
+    function add(i) {
+      const v = values[i];
+      const label = el("label", content);
+      const box = input(label, "checkbox", v || "(blank)", () => {
+        if (box.checked) selected.add(v);
+        else selected.delete(v);
+        change("values", Array.from(selected));
+      });
+      box.checked = selected.has(v);
+      label.append(v || "(blank)");
+      boxes.set(i, box);
+      if (virtual) {
+        label.style.top = (2 * i) + "em";
+        label.title = v;
+        box.dataset.index = i;
+        const next = boxes.get(i + 1);
+        if (next) content.insertBefore(label, next.parentElement);
+      }
+    }
+    if (virtual) {
+      // Keep a few rows above and below the viewport for keyboard navigation.
+      content.style.height = (2 * values.length) + "em";
+      function draw() {
+        const step = content.getBoundingClientRect().height / values.length;
+        if (!step) return;
+        const start = Math.max(0, Math.floor(list.scrollTop / step) - 3);
+        const end = Math.min(values.length, Math.ceil((list.scrollTop + list.clientHeight) / step) + 3);
+        for (const [i, box] of boxes) {
+          if (i < start || i >= end) {
+            box.parentElement.remove();
+            boxes.delete(i);
+          }
+        }
+        for (let i = end - 1; i >= start; i--) if (!boxes.has(i)) add(i);
+      }
+      list.addEventListener("scroll", draw);
+      list.addEventListener("keydown", e => {
+        const i = Number(e.target.dataset.index);
+        const keys = {ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: values.length - 1,
+          PageDown: Math.min(i + 8, values.length - 1), PageUp: Math.max(i - 8, 0)};
+        const next = keys[e.key];
+        if (!Number.isInteger(next)) return;
+        e.preventDefault();
+        if (next < 0 || next >= values.length) return;
+        if (!boxes.has(next)) {
+          list.scrollTop = next * content.getBoundingClientRect().height / values.length;
+          draw();
+        }
+        boxes.get(next).focus();
+      });
+      for (let i = 0; i < 12; i++) add(i);
+    } else {
+      values.forEach((_, i) => add(i));
+    }
+    return f => {
+      selected = new Set(f.values);
+      for (const [i, box] of boxes) box.checked = selected.has(values[i]);
+    };
+  }
+
   function filterColumn(j) {
     const col = cols[j];
-    const missing = new Set(col.missing);
-    const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
-    let type = col.filter;
-    if (type === "auto") {
-      type = col.type === "integer64" ? "range" : col.type;
-      if (type === "text" && new Set(values).size <= 10) type = "select";
-      if (values.some(v => v !== null && typed(v, type, false) === null)) type = "text";
-    }
+    let type = col.filter, keys, reset;
     const parse = v => typed(v, type, col.type === "integer64");
-    const keys = values.map(v => v === null ? null : parse(v));
+    function prepare() {
+      if (keys) return;
+      const missing = new Set(col.missing);
+      const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
+      const automatic = type === "auto";
+      if (automatic) {
+        type = col.type === "integer64" ? "range" : col.type;
+        if (type === "text" && new Set(values).size <= 10) type = "select";
+      }
+      keys = type === "text" || type === "select" ? values :
+        values.map(v => v === null ? null : parse(v));
+      if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
+        type = "text";
+        keys = values;
+      }
+    }
     const fields = [];
     const current = () => state.filters[j] || {};
     function change(name, v) {
@@ -5411,6 +5959,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       else f[name] = v;
       if (Object.keys(f).length) state.filters[j] = f;
       else delete state.filters[j];
+      reset.disabled = !state.filters[j];
       update();
     }
     function clear() {
@@ -5418,13 +5967,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       sync();
     }
     function sync() { fields.forEach(fn => fn(current())); }
-    let reset;
     const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      prepare();
       reset = button(heading, "↺", () => {
         clear();
         update();
         panel.querySelector("input,select")?.focus();
       }, "Clear filter");
+      fields.push(() => { reset.disabled = !state.filters[j]; });
       function choices(name, items, parent = el("label", panel, name)) {
         const box = el("select", parent, null, "tt-control");
         box.setAttribute("aria-label", name);
@@ -5437,17 +5987,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         fields.push(f => { box.value = f[name] || ""; });
       }
       if (type === "select") {
-        const boxes = [];
-        for (const v of new Set(keys)) {
-          if (v === null) continue;
-          const label = el("label", panel);
-          const box = input(label, "checkbox", v, () =>
-            change("values", boxes.filter(b => b.checked).map(b => b.value)));
-          box.value = v;
-          boxes.push(box);
-          label.append(v || "(blank)");
-        }
-        fields.push(f => boxes.forEach(b => { b.checked = !!f.values?.includes(b.value); }));
+        const values = new Set(keys);
+        values.delete(null);
+        fields.push(checkboxList(panel, Array.from(values), change));
       } else if (type === "boolean") {
         choices("Value", [["", "All"], ["true", "True"], ["false", "False"]]);
       } else {
@@ -5467,22 +6009,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           fields.push(f => { field.value = f[name] || ""; });
         }
       }
-      if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
+      if (col.missing.length) choices("Missing", [["", "Default"], ["only", "Only missing"],
         ["exclude", "Exclude missing"], ["include", "Include missing"]]);
+      sync();
     });
-    sync();
-    filterFields[j] = {trigger, reset, clear, matches(row) {
+
+    // Persisted filters can be active before their menus have ever opened.
+    function predicate() {
+      prepare();
       const f = current();
-      const k = keys[row.id];
-      if (f.Missing === "only") return k === null;
-      if (k === null) return f.Missing === "include";
-      if (f.Contains && !lower(k).includes(lower(f.Contains))) return false;
-      if (f.values && !f.values.includes(k)) return false;
-      if (f.Value && k !== f.Value) return false;
-      if (f.Minimum && (f["Minimum comparison"] ? k <= parse(f.Minimum) : k < parse(f.Minimum))) return false;
-      if (f.Maximum && (f["Maximum comparison"] ? k >= parse(f.Maximum) : k > parse(f.Maximum))) return false;
-      return true;
-    }};
+      const contains = f.Contains && lower(f.Contains);
+      const selected = f.values && new Set(f.values);
+      const min = f.Minimum && parse(f.Minimum);
+      const max = f.Maximum && parse(f.Maximum);
+      return row => {
+        const k = keys[row.id];
+        if (f.Missing === "only") return k === null;
+        if (k === null) return f.Missing === "include";
+        if (contains && !lower(k).includes(contains)) return false;
+        if (selected && !selected.has(k)) return false;
+        if (f.Value && k !== f.Value) return false;
+        if (f.Minimum && (f["Minimum comparison"] ? k <= min : k < min)) return false;
+        if (f.Maximum && (f["Maximum comparison"] ? k >= max : k > max)) return false;
+        return true;
+      };
+    }
+    filterFields[j] = {trigger, clear, predicate};
   }
 
   function sortBy(j, multi) {
@@ -5510,11 +6062,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const query = lower(state.search.trim());
     const active = indices.filter(j => filterFields[j] && state.filters[j]);
     tags.replaceChildren();
-    filterFields.forEach(({trigger, reset}, j) => {
-      const enabled = active.includes(j);
-      trigger.classList.toggle("tt-active", enabled);
-      reset.disabled = !enabled;
-    });
+    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", !!state.filters[j]));
+    const predicates = active.map(j => filterFields[j].predicate());
     function removeFilters(columns) {
       columns.forEach(j => filterFields[j].clear());
       update();
@@ -5531,8 +6080,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const buckets = new Map();
     for (const row of rows) {
       if (query && !searchCols.some(j => lower(row.text[j]).includes(query) ||
-          lower(value(row, j)).includes(query))) continue;
-      if (!active.every(j => filterFields[j].matches(row))) continue;
+          (cols[j].raw && lower(value(row, j)).includes(query)))) continue;
+      if (!predicates.every(matches => matches(row))) continue;
       if (!buckets.has(row.group)) buckets.set(row.group, []);
       buckets.get(row.group).push(row);
     }
@@ -5651,10 +6200,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       const hidden = !shown.includes(j);
       const h = headers[j];
       h.hidden = hidden;
-      if (toggles[j]) {
-        toggles[j].checked = !hidden;
-        toggles[j].disabled = !hidden && shown.length === 1;
-      }
+      syncToggle(j, shown);
       if (state.widths[j]) h.style.width = h.style.minWidth = state.widths[j] + "px";
       else {
         h.style.removeProperty("width");
@@ -6034,6 +6580,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 .tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
 .tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
 .tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
+.tt-interactive .tt-options { width: min(19em, 70vw); height: 16em; overflow: auto; }
+.tt-interactive .tt-options > div { position: relative; }
+.tt-interactive .tt-options label {
+  position: absolute;
+  margin: 0;
+  height: 2em;
+  white-space: nowrap;
+  min-width: 100%;
+}
 .tt-interactive .tt-bound select { flex: none; }
 .tt-interactive .tt-bound input { flex: auto; }
 .tt-interactive .tt-bound input[type=number] { width: 9em; }
@@ -6218,6 +6773,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     panel.setAttribute("aria-label", title);
     const trigger = button(parent, label, () => {
       if (panel.matches(":popover-open")) return panel.hidePopover();
+      if (build) {
+        build(panel, heading);
+        build = null;
+      }
       panel.showPopover();
       const box = trigger.getBoundingClientRect();
       panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
@@ -6231,7 +6790,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     });
     const heading = el("div", panel, null, "tt-panel-heading");
     el("strong", heading, title);
-    build(panel, heading);
     return trigger;
   }
 
@@ -6255,8 +6813,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     });
   }
+  function syncToggle(j, shown) {
+    if (!toggles[j]) return;
+    toggles[j].checked = shown.includes(j);
+    toggles[j].disabled = toggles[j].checked && shown.length === 1;
+  }
   if (cols.some(c => c.hide)) {
     menu(toolbar, "Columns", "Visible columns", panel => {
+      const shown = visible();
       for (const j of indices) {
         if (!cols[j].hide) continue;
         const label = el("label", panel);
@@ -6265,6 +6829,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           layout();
           render();
         });
+        syncToggle(j, shown);
         label.append(labels[j]);
       }
     });
@@ -6287,18 +6852,92 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (type === "boolean") return /^(true|false)$/i.test(s) ? lower(s) : null;
     return s;
   }
+  function checkboxList(panel, values, change) {
+    const virtual = values.length > 100;
+    const list = virtual ? el("div", panel, null, "tt-options") : panel;
+    const content = virtual ? el("div", list) : list;
+    let selected = new Set();
+    const boxes = new Map();
+    function add(i) {
+      const v = values[i];
+      const label = el("label", content);
+      const box = input(label, "checkbox", v || "(blank)", () => {
+        if (box.checked) selected.add(v);
+        else selected.delete(v);
+        change("values", Array.from(selected));
+      });
+      box.checked = selected.has(v);
+      label.append(v || "(blank)");
+      boxes.set(i, box);
+      if (virtual) {
+        label.style.top = (2 * i) + "em";
+        label.title = v;
+        box.dataset.index = i;
+        const next = boxes.get(i + 1);
+        if (next) content.insertBefore(label, next.parentElement);
+      }
+    }
+    if (virtual) {
+      // Keep a few rows above and below the viewport for keyboard navigation.
+      content.style.height = (2 * values.length) + "em";
+      function draw() {
+        const step = content.getBoundingClientRect().height / values.length;
+        if (!step) return;
+        const start = Math.max(0, Math.floor(list.scrollTop / step) - 3);
+        const end = Math.min(values.length, Math.ceil((list.scrollTop + list.clientHeight) / step) + 3);
+        for (const [i, box] of boxes) {
+          if (i < start || i >= end) {
+            box.parentElement.remove();
+            boxes.delete(i);
+          }
+        }
+        for (let i = end - 1; i >= start; i--) if (!boxes.has(i)) add(i);
+      }
+      list.addEventListener("scroll", draw);
+      list.addEventListener("keydown", e => {
+        const i = Number(e.target.dataset.index);
+        const keys = {ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: values.length - 1,
+          PageDown: Math.min(i + 8, values.length - 1), PageUp: Math.max(i - 8, 0)};
+        const next = keys[e.key];
+        if (!Number.isInteger(next)) return;
+        e.preventDefault();
+        if (next < 0 || next >= values.length) return;
+        if (!boxes.has(next)) {
+          list.scrollTop = next * content.getBoundingClientRect().height / values.length;
+          draw();
+        }
+        boxes.get(next).focus();
+      });
+      for (let i = 0; i < 12; i++) add(i);
+    } else {
+      values.forEach((_, i) => add(i));
+    }
+    return f => {
+      selected = new Set(f.values);
+      for (const [i, box] of boxes) box.checked = selected.has(values[i]);
+    };
+  }
+
   function filterColumn(j) {
     const col = cols[j];
-    const missing = new Set(col.missing);
-    const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
-    let type = col.filter;
-    if (type === "auto") {
-      type = col.type === "integer64" ? "range" : col.type;
-      if (type === "text" && new Set(values).size <= 10) type = "select";
-      if (values.some(v => v !== null && typed(v, type, false) === null)) type = "text";
-    }
+    let type = col.filter, keys, reset;
     const parse = v => typed(v, type, col.type === "integer64");
-    const keys = values.map(v => v === null ? null : parse(v));
+    function prepare() {
+      if (keys) return;
+      const missing = new Set(col.missing);
+      const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
+      const automatic = type === "auto";
+      if (automatic) {
+        type = col.type === "integer64" ? "range" : col.type;
+        if (type === "text" && new Set(values).size <= 10) type = "select";
+      }
+      keys = type === "text" || type === "select" ? values :
+        values.map(v => v === null ? null : parse(v));
+      if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
+        type = "text";
+        keys = values;
+      }
+    }
     const fields = [];
     const current = () => state.filters[j] || {};
     function change(name, v) {
@@ -6307,6 +6946,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       else f[name] = v;
       if (Object.keys(f).length) state.filters[j] = f;
       else delete state.filters[j];
+      reset.disabled = !state.filters[j];
       update();
     }
     function clear() {
@@ -6314,13 +6954,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       sync();
     }
     function sync() { fields.forEach(fn => fn(current())); }
-    let reset;
     const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      prepare();
       reset = button(heading, "↺", () => {
         clear();
         update();
         panel.querySelector("input,select")?.focus();
       }, "Clear filter");
+      fields.push(() => { reset.disabled = !state.filters[j]; });
       function choices(name, items, parent = el("label", panel, name)) {
         const box = el("select", parent, null, "tt-control");
         box.setAttribute("aria-label", name);
@@ -6333,17 +6974,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         fields.push(f => { box.value = f[name] || ""; });
       }
       if (type === "select") {
-        const boxes = [];
-        for (const v of new Set(keys)) {
-          if (v === null) continue;
-          const label = el("label", panel);
-          const box = input(label, "checkbox", v, () =>
-            change("values", boxes.filter(b => b.checked).map(b => b.value)));
-          box.value = v;
-          boxes.push(box);
-          label.append(v || "(blank)");
-        }
-        fields.push(f => boxes.forEach(b => { b.checked = !!f.values?.includes(b.value); }));
+        const values = new Set(keys);
+        values.delete(null);
+        fields.push(checkboxList(panel, Array.from(values), change));
       } else if (type === "boolean") {
         choices("Value", [["", "All"], ["true", "True"], ["false", "False"]]);
       } else {
@@ -6363,22 +6996,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           fields.push(f => { field.value = f[name] || ""; });
         }
       }
-      if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
+      if (col.missing.length) choices("Missing", [["", "Default"], ["only", "Only missing"],
         ["exclude", "Exclude missing"], ["include", "Include missing"]]);
+      sync();
     });
-    sync();
-    filterFields[j] = {trigger, reset, clear, matches(row) {
+
+    // Persisted filters can be active before their menus have ever opened.
+    function predicate() {
+      prepare();
       const f = current();
-      const k = keys[row.id];
-      if (f.Missing === "only") return k === null;
-      if (k === null) return f.Missing === "include";
-      if (f.Contains && !lower(k).includes(lower(f.Contains))) return false;
-      if (f.values && !f.values.includes(k)) return false;
-      if (f.Value && k !== f.Value) return false;
-      if (f.Minimum && (f["Minimum comparison"] ? k <= parse(f.Minimum) : k < parse(f.Minimum))) return false;
-      if (f.Maximum && (f["Maximum comparison"] ? k >= parse(f.Maximum) : k > parse(f.Maximum))) return false;
-      return true;
-    }};
+      const contains = f.Contains && lower(f.Contains);
+      const selected = f.values && new Set(f.values);
+      const min = f.Minimum && parse(f.Minimum);
+      const max = f.Maximum && parse(f.Maximum);
+      return row => {
+        const k = keys[row.id];
+        if (f.Missing === "only") return k === null;
+        if (k === null) return f.Missing === "include";
+        if (contains && !lower(k).includes(contains)) return false;
+        if (selected && !selected.has(k)) return false;
+        if (f.Value && k !== f.Value) return false;
+        if (f.Minimum && (f["Minimum comparison"] ? k <= min : k < min)) return false;
+        if (f.Maximum && (f["Maximum comparison"] ? k >= max : k > max)) return false;
+        return true;
+      };
+    }
+    filterFields[j] = {trigger, clear, predicate};
   }
 
   function sortBy(j, multi) {
@@ -6406,11 +7049,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const query = lower(state.search.trim());
     const active = indices.filter(j => filterFields[j] && state.filters[j]);
     tags.replaceChildren();
-    filterFields.forEach(({trigger, reset}, j) => {
-      const enabled = active.includes(j);
-      trigger.classList.toggle("tt-active", enabled);
-      reset.disabled = !enabled;
-    });
+    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", !!state.filters[j]));
+    const predicates = active.map(j => filterFields[j].predicate());
     function removeFilters(columns) {
       columns.forEach(j => filterFields[j].clear());
       update();
@@ -6427,8 +7067,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const buckets = new Map();
     for (const row of rows) {
       if (query && !searchCols.some(j => lower(row.text[j]).includes(query) ||
-          lower(value(row, j)).includes(query))) continue;
-      if (!active.every(j => filterFields[j].matches(row))) continue;
+          (cols[j].raw && lower(value(row, j)).includes(query)))) continue;
+      if (!predicates.every(matches => matches(row))) continue;
       if (!buckets.has(row.group)) buckets.set(row.group, []);
       buckets.get(row.group).push(row);
     }
@@ -6547,10 +7187,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       const hidden = !shown.includes(j);
       const h = headers[j];
       h.hidden = hidden;
-      if (toggles[j]) {
-        toggles[j].checked = !hidden;
-        toggles[j].disabled = !hidden && shown.length === 1;
-      }
+      syncToggle(j, shown);
       if (state.widths[j]) h.style.width = h.style.minWidth = state.widths[j] + "px";
       else {
         h.style.removeProperty("width");

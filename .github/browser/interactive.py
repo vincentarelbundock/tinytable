@@ -30,6 +30,23 @@ def check_interactive(page, case, scripts):
             return
         assert page.locator("table[data-lazy=true]").count() == 1
         assert rows.count() == 10
+        assert page.locator(".tt-panel input").count() == 0
+        click("Filter label")
+        options = page.locator(".tt-options")
+        assert 0 < options.locator("input").count() < 30
+        field("Car 001").check()
+        field("Car 001").press("End")
+        field("Car 250").press("Space")
+        assert ids() == "1250"
+        field("Car 250").press("Home")
+        assert field("Car 001").is_checked()
+        options.evaluate("list => list.scrollTop = list.scrollHeight")
+        field("Car 250").wait_for(state="visible")
+        assert field("Car 250").is_checked()
+        assert options.locator("input").count() < 30
+        click("Clear filter")
+        assert rows.count() == 10
+        escape()
         field("Select row 1").click()
         page.locator('thead th[data-col="1"]').press("Alt+ArrowRight")
         click("Last page")
@@ -190,6 +207,9 @@ def check_interactive(page, case, scripts):
     assert ids() == "F"
     page.reload()
     assert ids() == "AB"
+    click("Filter team")
+    assert field("X").is_checked()
+    escape()
     click("Last page")
     assert ids() == "F"
     click("Reset")

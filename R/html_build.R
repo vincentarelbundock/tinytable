@@ -182,7 +182,6 @@ setMethod(
 
     i_idx <- seq_len(nrow(x@data_body))
 
-    cell_values <- as.vector(t(x@data_body))
     attrs <- as.vector(t(styles$attrs[x@nhead + i_idx, , drop = FALSE]))
     idx <- grep("$tinytable_HTML_BODY", template, fixed = TRUE)
 
@@ -193,7 +192,8 @@ setMethod(
     opt <- x@html_interactive
     if (length(opt) && !isFALSE(opt$pagination) && length(i_idx) >= 100L &&
         min(opt$pagination) < length(i_idx) && !length(x@group_index_i) &&
-        !mathjax && quartoprocessing && !any(grepl("[<&\r]", cell_values)) &&
+        !mathjax && quartoprocessing &&
+        all(vapply(x@data_body, function(v) is.character(v) && !any(grepl("[<&\r]", v)), logical(1))) &&
         !anyNA(attrs) && !any(grepl("span=", attrs, fixed = TRUE)) &&
         !any(grepl("</?(noscript|template)", template, ignore.case = TRUE))) {
       start <- grep("^      <table class=", template)
@@ -210,16 +210,22 @@ setMethod(
       x@html_interactive$lazy <- TRUE
       # Plain text and generated classes are the only fields read by table.js.
       # HTML permits omitting td and tr end tags before the next cell or row.
-      cells <- paste0("<td", attrs, ">", cell_values)
-      cells <- matrix(cells, ncol = ncol(x), byrow = TRUE)
-      body <- paste0("<tr>", do.call(paste0, unname(as.data.frame(cells))), collapse = "")
+      if (!any(nzchar(attrs))) {
+        # Join columns directly, without allocating one string per cell.
+        columns <- unname(as.list(x@data_body))
+        body <- do.call(paste, c(list("<tr>"), columns, list(sep = "<td>", collapse = "")))
+      } else {
+        cells <- paste0("<td", attrs, ">", as.vector(t(x@data_body)))
+        cells <- matrix(cells, ncol = ncol(x), byrow = TRUE)
+        body <- paste0("<tr>", do.call(paste0, unname(as.data.frame(cells))), collapse = "")
+      }
       template[idx] <- paste0(body, "</tr>")
     } else {
       cells <- sprintf(
         '<td data-row="%d" data-col="%d"%s>%s</td>',
         rep(i_idx, each = ncol(x@data_body)),
         rep(seq_len(ncol(x@data_body)), times = nrow(x@data_body)),
-        attrs, cell_values
+        attrs, as.vector(t(x@data_body))
       )
       # Keep row boundaries even if all cells of a row are covered.
       cells[is.na(attrs)] <- ""

@@ -37,7 +37,7 @@ large <- data.frame(
 write_table(tt(large) |>
   format_tt(j = "price", digits = 2, num_fmt = "decimal", num_zero = TRUE) |>
   style_tt(i = 250, j = "label", bold = TRUE) |>
-  interactive_tt(pagination = 10, filter = list(id = "range"), select = TRUE,
+  interactive_tt(pagination = 10, filter = list(id = "range", label = "select"), select = TRUE,
     reorder = TRUE, hide = TRUE, export = "csv"), "paged")
 options(knitr.in.progress = TRUE)
 writeLines(c("<!doctype html>",
