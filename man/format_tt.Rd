@@ -27,7 +27,8 @@ format_tt(
   fn = get_option("tinytable_format_fn", default = NULL),
   sprintf = get_option("tinytable_format_sprintf", default = NULL),
   linebreak = get_option("tinytable_format_linebreak", default = NULL),
-  output = get_option("tinytable_format_output", default = NULL)
+  output = get_option("tinytable_format_output", default = NULL),
+  num_zero_leading = get_option("tinytable_format_num_zero_leading", default = TRUE)
 )
 
 tt_format(
@@ -52,7 +53,8 @@ tt_format(
   fn = get_option("tinytable_format_fn", default = NULL),
   sprintf = get_option("tinytable_format_sprintf", default = NULL),
   linebreak = get_option("tinytable_format_linebreak", default = NULL),
-  output = get_option("tinytable_format_output", default = NULL)
+  output = get_option("tinytable_format_output", default = NULL),
+  num_zero_leading = get_option("tinytable_format_num_zero_leading", default = TRUE)
 )
 }
 \arguments{
@@ -126,6 +128,11 @@ tt_format(
 \item{linebreak}{NULL or a single string. If it is a string, replaces that string with appropriate line break sequences depending on the output format (HTML: \verb{<br>}, LaTeX: \verb{\\\\\\\\}, Typst: \verb{\\\\ }). Markdown output is excluded from line break replacement.}
 
 \item{output}{Apply formatting only if the \code{tt()} object is rendered in the specified format. A character vector of one or more of "latex", "html", "typst", or "markdown". If \code{NULL} (default), apply formatting regardless of the output format.}
+
+\item{num_zero_leading}{Logical. When \code{digits} is set, use \code{FALSE} to display
+fractions such as \code{0.35} and \code{-0.35} as \code{.35} and \code{-.35}. Values rounded to
+zero keep their leading zero. Scientific notation and the Tabulator HTML
+engine are unaffected.}
 }
 \value{
 A data frame with formatted columns.
