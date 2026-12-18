@@ -42,6 +42,9 @@ format_vector_math <- function(vec, math = FALSE, output = NULL, vec_original = 
     return(NULL)
   }
   out <- sprintf("$%s$", vec)
+  # Empty math (`$$`, `$ $`) is invalid or renders as literal dollars.
+  blank <- !is.na(vec) & !nzchar(trimws(vec))
+  out[blank] <- vec[blank]
   if (identical(output, "typst")) {
     # Typst parses $NA$ as a variable. The working column may already
     # contain display text for missing values, so check the original data.
