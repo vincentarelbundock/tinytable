@@ -14,6 +14,8 @@
 * Typst: in tables with `notes`, column widths now account for `style_tt(indent = )`, so indented cells no longer overflow into the next column. Spanning cells, such as `group_tt(i = )` labels, no longer set the width of every column they cover; instead, the covered columns widen proportionally only when a label does not fit. Thanks to @tomasrei for Issue #695.
 * RStudio: when chunk output is sent to the console, tables printed from a Quarto or R Markdown chunk now open in the viewer pane instead of printing raw HTML to the console. Detection is best-effort, so the behavior can also be set explicitly with `options(tinytable_print_rstudio_notebook = "viewer")` or `"inline"`. Thanks to @tomasrei for Issue #697.
 
+* `tt(colnames = )` now accepts a function that transforms column names for display, such as `tt(dat, colnames = toupper)`. Issue #710.
+
 ## 0.18.0
 
 

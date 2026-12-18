@@ -53,7 +53,11 @@ tt(x, ...)
 \item Function: Applied to the \code{tinytable} object.
 }}
 
-\item{colnames}{\code{TRUE}, \code{FALSE}, or "label". If "label", use the \code{attr(x$col,"label")} attribute if available and fall back on column names otherwise.}
+\item{colnames}{Use \code{TRUE} to show column names or \code{FALSE} to hide them.
+Use \code{"label"} to display each column's \code{"label"} attribute when available,
+falling back to its name. A function receives the vector of column names
+once, including \code{"rowname"} when \code{rownames = TRUE}, and must return one
+character label per column. Use the displayed labels for character \code{j} selectors.}
 
 \item{rownames}{Logical. If \code{TRUE}, rownames are included as the first column}
 
@@ -274,5 +278,9 @@ attr(dat$cyl, "label") <- "Cylinders"
 attr(dat$mpg, "label") <- "Miles per Gallon"
 attr(dat$hp, "label") <- "Horse Power"
 tt(dat, colnames = "label")
+
+# Transform column names for display
+dat <- data.frame(sample_size = 100, mean_age = 42)
+tt(dat, colnames = \(x) tools::toTitleCase(gsub("_", " ", x)))
 
 }
