@@ -18,7 +18,7 @@ cdn = "https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@"
 
 def check(page, case, mode):
     # Older documents load frozen paths. New ones must use the exact revision.
-    portable = case in ("portable", "bootstrap", "tabulator")
+    portable = case.startswith("custom-") or case in ("contrast", "portable", "bootstrap", "tabulator")
     legacy = case == "legacy"
     quarto = case in ("flatly", "darkly", "toggle")
     prefix = "main/inst/" if legacy else f"{revision}/inst/assets/"
@@ -70,6 +70,25 @@ def check(page, case, mode):
             first.evaluate("e => getComputedStyle(e).backgroundColor")
             == "rgb(237, 237, 237)"
         )
+        return
+
+    if case.startswith("custom-"):
+        rule = first.evaluate('e => getComputedStyle(e, "::after").borderBottom')
+        style = "dotted" if case == "custom-reveal" else "dashed"
+        assert rule == f"1px {style} rgb(0, 0, 0)", rule
+        return
+    if case == "contrast":
+        for bg, expected in [("black", "white"), ("white", "black")]:
+            page.evaluate("bg => document.body.style.backgroundColor = bg", bg)
+            page.wait_for_function(
+                """c => document.querySelector("table").style.getPropertyValue("--tt-auto-line") === c""",
+                arg=expected, timeout=5000,
+            )
+            colors = table.locator("th").evaluate_all(
+                'cells => cells.map(e => getComputedStyle(e, "::before").borderTopColor)'
+            )
+            assert colors[:2] == ["rgb(0, 0, 0)", "rgb(255, 255, 255)"], colors
+        assert not errors, errors
         return
 
     assert first.get_attribute("rowspan") == "2"
@@ -152,6 +171,12 @@ def check(page, case, mode):
         for theme in ("dark", "light"):
             page.evaluate("t => document.documentElement.dataset.bsTheme = t", theme)
             check_styles(white if theme == "dark" else black)
+        page.locator(".container").first.evaluate("e => e.style.backgroundColor = '#222'")
+        check_styles(black)
+        table.evaluate("e => e.classList.add('table-dark')")
+        check_styles(white)
+        page.emulate_media(media="print")
+        check_styles(black)
         assert page.evaluate("bootstrap.Tooltip.VERSION") == "5.3.8"
         assert table.evaluate(
             "e => getComputedStyle(e).getPropertyValue('--bs-table-bg')"
@@ -204,6 +229,10 @@ with sync_playwright() as pw:
     browser = getattr(pw, engine).launch(executable_path=os.getenv("BROWSER_PATH"))
     print(engine, browser.version)
     for case in (
+        "contrast",
+        "custom-tinytable",
+        "custom-bootstrap",
+        "custom-reveal",
         "linked",
         "portable",
         "bootstrap",

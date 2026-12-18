@@ -89,6 +89,21 @@ styles_to_css <- function(x) {
   idx <- which(!is.na(background))
   css[idx, 10L] <- paste0("background-color: ", background[idx])
 
+  # An opaque cell covers the table surface. Use the same contrast threshold
+  # as tinytable_watch_rules(), leaving explicit per-edge colors untouched.
+  opaque <- which(grepl("^(black|white|#([0-9a-f]{3}|[0-9a-f]{6}(ff)?))$", background, ignore.case = TRUE))
+  if (length(opaque)) {
+    colors <- unique(background[opaque])
+    rgb <- grDevices::col2rgb(colors) / 255
+    linear <- ifelse(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055)^2.4)
+    luminance <- drop(c(0.2126, 0.7152, 0.0722) %*% linear)
+    contrast <- ifelse(luminance + 0.05 >= sqrt(0.05 * 1.05), "black", "white")
+    css[opaque, 10L] <- paste0(
+      css[opaque, 10L], "; --tt-line-color: var(--tt-print-line, ",
+      contrast[match(background[opaque], colors)], ")"
+    )
+  }
+
   idx <- which(!is.na(x$html_css))
   css[idx, 11L] <- x$html_css[idx]
   decorations <- paste(
@@ -107,8 +122,8 @@ styles_to_css <- function(x) {
 # that draws only solid rules on the ::before and ::after pseudo-elements.
 line_type_css <- function(table_id) {
   sprintf(
-    '    #%s :is(td, th)[class*="tinytable_css_"]::before { border-top: calc(var(--border-top) * var(--line-width-top)) var(--line-type-top, solid) var(--line-color-top); border-right: calc(var(--border-right) * var(--line-width-right)) var(--line-type-right, solid) var(--line-color-right); border-left: calc(var(--border-left) * var(--line-width-left)) var(--line-type-left, solid) var(--line-color-left); }
-    #%s :is(td, th)[class*="tinytable_css_"]::after { height: 0; background: none; border-bottom: calc(var(--border-bottom) * var(--line-width-bottom)) var(--line-type-bottom, solid) var(--line-color-bottom); }',
+    '    #%s :is(td, th)[class*="tinytable_css_"]::before { border-top: calc(var(--border-top) * var(--line-width-top)) var(--line-type-top, solid) var(--line-color-top, black); border-right: calc(var(--border-right) * var(--line-width-right)) var(--line-type-right, solid) var(--line-color-right, black); border-left: calc(var(--border-left) * var(--line-width-left)) var(--line-type-left, solid) var(--line-color-left, black); }
+    #%s :is(td, th)[class*="tinytable_css_"]::after { height: 0; background: none; border-bottom: calc(var(--border-bottom) * var(--line-width-bottom)) var(--line-type-bottom, solid) var(--line-color-bottom, black); }',
     table_id,
     table_id
   )

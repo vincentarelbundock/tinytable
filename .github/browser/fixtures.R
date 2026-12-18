@@ -16,6 +16,26 @@ save_tt(theme_html(x, engine = "bootstrap", portable = TRUE), file.path(out, "bo
 grid <- tt(data.frame(Active = c(TRUE, FALSE), Date = as.Date(c("2025-01-02", "2025-01-03"))))
 save_tt(theme_html(grid, engine = "tabulator", portable = TRUE), file.path(out, "tabulator.html"), overwrite = TRUE)
 
+# Simulate a cached bundle replacing TinyTable before the load event.
+contrast <- tt(data.frame(A = 1, B = 2, C = 3)) |>
+  style_tt(i = 0, j = 1, background = "white") |>
+  style_tt(i = 0, j = 2, background = "#123456") |>
+  theme_html(portable = TRUE)
+save_tt(contrast, file.path(out, "contrast.html"), overwrite = TRUE)
+cat("<script>window.TinyTable = {};</script>", file = file.path(out, "contrast.html"), append = TRUE)
+for (engine in c("tinytable", "bootstrap")) {
+  custom <- tt(data.frame(A = 1)) |>
+    style_tt(i = 1, line = "b", line_type = "dashed") |>
+    theme_html(engine = engine, css_rule = "", portable = TRUE)
+  save_tt(custom, file.path(out, paste0("custom-", engine, ".html")), overwrite = TRUE)
+}
+
+reveal <- tt(data.frame(A = 1)) |>
+  style_tt(i = 1, line = "b", line_type = "dotted") |>
+  theme_revealjs() |>
+  theme_html(portable = TRUE)
+save_tt(reveal, file.path(out, "custom-reveal.html"), overwrite = TRUE)
+
 # Exercise two fragments in a real Quarto document without requiring knitr.
 options(knitr.in.progress = TRUE)
 for (theme in c("flatly", "darkly")) {

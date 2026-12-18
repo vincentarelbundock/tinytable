@@ -2,7 +2,8 @@
 
 ## Development
 
-* HTML and Bootstrap tables now adapt default rules and stripes to the table background. Rules stay black on white and in print, even when individual cells have colored text. Supplying a class such as `tinytable-striped` alone now retains the base table styles.
+* HTML and Bootstrap tables now adapt default rules and stripes to the table background. Opaque cell backgrounds get contrasting rules. Default rules print in black. Stripes and hover shading are slightly darker on white, and `theme_striped()` follows the dark stylesheet. Supplying a class such as `tinytable-striped` alone now retains the base table styles.
+* Dashed and dotted rules now remain visible with custom HTML stylesheets, including Reveal.js. Issue #734.
 * `format_tt()` and `format_vector()` gain `num_zero_leading = FALSE` to display fractions such as `-0.35` as `-.35` when `digits` is set. Issue #706.
 
 * Typst: `style_tt(alignv = )` now keeps cells left-aligned inside figures unless `align` specifies another horizontal alignment. Thanks to @elipousson for Issue #700.

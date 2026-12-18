@@ -22,9 +22,9 @@ x <- mtcars[1:4, 1:5]
 
 ## Light and dark documents
 
-By default, HTML tables inherit the surrounding text color. The standard HTML and Bootstrap themes draw black rules on white backgrounds and white rules on dark backgrounds. Changing a cell's text color leaves its rules alone. Printed tables default to black rules.
+By default, HTML tables inherit the surrounding text color. The standard HTML theme draws black rules on white backgrounds and white rules on dark backgrounds. Bootstrap uses its table text color for rules. Opaque backgrounds set with `style_tt()` get contrasting black or white rules. Changing a cell's text color leaves its rules alone. Printed tables default to black rules.
 
-Tables on the same page share a JavaScript observer that checks each table's background when the document theme changes. Transparent backgrounds let the surrounding panel or page show through. For images or gradients, the default follows the table's text color. If the background varies across a table, set a specific color with `style_tt(line = "b", line_color = "navy")` or override the CSS variable `--tt-line-color` on the table.
+Tables on the same page share a JavaScript observer that checks each table's background when the document theme changes. Theme changes that leave ancestor attributes and the document head unchanged may only appear after resizing the window. Transparent backgrounds let the surrounding panel or page show through. For images or gradients, the default follows the table's text color. If the background varies across a table, set a specific color with `style_tt(line = "b", line_color = "navy")` or override the CSS variable `--tt-line-color` on the table.
 
 `theme_striped()` uses a translucent gray in HTML so that the page background shows through. Apply `style_tt()` after `theme_striped()` to give selected cells their own backgrounds. Explicit colors stay fixed when readers switch themes.
 
