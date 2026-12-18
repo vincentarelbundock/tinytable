@@ -43,6 +43,16 @@ check_engineering(c(12000, 1e6), c("12K", "1M"), num_suffix = TRUE, num_zero = F
 
 # Round ties before moving the decimal point.
 check_engineering(c(1015, 6935, -1015), c("1.02e+03", "6.94e+03", "-1.02e+03"))
+# Exact ties go to the even digit on every platform, including Windows.
+check_engineering(
+  c(2.5, 3.5, -2.5, 12.5, 2500, 3500),
+  c("2e+00", "4e+00", "-2e+00", "12e+00", "2e+03", "4e+03"),
+  digits = 0
+)
+check_engineering(c(1.125, 1.375, 1025), c("1.12e+00", "1.38e+00", "1.02e+03"))
+# Values stored just beside a tie are left to sprintf().
+near_tie <- c(0.15, 1.05, 0.0025, 0.0045)
+expect_identical(tinytable:::round_decimal_ties(near_tie, c(1, 1, 3, 3)), near_tie)
 check_engineering(c(9.999, 99.999), c("10.00e+00", "100.00e+00"))
 check_engineering(c(1000, 12000, 1500000), c("1e+03", "12e+03", "1.5e+06"), num_zero = FALSE)
 expect_identical(
