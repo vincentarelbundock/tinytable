@@ -25,6 +25,8 @@ format_vector_numeric <- function(
       num_zero = num_zero,
       num_fmt = num_fmt
     )
+  } else if (num_fmt == "engineering") {
+    out <- format_engineering(vec, digits, num_zero, num_mark_dec)
     # non-integer numeric
   } else if (!isTRUE(check_integerish(vec))) {
     out <- format_non_integer_numeric(
@@ -49,7 +51,7 @@ format_vector_numeric <- function(
   }
   if (is.character(out)) {
     out <- trimws(out)
-    if (!num_zero_leading && num_fmt != "scientific") {
+    if (!num_zero_leading) {
       # Check the displayed digits so rounding to zero or one keeps the integer part.
       fraction <- startsWith(out, paste0("0", num_mark_dec)) |
         startsWith(out, paste0("-0", num_mark_dec))
@@ -86,6 +88,37 @@ format_scientific <- function(vec, digits, num_zero, num_mark_big, num_mark_dec)
     big.mark = num_mark_big,
     decimal.mark = num_mark_dec
   )
+}
+
+format_engineering <- function(vec, digits, num_zero, num_mark_dec) {
+  finite <- is.finite(vec)
+  out <- character(length(vec))
+  out[!finite] <- format(vec[!finite], trim = TRUE)
+  if (!any(finite)) return(out)
+
+  x <- as.numeric(vec[finite])
+  x[x == 0] <- 0 # normalize negative zero
+  # Find the decimal exponent without scaling the double. Round the original
+  # value once, keeping enough digits to shift the decimal point by 0, 1 or 2.
+  exponent <- as.integer(sub(".*e", "", sprintf("%.16e", x)))
+  sci <- sprintf("%.*e", digits + exponent %% 3L, x)
+
+  # Rounding can change the exponent, e.g. 999.999 becomes 1.00e+03.
+  exponent <- as.integer(sub(".*e", "", sci))
+  shift <- exponent %% 3L
+  significant <- gsub("[^0-9]", "", sub("e.*", "", sci))
+  # A carry from 9 to 10 or 99 to 100 needs an extra trailing zero.
+  significant <- paste0(significant, "0")
+  mantissa <- paste0(
+    ifelse(startsWith(sci, "-"), "-", ""),
+    substr(significant, 1L, shift + 1L),
+    if (digits > 0) paste0(".", substr(significant, shift + 2L, shift + 1L + digits))
+  )
+  mantissa <- prettyNum(
+    mantissa, drop0trailing = !num_zero, decimal.mark = num_mark_dec, input.d.mark = "."
+  )
+  out[finite] <- paste0(mantissa, sprintf("e%+03d", exponent - shift))
+  out
 }
 
 format_num_suffix <- function(

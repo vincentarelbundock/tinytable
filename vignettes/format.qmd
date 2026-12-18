@@ -93,6 +93,11 @@ The `digits` argument controls the number of digits displayed, but its meaning d
 - `"significant_cell"`: same as `"significant"`, but applied *per cell*. Each cell shows exactly `digits` significant figures.
 - `"decimal"`: `digits` is the number of *decimal places* (digits after the decimal point) for all values.
 - `"scientific"`: `digits` is the number of decimal places in the mantissa (e.g., `digits = 2` gives `1.23e+04`).
+- `"engineering"`: `digits` sets the decimal places in the mantissa, and the exponent is always a multiple of three. For example, the following values display as `12.00e-06`, `12.00e-03`, and `12.00e+03`.
+
+```{r}
+format_vector(c(0.000012, 0.012, 12000), num_fmt = "engineering", digits = 2, num_zero = TRUE)
+```
 
 By default, `format_tt()` uses `num_fmt = "significant"`, which formats numbers to ensure that the smallest value in a vector (column) has at least a certain number of significant digits. For example,
 
@@ -379,8 +384,8 @@ tt(dat) |>
 The labeller's `accuracy` controls precision because `digits` does not apply to
 the output of `fn`. For example, 1500 V displays as 1.5 kV.
 
-The first value is 12 mV. Engineering notation expresses the same measurement
-with an explicit power of ten, $12 \times 10^{-3}$ V.
+The first value is 12 mV. With `num_fmt = "engineering"`, the same value
+prints as `12e-03`, or $12 \times 10^{-3}$ V.
 
 ## Captions, notes, groups, and column names
 
