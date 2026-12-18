@@ -15,13 +15,17 @@ x <- mtcars[1:4, 1:5]
 
 The `tt()` function is a "generic" that can dispatch an object to an appropriate method based on the class of that object. The `tinytable` supplies methods for `data.frame`, `data.table`, and `tibble`. But users can define new method to automatically create tables for whatever object they like.
 
-For example, let's say we fit a linear regression model (class `lm`) and extract the results using the `tidy()` function from the `broom` package. We can create a table from the results as follows:
+For example, we can extract the coefficient matrix from a linear model and use its row names as the term labels.
 
 ```{r}
-library(broom)
 library(tinytable)
 mod <- lm(mpg ~ hp + factor(cyl), data = mtcars)
-results <- tidy(mod)
+model_results <- function(x) {
+  estimates <- coef(summary(x))
+  colnames(estimates) <- c("estimate", "std.error", "statistic", "p.value")
+  data.frame(term = rownames(estimates), estimates, row.names = NULL)
+}
+results <- model_results(mod)
 tt(results)
 ```
 
@@ -29,7 +33,7 @@ Alternatively, we can create an S3 method for the `lm` class, and then pass any 
 
 ```{r}
 tt.lm <- function(x, ...) {
-  results <- broom::tidy(x)
+  results <- model_results(x)
   out <- tt(results, ...)
   out <- format_tt(out, j = "p.value", escape = TRUE,
     fn = \(p) format.pval(p, digits = 1))

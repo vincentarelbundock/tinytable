@@ -1,7 +1,8 @@
 source("helpers.R")
 
 tt.lm <- function(x, ...) {
-  results <- broom::tidy(x)
+  estimates <- coef(summary(x))
+  results <- data.frame(term = rownames(estimates), estimates, row.names = NULL)
   tt(results, ...)
 }
 

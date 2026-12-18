@@ -232,12 +232,6 @@ infer_output <- function(x) {
       out <- "html"
     } else if (isTRUE(pandoc_to == "typst")) {
       out <- "typst"
-      if (isTRUE(check_dependency("quarto"))) {
-        if (isTRUE(quarto::quarto_version() < "1.5.29")) {
-          msg <- "Typst tables require version 1.5.29 or later of Quarto and version 0.11.0 or later of Typst. This software may (or may not) only be available in pre-release builds: https://quarto.org/docs/download"
-          stop(msg, call. = FALSE)
-        }
-      }
     # docx, markdown variants, and unknown formats
     } else if (!is.null(pandoc_to)) {
       out <- "markdown"
