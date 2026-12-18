@@ -121,14 +121,16 @@ def check(page, case, mode, scripts=True):
     white = "rgb(255, 255, 255)"
 
     def check_styles(expected):
-        # Observer updates are batched on the next animation frame.
-        page.wait_for_function(
-            """color => [...document.querySelectorAll("table.tinytable thead th")].every(
-                th => getComputedStyle(th, "::before").borderTopColor === color
-            )""",
-            arg=expected,
-            timeout=5000,
-        )
+        borders = """color => [...document.querySelectorAll("table.tinytable thead th")].every(
+            th => getComputedStyle(th, "::before").borderTopColor === color
+        )"""
+        if scripts:
+            # Observer updates are batched on the next animation frame.
+            page.wait_for_function(borders, arg=expected, timeout=5000)
+        else:
+            # No observer or animation frame is needed for static CSS. Firefox
+            # can suspend requestAnimationFrame when JavaScript is disabled.
+            assert page.evaluate(borders, expected)
         assert (
             table.locator("thead th").first.evaluate("e => getComputedStyle(e).color")
             == "rgb(255, 0, 0)"
