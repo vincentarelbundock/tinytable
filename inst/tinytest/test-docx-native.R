@@ -266,6 +266,22 @@ check_grid(subset(widths, select = 1:2), 2L)
 if (requireNamespace("data.table", quietly = TRUE)) {
   check_grid(methods::rbind2(widths, tt(data.frame(d = "D1"))), 4L)
 }
+# Autofit tables still need grid widths: LibreOffice places vMerge
+# continuations by grid position, so adjacent merged columns otherwise
+# collapse and shading and bottom rules land under the first row.
+merged <- tt(data.frame(a = c("x", "x", "y"), b = c("p", "p", "q"), c = 1:3)) |>
+  style_tt(j = 1:2, rowspan = "auto", background = "pink") |>
+  style_tt(i = 2, line = "b")
+xml <- save_tt(merged, "docx")
+expect_false(has(xml, "<w:gridCol/>"))
+expect_equal(length(gregexpr('<w:gridCol w:w="3120"/>', xml, fixed = TRUE)[[1]]), 3L)
+rows <- strsplit(xml, "<w:tr>", fixed = TRUE)[[1]][-1]
+first <- function(row) regmatches(row, regexpr("<w:tc>.*?</w:tc>", row, perl = TRUE))
+expect_true(has(first(rows[2]), 'w:val="restart"'))
+expect_false(has(first(rows[2]), "<w:bottom"))
+expect_true(has(first(rows[3]), 'w:val="continue"'))
+expect_true(has(first(rows[3]), "<w:bottom"))
+expect_true(has(first(rows[3]), 'w:fill="FFC0CB"'))
 crossing <- tt(d) |> style_tt(i = 1, j = 2, rowspan = 2) |>
   style_tt(i = 2, j = 1, colspan = 2)
 covered <- tt(d) |> style_tt(i = 1, j = 1, colspan = 2) |>

@@ -61,11 +61,11 @@ docx_table <- function(x) {
   total <- sum(width)
   fixed <- length(width) > 1L && total > 0
   fraction <- if (fixed) width / total else rep(1 / nc, nc)
-  grid <- if (total > 0) {
-    sprintf('<w:gridCol w:w="%d"/>', round(9360 * total * fraction))
-  } else {
-    rep("<w:gridCol/>", nc)
-  }
+  # Always give the grid widths, even for autofit tables. LibreOffice maps
+  # vMerge continuations onto the grid by position: without widths, adjacent
+  # merged columns collapse and the merged cells, their shading and their
+  # borders land in the wrong place. Word still autofits auto-width tables.
+  grid <- sprintf('<w:gridCol w:w="%d"/>', round(9360 * (if (total > 0) total else 1) * fraction))
   props <- paste0(
     if (length(opts$table_style)) {
       id <- gsub('"', "&quot;", docx_escape(opts$table_style), fixed = TRUE)
