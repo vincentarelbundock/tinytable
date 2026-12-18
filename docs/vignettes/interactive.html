@@ -553,8 +553,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#interactive-tables" id="toc-interactive-tables" class="nav-link active" data-scroll-target="#interactive-tables">Interactive tables</a>
   <ul class="collapse">
-  <li><a href="#filters-and-pagination" id="toc-filters-and-pagination" class="nav-link" data-scroll-target="#filters-and-pagination">Filters and pagination</a></li>
-  <li><a href="#rounded-numbers" id="toc-rounded-numbers" class="nav-link" data-scroll-target="#rounded-numbers">Rounded numbers</a></li>
+  <li><a href="#pagination" id="toc-pagination" class="nav-link" data-scroll-target="#pagination">Pagination</a></li>
+  <li><a href="#filters" id="toc-filters" class="nav-link" data-scroll-target="#filters">Filters</a>
+  <ul class="collapse">
+  <li><a href="#raw-vs.-formatted" id="toc-raw-vs.-formatted" class="nav-link" data-scroll-target="#raw-vs.-formatted">Raw vs.&nbsp;Formatted</a></li>
+  </ul></li>
   <li><a href="#select-and-export" id="toc-select-and-export" class="nav-link" data-scroll-target="#select-and-export">Select and export</a></li>
   <li><a href="#save" id="toc-save" class="nav-link" data-scroll-target="#save">Save</a></li>
   </ul></li>
@@ -574,25 +577,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tinytable)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> mtcars[, <span class="fu">c</span>(<span class="st">"mpg"</span>, <span class="st">"cyl"</span>, <span class="st">"hp"</span>, <span class="st">"wt"</span>)]</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">tt</span>(dat, <span class="at">rownames =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>tab <span class="sc">|&gt;</span> <span class="fu">interactive_tt</span>(<span class="at">pagination =</span> <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(<span class="fu">head</span>(dat), <span class="at">rownames =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span> <span class="fu">interactive_tt</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_jc9idnt6cs2ymxzps07b");
+        window.TinyTableRules.tables.add("tinytable_6hk4cp5nsovy81x7u17h");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_jc9idnt6cs2ymxzps07b td.tinytable_css_1, #tinytable_jc9idnt6cs2ymxzps07b th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_6hk4cp5nsovy81x7u17h td.tinytable_css_1, #tinytable_6hk4cp5nsovy81x7u17h th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_jc9idnt6cs2ymxzps07b" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_6hk4cp5nsovy81x7u17h" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -611,37 +613,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
                 <tr><td data-row="4" data-col="1">Hornet 4 Drive</td><td data-row="4" data-col="2">21.4</td><td data-row="4" data-col="3">6</td><td data-row="4" data-col="4">110</td><td data-row="4" data-col="5">3.215</td></tr>
                 <tr><td data-row="5" data-col="1">Hornet Sportabout</td><td data-row="5" data-col="2">18.7</td><td data-row="5" data-col="3">8</td><td data-row="5" data-col="4">175</td><td data-row="5" data-col="5">3.440</td></tr>
                 <tr><td data-row="6" data-col="1">Valiant</td><td data-row="6" data-col="2">18.1</td><td data-row="6" data-col="3">6</td><td data-row="6" data-col="4">105</td><td data-row="6" data-col="5">3.460</td></tr>
-                <tr><td data-row="7" data-col="1">Duster 360</td><td data-row="7" data-col="2">14.3</td><td data-row="7" data-col="3">8</td><td data-row="7" data-col="4">245</td><td data-row="7" data-col="5">3.570</td></tr>
-                <tr><td data-row="8" data-col="1">Merc 240D</td><td data-row="8" data-col="2">24.4</td><td data-row="8" data-col="3">4</td><td data-row="8" data-col="4">62</td><td data-row="8" data-col="5">3.190</td></tr>
-                <tr><td data-row="9" data-col="1">Merc 230</td><td data-row="9" data-col="2">22.8</td><td data-row="9" data-col="3">4</td><td data-row="9" data-col="4">95</td><td data-row="9" data-col="5">3.150</td></tr>
-                <tr><td data-row="10" data-col="1">Merc 280</td><td data-row="10" data-col="2">19.2</td><td data-row="10" data-col="3">6</td><td data-row="10" data-col="4">123</td><td data-row="10" data-col="5">3.440</td></tr>
-                <tr><td data-row="11" data-col="1">Merc 280C</td><td data-row="11" data-col="2">17.8</td><td data-row="11" data-col="3">6</td><td data-row="11" data-col="4">123</td><td data-row="11" data-col="5">3.440</td></tr>
-                <tr><td data-row="12" data-col="1">Merc 450SE</td><td data-row="12" data-col="2">16.4</td><td data-row="12" data-col="3">8</td><td data-row="12" data-col="4">180</td><td data-row="12" data-col="5">4.070</td></tr>
-                <tr><td data-row="13" data-col="1">Merc 450SL</td><td data-row="13" data-col="2">17.3</td><td data-row="13" data-col="3">8</td><td data-row="13" data-col="4">180</td><td data-row="13" data-col="5">3.730</td></tr>
-                <tr><td data-row="14" data-col="1">Merc 450SLC</td><td data-row="14" data-col="2">15.2</td><td data-row="14" data-col="3">8</td><td data-row="14" data-col="4">180</td><td data-row="14" data-col="5">3.780</td></tr>
-                <tr><td data-row="15" data-col="1">Cadillac Fleetwood</td><td data-row="15" data-col="2">10.4</td><td data-row="15" data-col="3">8</td><td data-row="15" data-col="4">205</td><td data-row="15" data-col="5">5.250</td></tr>
-                <tr><td data-row="16" data-col="1">Lincoln Continental</td><td data-row="16" data-col="2">10.4</td><td data-row="16" data-col="3">8</td><td data-row="16" data-col="4">215</td><td data-row="16" data-col="5">5.424</td></tr>
-                <tr><td data-row="17" data-col="1">Chrysler Imperial</td><td data-row="17" data-col="2">14.7</td><td data-row="17" data-col="3">8</td><td data-row="17" data-col="4">230</td><td data-row="17" data-col="5">5.345</td></tr>
-                <tr><td data-row="18" data-col="1">Fiat 128</td><td data-row="18" data-col="2">32.4</td><td data-row="18" data-col="3">4</td><td data-row="18" data-col="4">66</td><td data-row="18" data-col="5">2.200</td></tr>
-                <tr><td data-row="19" data-col="1">Honda Civic</td><td data-row="19" data-col="2">30.4</td><td data-row="19" data-col="3">4</td><td data-row="19" data-col="4">52</td><td data-row="19" data-col="5">1.615</td></tr>
-                <tr><td data-row="20" data-col="1">Toyota Corolla</td><td data-row="20" data-col="2">33.9</td><td data-row="20" data-col="3">4</td><td data-row="20" data-col="4">65</td><td data-row="20" data-col="5">1.835</td></tr>
-                <tr><td data-row="21" data-col="1">Toyota Corona</td><td data-row="21" data-col="2">21.5</td><td data-row="21" data-col="3">4</td><td data-row="21" data-col="4">97</td><td data-row="21" data-col="5">2.465</td></tr>
-                <tr><td data-row="22" data-col="1">Dodge Challenger</td><td data-row="22" data-col="2">15.5</td><td data-row="22" data-col="3">8</td><td data-row="22" data-col="4">150</td><td data-row="22" data-col="5">3.520</td></tr>
-                <tr><td data-row="23" data-col="1">AMC Javelin</td><td data-row="23" data-col="2">15.2</td><td data-row="23" data-col="3">8</td><td data-row="23" data-col="4">150</td><td data-row="23" data-col="5">3.435</td></tr>
-                <tr><td data-row="24" data-col="1">Camaro Z28</td><td data-row="24" data-col="2">13.3</td><td data-row="24" data-col="3">8</td><td data-row="24" data-col="4">245</td><td data-row="24" data-col="5">3.840</td></tr>
-                <tr><td data-row="25" data-col="1">Pontiac Firebird</td><td data-row="25" data-col="2">19.2</td><td data-row="25" data-col="3">8</td><td data-row="25" data-col="4">175</td><td data-row="25" data-col="5">3.845</td></tr>
-                <tr><td data-row="26" data-col="1">Fiat X1-9</td><td data-row="26" data-col="2">27.3</td><td data-row="26" data-col="3">4</td><td data-row="26" data-col="4">66</td><td data-row="26" data-col="5">1.935</td></tr>
-                <tr><td data-row="27" data-col="1">Porsche 914-2</td><td data-row="27" data-col="2">26.0</td><td data-row="27" data-col="3">4</td><td data-row="27" data-col="4">91</td><td data-row="27" data-col="5">2.140</td></tr>
-                <tr><td data-row="28" data-col="1">Lotus Europa</td><td data-row="28" data-col="2">30.4</td><td data-row="28" data-col="3">4</td><td data-row="28" data-col="4">113</td><td data-row="28" data-col="5">1.513</td></tr>
-                <tr><td data-row="29" data-col="1">Ford Pantera L</td><td data-row="29" data-col="2">15.8</td><td data-row="29" data-col="3">8</td><td data-row="29" data-col="4">264</td><td data-row="29" data-col="5">3.170</td></tr>
-                <tr><td data-row="30" data-col="1">Ferrari Dino</td><td data-row="30" data-col="2">19.7</td><td data-row="30" data-col="3">6</td><td data-row="30" data-col="4">175</td><td data-row="30" data-col="5">2.770</td></tr>
-                <tr><td data-row="31" data-col="1">Maserati Bora</td><td data-row="31" data-col="2">15.0</td><td data-row="31" data-col="3">8</td><td data-row="31" data-col="4">335</td><td data-row="31" data-col="5">3.570</td></tr>
-                <tr><td data-row="32" data-col="1">Volvo 142E</td><td data-row="32" data-col="2">21.4</td><td data-row="32" data-col="3">4</td><td data-row="32" data-col="4">109</td><td data-row="32" data-col="5">2.780</td></tr>
         </tbody>
       </table>
     </div>
     <style>
-#tinytable_jc9idnt6cs2ymxzps07b > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_6hk4cp5nsovy81x7u17h > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -726,6 +702,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   box-shadow: 0 4px 20px #0002;
 }
 .tt-interactive .tt-panel:not(:popover-open), .tt-interactive [hidden] { display: none !important; }
+.tt-interactive .tt-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+.tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
+.tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
 .tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
 .tt-interactive .tt-bound select { flex: none; }
 .tt-interactive .tt-bound input { flex: auto; }
@@ -884,15 +863,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       const box = trigger.getBoundingClientRect();
       panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
       panel.style.top = Math.max(4, Math.min(box.bottom + 4, innerHeight - panel.offsetHeight - 8)) + "px";
-      panel.querySelector("input,select,button")?.focus();
+      panel.querySelector("input,select")?.focus();
     }, title);
     trigger.setAttribute("aria-expanded", "false");
     panel.addEventListener("toggle", e => trigger.setAttribute("aria-expanded", String(e.newState === "open")));
     panel.addEventListener("keydown", e => {
       if (e.key === "Escape") trigger.focus();
     });
-    el("strong", panel, title);
-    build(panel);
+    const heading = el("div", panel, null, "tt-panel-heading");
+    el("strong", heading, title);
+    build(panel, heading);
     return trigger;
   }
 
@@ -975,7 +955,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       sync();
     }
     function sync() { fields.forEach(fn => fn(current())); }
-    const trigger = menu(headers[j], "▽", "Filter " + labels[j], panel => {
+    let reset;
+    const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      reset = button(heading, "↺", () => {
+        clear();
+        update();
+        panel.querySelector("input,select")?.focus();
+      }, "Clear filter");
       function choices(name, items, parent = el("label", panel, name)) {
         const box = el("select", parent, null, "tt-control");
         box.setAttribute("aria-label", name);
@@ -1020,10 +1006,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
       if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
         ["exclude", "Exclude missing"], ["include", "Include missing"]]);
-      button(panel, "Clear filter", () => { clear(); update(); });
     });
     sync();
-    filterFields[j] = {trigger, clear, matches(row) {
+    filterFields[j] = {trigger, reset, clear, matches(row) {
       const f = current();
       const k = keys[row.id];
       if (f.Missing === "only") return k === null;
@@ -1062,7 +1047,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const query = lower(state.search.trim());
     const active = indices.filter(j => filterFields[j] && state.filters[j]);
     tags.replaceChildren();
-    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", active.includes(j)));
+    filterFields.forEach(({trigger, reset}, j) => {
+      const enabled = active.includes(j);
+      trigger.classList.toggle("tt-active", enabled);
+      reset.disabled = !enabled;
+    });
     function removeFilters(columns) {
       columns.forEach(j => filterFields[j].clear());
       update();
@@ -1388,38 +1377,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_jc9idnt6cs2ymxzps07b'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[5],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
+(document.getElementById('tinytable_6hk4cp5nsovy81x7u17h'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[4,5,1,2,3,6]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[3,3,5,4,2,1]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,1,2,3,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[3,3,1,3,4,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,3,1,4,5,6]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>
 </div>
 <p>Click <code>mpg</code> to sort, again to reverse the order, and a third time to restore the original order. Shift-click another column to break ties.</p>
-<p>Type <code>Mazda</code> in the search box to find both cars, even if they appear on different pages.</p>
-<section id="filters-and-pagination" class="level2">
-<h2 class="anchored" data-anchor-id="filters-and-pagination">Filters and pagination</h2>
-<p>Use <code>filter = TRUE</code> to add a filter to each column, or specify the type of filter by column. Below, select 4 cylinders and set the minimum fuel economy to 30 mpg.</p>
+<p>Type <code>Mazda</code> in the search box to find both cars.</p>
+<section id="pagination" class="level2">
+<h2 class="anchored" data-anchor-id="pagination">Pagination</h2>
+<p>Use <code>pagination = 5</code> to show 5 rows per page. Supply a vector to let readers choose the page size. The first value is the default.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>tab <span class="sc">|&gt;</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">interactive_tt</span>(</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">filter =</span> <span class="fu">list</span>(<span class="at">cyl =</span> <span class="st">"select"</span>, <span class="at">mpg =</span> <span class="st">"range"</span>),</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">pagination =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>)</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">tt</span>(dat, <span class="at">rownames =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>tab <span class="sc">|&gt;</span> <span class="fu">interactive_tt</span>(<span class="at">pagination =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_3guz5qmw7hs601dlc0vn");
+        window.TinyTableRules.tables.add("tinytable_glxkcwzie3x0iwsqj7x0");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_3guz5qmw7hs601dlc0vn td.tinytable_css_1, #tinytable_3guz5qmw7hs601dlc0vn th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_glxkcwzie3x0iwsqj7x0 td.tinytable_css_1, #tinytable_glxkcwzie3x0iwsqj7x0 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_3guz5qmw7hs601dlc0vn" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_glxkcwzie3x0iwsqj7x0" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1468,7 +1454,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </table>
     </div>
     <style>
-#tinytable_3guz5qmw7hs601dlc0vn > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_glxkcwzie3x0iwsqj7x0 > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -1553,6 +1539,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   box-shadow: 0 4px 20px #0002;
 }
 .tt-interactive .tt-panel:not(:popover-open), .tt-interactive [hidden] { display: none !important; }
+.tt-interactive .tt-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+.tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
+.tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
 .tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
 .tt-interactive .tt-bound select { flex: none; }
 .tt-interactive .tt-bound input { flex: auto; }
@@ -1711,15 +1700,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       const box = trigger.getBoundingClientRect();
       panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
       panel.style.top = Math.max(4, Math.min(box.bottom + 4, innerHeight - panel.offsetHeight - 8)) + "px";
-      panel.querySelector("input,select,button")?.focus();
+      panel.querySelector("input,select")?.focus();
     }, title);
     trigger.setAttribute("aria-expanded", "false");
     panel.addEventListener("toggle", e => trigger.setAttribute("aria-expanded", String(e.newState === "open")));
     panel.addEventListener("keydown", e => {
       if (e.key === "Escape") trigger.focus();
     });
-    el("strong", panel, title);
-    build(panel);
+    const heading = el("div", panel, null, "tt-panel-heading");
+    el("strong", heading, title);
+    build(panel, heading);
     return trigger;
   }
 
@@ -1802,7 +1792,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       sync();
     }
     function sync() { fields.forEach(fn => fn(current())); }
-    const trigger = menu(headers[j], "▽", "Filter " + labels[j], panel => {
+    let reset;
+    const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      reset = button(heading, "↺", () => {
+        clear();
+        update();
+        panel.querySelector("input,select")?.focus();
+      }, "Clear filter");
       function choices(name, items, parent = el("label", panel, name)) {
         const box = el("select", parent, null, "tt-control");
         box.setAttribute("aria-label", name);
@@ -1847,10 +1843,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
       if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
         ["exclude", "Exclude missing"], ["include", "Include missing"]]);
-      button(panel, "Clear filter", () => { clear(); update(); });
     });
     sync();
-    filterFields[j] = {trigger, clear, matches(row) {
+    filterFields[j] = {trigger, reset, clear, matches(row) {
       const f = current();
       const k = keys[row.id];
       if (f.Missing === "only") return k === null;
@@ -1889,7 +1884,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const query = lower(state.search.trim());
     const active = indices.filter(j => filterFields[j] && state.filters[j]);
     tags.replaceChildren();
-    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", active.includes(j)));
+    filterFields.forEach(({trigger, reset}, j) => {
+      const enabled = active.includes(j);
+      trigger.classList.toggle("tt-active", enabled);
+      reset.disabled = !enabled;
+    });
     function removeFilters(columns) {
       columns.forEach(j => filterFields[j].clear());
       update();
@@ -2215,43 +2214,883 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_3guz5qmw7hs601dlc0vn'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[5,10,20],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"range","type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"select","type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
+(document.getElementById('tinytable_glxkcwzie3x0iwsqj7x0'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[5,10,20],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>
 </div>
-<p>The table opens with 5 rows per page. Use the menu below it to switch to 10 or 20.</p>
+<p>Search and sorting apply to all pages.</p>
 </section>
-<section id="rounded-numbers" class="level2">
-<h2 class="anchored" data-anchor-id="rounded-numbers">Rounded numbers</h2>
-<p>Two p-values round to 0.05. We use <code>style_tt()</code> to highlight the one below 0.05.</p>
+<section id="filters" class="level2">
+<h2 class="anchored" data-anchor-id="filters">Filters</h2>
+<p>Use <code>filter = TRUE</code> to add a filter to every column, or specify the filter type for individual columns.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Term =</span> <span class="fu">c</span>(<span class="st">"Income"</span>, <span class="st">"Age"</span>, <span class="st">"Education"</span>),</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">p =</span> <span class="fu">c</span>(<span class="fl">0.051</span>, <span class="fl">0.049</span>, <span class="fl">0.200</span>)</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(results) <span class="sc">|&gt;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">format_tt</span>(<span class="at">j =</span> <span class="st">"p"</span>, <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">num_fmt =</span> <span class="st">"decimal"</span>, <span class="at">num_zero =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">style_tt</span>(<span class="at">j =</span> <span class="st">"p"</span>, <span class="at">bold =</span> <span class="cf">function</span>(x) x <span class="sc">&lt;</span> <span class="fl">0.05</span>) <span class="sc">|&gt;</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">interactive_tt</span>(<span class="at">filter =</span> <span class="st">"p"</span>, <span class="at">raw =</span> <span class="st">"p"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>tab <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">interactive_tt</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">filter =</span> <span class="fu">list</span>(<span class="at">cyl =</span> <span class="st">"select"</span>, <span class="at">mpg =</span> <span class="st">"range"</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">height =</span> <span class="st">"20rem"</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sticky =</span> <span class="cn">TRUE</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_ni67a8xx21f3ybyhwa71");
+        window.TinyTableRules.tables.add("tinytable_qekjdz19ti1kdqdaq1qz");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_ni67a8xx21f3ybyhwa71 td.tt-s1, #tinytable_ni67a8xx21f3ybyhwa71 th.tt-s1 { position: relative; font-weight: bold }
-    #tinytable_ni67a8xx21f3ybyhwa71 td.tinytable_css_2, #tinytable_ni67a8xx21f3ybyhwa71 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_qekjdz19ti1kdqdaq1qz td.tinytable_css_1, #tinytable_qekjdz19ti1kdqdaq1qz th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_ni67a8xx21f3ybyhwa71" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_qekjdz19ti1kdqdaq1qz" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_1">rowname</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_1">mpg</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_1">cyl</th>
+                <th scope="col" data-row="0" data-col="4" class="tinytable_css_1">hp</th>
+                <th scope="col" data-row="0" data-col="5" class="tinytable_css_1">wt</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+                <tr><td data-row="1" data-col="1">Mazda RX4</td><td data-row="1" data-col="2">21.0</td><td data-row="1" data-col="3">6</td><td data-row="1" data-col="4">110</td><td data-row="1" data-col="5">2.620</td></tr>
+                <tr><td data-row="2" data-col="1">Mazda RX4 Wag</td><td data-row="2" data-col="2">21.0</td><td data-row="2" data-col="3">6</td><td data-row="2" data-col="4">110</td><td data-row="2" data-col="5">2.875</td></tr>
+                <tr><td data-row="3" data-col="1">Datsun 710</td><td data-row="3" data-col="2">22.8</td><td data-row="3" data-col="3">4</td><td data-row="3" data-col="4">93</td><td data-row="3" data-col="5">2.320</td></tr>
+                <tr><td data-row="4" data-col="1">Hornet 4 Drive</td><td data-row="4" data-col="2">21.4</td><td data-row="4" data-col="3">6</td><td data-row="4" data-col="4">110</td><td data-row="4" data-col="5">3.215</td></tr>
+                <tr><td data-row="5" data-col="1">Hornet Sportabout</td><td data-row="5" data-col="2">18.7</td><td data-row="5" data-col="3">8</td><td data-row="5" data-col="4">175</td><td data-row="5" data-col="5">3.440</td></tr>
+                <tr><td data-row="6" data-col="1">Valiant</td><td data-row="6" data-col="2">18.1</td><td data-row="6" data-col="3">6</td><td data-row="6" data-col="4">105</td><td data-row="6" data-col="5">3.460</td></tr>
+                <tr><td data-row="7" data-col="1">Duster 360</td><td data-row="7" data-col="2">14.3</td><td data-row="7" data-col="3">8</td><td data-row="7" data-col="4">245</td><td data-row="7" data-col="5">3.570</td></tr>
+                <tr><td data-row="8" data-col="1">Merc 240D</td><td data-row="8" data-col="2">24.4</td><td data-row="8" data-col="3">4</td><td data-row="8" data-col="4">62</td><td data-row="8" data-col="5">3.190</td></tr>
+                <tr><td data-row="9" data-col="1">Merc 230</td><td data-row="9" data-col="2">22.8</td><td data-row="9" data-col="3">4</td><td data-row="9" data-col="4">95</td><td data-row="9" data-col="5">3.150</td></tr>
+                <tr><td data-row="10" data-col="1">Merc 280</td><td data-row="10" data-col="2">19.2</td><td data-row="10" data-col="3">6</td><td data-row="10" data-col="4">123</td><td data-row="10" data-col="5">3.440</td></tr>
+                <tr><td data-row="11" data-col="1">Merc 280C</td><td data-row="11" data-col="2">17.8</td><td data-row="11" data-col="3">6</td><td data-row="11" data-col="4">123</td><td data-row="11" data-col="5">3.440</td></tr>
+                <tr><td data-row="12" data-col="1">Merc 450SE</td><td data-row="12" data-col="2">16.4</td><td data-row="12" data-col="3">8</td><td data-row="12" data-col="4">180</td><td data-row="12" data-col="5">4.070</td></tr>
+                <tr><td data-row="13" data-col="1">Merc 450SL</td><td data-row="13" data-col="2">17.3</td><td data-row="13" data-col="3">8</td><td data-row="13" data-col="4">180</td><td data-row="13" data-col="5">3.730</td></tr>
+                <tr><td data-row="14" data-col="1">Merc 450SLC</td><td data-row="14" data-col="2">15.2</td><td data-row="14" data-col="3">8</td><td data-row="14" data-col="4">180</td><td data-row="14" data-col="5">3.780</td></tr>
+                <tr><td data-row="15" data-col="1">Cadillac Fleetwood</td><td data-row="15" data-col="2">10.4</td><td data-row="15" data-col="3">8</td><td data-row="15" data-col="4">205</td><td data-row="15" data-col="5">5.250</td></tr>
+                <tr><td data-row="16" data-col="1">Lincoln Continental</td><td data-row="16" data-col="2">10.4</td><td data-row="16" data-col="3">8</td><td data-row="16" data-col="4">215</td><td data-row="16" data-col="5">5.424</td></tr>
+                <tr><td data-row="17" data-col="1">Chrysler Imperial</td><td data-row="17" data-col="2">14.7</td><td data-row="17" data-col="3">8</td><td data-row="17" data-col="4">230</td><td data-row="17" data-col="5">5.345</td></tr>
+                <tr><td data-row="18" data-col="1">Fiat 128</td><td data-row="18" data-col="2">32.4</td><td data-row="18" data-col="3">4</td><td data-row="18" data-col="4">66</td><td data-row="18" data-col="5">2.200</td></tr>
+                <tr><td data-row="19" data-col="1">Honda Civic</td><td data-row="19" data-col="2">30.4</td><td data-row="19" data-col="3">4</td><td data-row="19" data-col="4">52</td><td data-row="19" data-col="5">1.615</td></tr>
+                <tr><td data-row="20" data-col="1">Toyota Corolla</td><td data-row="20" data-col="2">33.9</td><td data-row="20" data-col="3">4</td><td data-row="20" data-col="4">65</td><td data-row="20" data-col="5">1.835</td></tr>
+                <tr><td data-row="21" data-col="1">Toyota Corona</td><td data-row="21" data-col="2">21.5</td><td data-row="21" data-col="3">4</td><td data-row="21" data-col="4">97</td><td data-row="21" data-col="5">2.465</td></tr>
+                <tr><td data-row="22" data-col="1">Dodge Challenger</td><td data-row="22" data-col="2">15.5</td><td data-row="22" data-col="3">8</td><td data-row="22" data-col="4">150</td><td data-row="22" data-col="5">3.520</td></tr>
+                <tr><td data-row="23" data-col="1">AMC Javelin</td><td data-row="23" data-col="2">15.2</td><td data-row="23" data-col="3">8</td><td data-row="23" data-col="4">150</td><td data-row="23" data-col="5">3.435</td></tr>
+                <tr><td data-row="24" data-col="1">Camaro Z28</td><td data-row="24" data-col="2">13.3</td><td data-row="24" data-col="3">8</td><td data-row="24" data-col="4">245</td><td data-row="24" data-col="5">3.840</td></tr>
+                <tr><td data-row="25" data-col="1">Pontiac Firebird</td><td data-row="25" data-col="2">19.2</td><td data-row="25" data-col="3">8</td><td data-row="25" data-col="4">175</td><td data-row="25" data-col="5">3.845</td></tr>
+                <tr><td data-row="26" data-col="1">Fiat X1-9</td><td data-row="26" data-col="2">27.3</td><td data-row="26" data-col="3">4</td><td data-row="26" data-col="4">66</td><td data-row="26" data-col="5">1.935</td></tr>
+                <tr><td data-row="27" data-col="1">Porsche 914-2</td><td data-row="27" data-col="2">26.0</td><td data-row="27" data-col="3">4</td><td data-row="27" data-col="4">91</td><td data-row="27" data-col="5">2.140</td></tr>
+                <tr><td data-row="28" data-col="1">Lotus Europa</td><td data-row="28" data-col="2">30.4</td><td data-row="28" data-col="3">4</td><td data-row="28" data-col="4">113</td><td data-row="28" data-col="5">1.513</td></tr>
+                <tr><td data-row="29" data-col="1">Ford Pantera L</td><td data-row="29" data-col="2">15.8</td><td data-row="29" data-col="3">8</td><td data-row="29" data-col="4">264</td><td data-row="29" data-col="5">3.170</td></tr>
+                <tr><td data-row="30" data-col="1">Ferrari Dino</td><td data-row="30" data-col="2">19.7</td><td data-row="30" data-col="3">6</td><td data-row="30" data-col="4">175</td><td data-row="30" data-col="5">2.770</td></tr>
+                <tr><td data-row="31" data-col="1">Maserati Bora</td><td data-row="31" data-col="2">15.0</td><td data-row="31" data-col="3">8</td><td data-row="31" data-col="4">335</td><td data-row="31" data-col="5">3.570</td></tr>
+                <tr><td data-row="32" data-col="1">Volvo 142E</td><td data-row="32" data-col="2">21.4</td><td data-row="32" data-col="3">4</td><td data-row="32" data-col="4">109</td><td data-row="32" data-col="5">2.780</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <style>
+#tinytable_qekjdz19ti1kdqdaq1qz > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+.container.tt-interactive {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
+  --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
+}
+.tt-interactive .tt-frame { position: relative; overflow: auto; }
+.tt-interactive .tt-drop-marker {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  width: 4px;
+  margin-left: -2px;
+  background: #2675e8;
+  box-shadow: 0 0 0 1px Canvas;
+}
+.tt-interactive .tt-drop-marker::before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: inherit;
+  box-shadow: 0 0 0 3px #2675e8;
+}
+@media (forced-colors: active) {
+  .tt-interactive .tt-drop-marker { background: Highlight; forced-color-adjust: none; }
+}
+.tt-interactive .tt-page-scroll { overflow: visible; }
+.tt-interactive .tt-sticky { position: sticky; top: 0; z-index: 2; background: Canvas; color: CanvasText; }
+.tt-interactive .tt-bar, .tt-interactive .tt-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45em;
+  font-size: .9em;
+}
+.tt-interactive .tt-pager { font-size: 1em; }
+.tt-interactive .tt-bar:not(:empty) { margin-block: .55em; }
+.tt-interactive .tt-bar [role=status] { margin-inline-end: auto; }
+.tt-interactive .tt-control {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: .22em .55em;
+  border: 1px solid var(--tt-ui-border);
+  border-radius: .32em;
+  max-width: 100%;
+}
+.tt-interactive .tt-control:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.tt-interactive button.tt-control, .tt-interactive .tt-sortable { cursor: pointer; }
+.tt-interactive button.tt-control:disabled { cursor: default; opacity: .4; }
+.tt-interactive button.tt-control:hover, .tt-interactive .tt-active,
+.tt-interactive .tt-selected { background-color: var(--tt-ui-fill); }
+.tt-interactive .tt-search { position: relative; width: min(12em, 70%); }
+.tt-interactive .tt-search input { box-sizing: border-box; width: 100%; padding-inline-end: 2em; }
+.tt-interactive .tt-search input::-webkit-search-cancel-button { display: none; }
+.tt-interactive .tt-search input:placeholder-shown + button { display: none; }
+.tt-interactive .tt-search button {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-end: 2px;
+  width: 1.8em;
+  padding: 0;
+  border: 0;
+  line-height: 1;
+}
+.tt-interactive .tt-panel {
+  color-scheme: light dark;
+  background: Canvas;
+  color: CanvasText;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: min(24rem, 90vw);
+  max-height: min(24rem, 75vh);
+  overflow: auto;
+  border: 1px solid var(--tt-ui-border);
+  border-radius: .45rem;
+  padding: .85em;
+  box-shadow: 0 4px 20px #0002;
+}
+.tt-interactive .tt-panel:not(:popover-open), .tt-interactive [hidden] { display: none !important; }
+.tt-interactive .tt-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+.tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
+.tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
+.tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
+.tt-interactive .tt-bound select { flex: none; }
+.tt-interactive .tt-bound input { flex: auto; }
+.tt-interactive .tt-bound input[type=number] { width: 9em; }
+.tt-interactive .tt-panel input { min-width: 0; }
+.tt-interactive .tt-panel select { margin-inline-start: auto; }
+.tt-interactive th:has(.tt-grip) { position: relative; }
+.tt-interactive th button.tt-control { border: 0; padding: .1em .23em; }
+.tt-interactive th > button.tt-control:first-of-type:not(.tt-grip) { margin-inline-start: .2em; }
+.tt-interactive th .tt-grip {
+  position: absolute;
+  inset: 12% 0 12% auto;
+  width: .5em;
+  border-radius: 0;
+  border-right: 1px solid var(--tt-ui-border) !important;
+  cursor: col-resize;
+  touch-action: none;
+}
+.tt-interactive .tt-check { width: 1em; }
+@media print {
+  .tt-interactive .tt-bar, .tt-interactive .tt-control, .tt-interactive .tt-panel,
+  .tt-interactive .tt-check { display: none !important; }
+  .tt-interactive .tt-frame { max-height: none !important; overflow: visible; }
+  .tt-interactive .tt-sticky { position: static; }
+}
+</style>
+<script>
+// Enhance the existing table. Rows and cells retain their event handlers,
+// formatting and original coordinates throughout the lifetime of the view.
+(function (table, options) {
+  "use strict";
+  if (!table || table.dataset.interactive) return;
+  const cols = options.columns;
+  const indices = cols.map((_, j) => j);
+  const headings = Array.from(table.tHead.rows);
+  const header = headings.pop();
+  const headers = Array.from(header.cells);
+  const body = table.tBodies[0];
+  const groups = new Set(options.groups);
+  const rows = [];
+  let group = null;
+  const groupRows = new Map();
+  const text = cell => cell.textContent.trim();
+  const labels = headers.map((h, j) => text(h) || "Column " + (j + 1));
+  for (const [i, tr] of Array.from(body.rows).entries()) {
+    if (groups.has(i + 1)) {
+      group = tr;
+      groupRows.set(tr, Array.from(tr.cells));
+      continue;
+    }
+    const cells = Array.from(tr.cells);
+    rows.push({tr, cells, group, id: rows.length, text: cells.map(text)});
+  }
+  const spanners = headings.flatMap(tr => Array.from(tr.cells, cell => {
+    const start = Number(cell.dataset.col) - 1;
+    return {cell, members: indices.slice(start, start + cell.colSpan)};
+  }));
+  const root = table.parentElement;
+  root.classList.add("tt-interactive");
+  table.dataset.interactive = "true";
+
+  function el(tag, parent, content, cls) {
+    const node = document.createElement(tag);
+    if (content != null) node.textContent = content;
+    if (cls) node.className = cls;
+    if (parent) parent.append(node);
+    return node;
+  }
+  function button(parent, label, action, hint = label) {
+    const b = el("button", parent, label, "tt-control");
+    b.type = "button";
+    b.title = hint;
+    b.setAttribute("aria-label", hint);
+    b.addEventListener("click", action);
+    return b;
+  }
+  function input(parent, type, label, action) {
+    const field = el("input", parent, null, "tt-control");
+    field.type = type;
+    field.setAttribute("aria-label", label);
+    field.addEventListener("input", action);
+    return field;
+  }
+  const toolbar = el("div", root, null, "tt-bar");
+  const tags = el("div", root, null, "tt-bar");
+  const frame = el("div", root, null, "tt-frame");
+  frame.append(table);
+  if (options.height) frame.style.maxHeight = options.height;
+  if (options.sticky) {
+    table.tHead.classList.add("tt-sticky");
+    if (!options.height) frame.classList.add("tt-page-scroll");
+  }
+  const footer = el("div", root, null, "tt-bar");
+  const status = el("span", footer);
+  status.setAttribute("role", "status");
+  const pager = el("div", footer, null, "tt-pager");
+  const selected = new Set();
+  const searchCols = indices.filter(j => cols[j].search);
+  const spanCols = indices.filter(j => cols[j].span);
+  const filterFields = [];
+  const toggles = [];
+  const checks = [];
+  const sortButtons = [];
+  let matching = [];
+  let printing = false;
+  let page = 0;
+  // Keep intrinsic column widths stable when a page contains shorter values.
+  let initialWidths = [];
+  let search, selectAll, clearSelection;
+
+  function canMove(from, to) {
+    if (!cols[from]?.reorder || !cols[to]?.reorder) return false;
+    return spanners.every(s => s.members.includes(from) === s.members.includes(to));
+  }
+  function defaults() {
+    return {order: indices.slice(), hidden: [], widths: {}, sort: [], filters: {},
+      search: "", size: options.sizes[0] || 0};
+  }
+  // Storage is optional, including on file: URLs and in private browsing.
+  const scope = options.persist === true ?
+    document.querySelectorAll("table[data-interactive]").length : options.persist;
+  const key = "tinytable:" + location.pathname + ":" + scope;
+  const schema = JSON.stringify([labels, options.sizes, cols.map(c =>
+    [c.type, c.sort, c.filter, c.resize, c.reorder, c.hide, c.search, !!c.raw])]);
+  function restore() {
+    if (options.persist) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved?.schema === schema) {
+          const s = saved.state;
+          if (s.order.length === cols.length && indices.every(j => s.order.includes(j) &&
+              (s.order[j] === j || canMove(j, s.order[j]))) &&
+              s.hidden.every(j => cols[j].hide) && s.hidden.length < cols.length &&
+              s.sort.every(k => cols[k.j].sort) && typeof s.search === "string" &&
+              (!s.size || options.sizes.includes(s.size))) return s;
+        }
+      } catch (_) { /* Ignore unavailable or obsolete preferences. */ }
+    }
+    return defaults();
+  }
+  let state = restore();
+  function save() {
+    if (!options.persist) return;
+    try { localStorage.setItem(key, JSON.stringify({schema, state})); } catch (_) {}
+  }
+
+  // Popovers stay outside the scrolling area and are dismissed by Escape.
+  function menu(parent, label, title, build) {
+    const panel = el("div", root, null, "tt-panel");
+    panel.setAttribute("popover", "auto");
+    panel.setAttribute("role", "group");
+    panel.setAttribute("aria-label", title);
+    const trigger = button(parent, label, () => {
+      if (panel.matches(":popover-open")) return panel.hidePopover();
+      panel.showPopover();
+      const box = trigger.getBoundingClientRect();
+      panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
+      panel.style.top = Math.max(4, Math.min(box.bottom + 4, innerHeight - panel.offsetHeight - 8)) + "px";
+      panel.querySelector("input,select")?.focus();
+    }, title);
+    trigger.setAttribute("aria-expanded", "false");
+    panel.addEventListener("toggle", e => trigger.setAttribute("aria-expanded", String(e.newState === "open")));
+    panel.addEventListener("keydown", e => {
+      if (e.key === "Escape") trigger.focus();
+    });
+    const heading = el("div", panel, null, "tt-panel-heading");
+    el("strong", heading, title);
+    build(panel, heading);
+    return trigger;
+  }
+
+  if (searchCols.length) {
+    const box = el("div", toolbar, null, "tt-search");
+    search = input(box, "search", "Search table", () => {
+      state.search = search.value;
+      update();
+    });
+    search.placeholder = "Search";
+    search.value = state.search;
+    const clear = button(box, "×", () => {
+      search.value = state.search = "";
+      search.focus();
+      update();
+    }, "Clear search");
+    search.addEventListener("keydown", e => {
+      if (e.key === "Escape" && search.value) {
+        e.preventDefault();
+        clear.click();
+      }
+    });
+  }
+  if (cols.some(c => c.hide)) {
+    menu(toolbar, "Columns", "Visible columns", panel => {
+      for (const j of indices) {
+        if (!cols[j].hide) continue;
+        const label = el("label", panel);
+        toggles[j] = input(label, "checkbox", labels[j], () => {
+          state.hidden = indices.filter(i => toggles[i] && !toggles[i].checked);
+          layout();
+          render();
+        });
+        label.append(labels[j]);
+      }
+    });
+  }
+
+  // Work exclusively with the visible text unless the author opted into raw keys.
+  const value = (row, j) => cols[j].raw?.[row.id] ?? row.text[j];
+  const lower = str => str.toLocaleLowerCase();
+  function typed(s, type, integer64) {
+    if (type === "range") {
+      if (integer64 && /^[+-]?\d+$/.test(s)) return BigInt(s);
+      return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? Number(s) : null;
+    }
+    if (type === "datetime") {
+      const m = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)(:\d\d)?(\.\d+)?$/.exec(s);
+      if (!m) return null;
+      return m[1] + "T" + m[2] + (m[3] || ":00") + (m[4] || ".").padEnd(7, "0");
+    }
+    if (type === "date") return /^\d{4}-\d\d-\d\d$/.test(s) ? s : null;
+    if (type === "boolean") return /^(true|false)$/i.test(s) ? lower(s) : null;
+    return s;
+  }
+  function filterColumn(j) {
+    const col = cols[j];
+    const missing = new Set(col.missing);
+    const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
+    let type = col.filter;
+    if (type === "auto") {
+      type = col.type === "integer64" ? "range" : col.type;
+      if (type === "text" && new Set(values).size <= 10) type = "select";
+      if (values.some(v => v !== null && typed(v, type, false) === null)) type = "text";
+    }
+    const parse = v => typed(v, type, col.type === "integer64");
+    const keys = values.map(v => v === null ? null : parse(v));
+    const fields = [];
+    const current = () => state.filters[j] || {};
+    function change(name, v) {
+      const f = current();
+      if (!v || !v.length) delete f[name];
+      else f[name] = v;
+      if (Object.keys(f).length) state.filters[j] = f;
+      else delete state.filters[j];
+      update();
+    }
+    function clear() {
+      delete state.filters[j];
+      sync();
+    }
+    function sync() { fields.forEach(fn => fn(current())); }
+    let reset;
+    const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      reset = button(heading, "↺", () => {
+        clear();
+        update();
+        panel.querySelector("input,select")?.focus();
+      }, "Clear filter");
+      function choices(name, items, parent = el("label", panel, name)) {
+        const box = el("select", parent, null, "tt-control");
+        box.setAttribute("aria-label", name);
+        items.forEach(([v, title, description]) => {
+          const option = el("option", box, title);
+          option.value = v;
+          if (description) option.setAttribute("aria-label", description);
+        });
+        box.onchange = () => change(name, box.value);
+        fields.push(f => { box.value = f[name] || ""; });
+      }
+      if (type === "select") {
+        const boxes = [];
+        for (const v of new Set(keys)) {
+          if (v === null) continue;
+          const label = el("label", panel);
+          const box = input(label, "checkbox", v, () =>
+            change("values", boxes.filter(b => b.checked).map(b => b.value)));
+          box.value = v;
+          boxes.push(box);
+          label.append(v || "(blank)");
+        }
+        fields.push(f => boxes.forEach(b => { b.checked = !!f.values?.includes(b.value); }));
+      } else if (type === "boolean") {
+        choices("Value", [["", "All"], ["true", "True"], ["false", "False"]]);
+      } else {
+        const textFilter = type === "text";
+        const kind = type === "range" ? "number" : type === "datetime" ? "datetime-local" : type;
+        for (const name of textFilter ? ["Contains"] : ["Minimum", "Maximum"]) {
+          const row = textFilter ? el("label", panel, name) : el("div", panel, null, "tt-bound");
+          const min = name === "Minimum";
+          if (!textFilter) {
+            choices(name + " comparison", min
+              ? [["", "≥", "Greater than or equal to"], ["strict", ">", "Greater than"]]
+              : [["", "≤", "Less than or equal to"], ["strict", "<", "Less than"]], row);
+          }
+          const field = input(row, kind, name + " " + labels[j], () => change(name, field.value));
+          if (kind === "number") field.placeholder = min ? "Min" : "Max";
+          if (kind === "number" || kind === "datetime-local") field.step = "any";
+          fields.push(f => { field.value = f[name] || ""; });
+        }
+      }
+      if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
+        ["exclude", "Exclude missing"], ["include", "Include missing"]]);
+    });
+    sync();
+    filterFields[j] = {trigger, reset, clear, matches(row) {
+      const f = current();
+      const k = keys[row.id];
+      if (f.Missing === "only") return k === null;
+      if (k === null) return f.Missing === "include";
+      if (f.Contains && !lower(k).includes(lower(f.Contains))) return false;
+      if (f.values && !f.values.includes(k)) return false;
+      if (f.Value && k !== f.Value) return false;
+      if (f.Minimum && (f["Minimum comparison"] ? k <= parse(f.Minimum) : k < parse(f.Minimum))) return false;
+      if (f.Maximum && (f["Maximum comparison"] ? k >= parse(f.Maximum) : k > parse(f.Maximum))) return false;
+      return true;
+    }};
+  }
+
+  function sortBy(j, multi) {
+    const previous = state.sort.find(k => k.j === j);
+    if (!multi) state.sort = [];
+    if (!previous) state.sort.push({j, dir: 1});
+    else if (previous.dir === 1) {
+      previous.dir = -1;
+      if (!multi) state.sort.push(previous);
+    } else state.sort = state.sort.filter(k => k.j !== j);
+    update();
+  }
+  function compare(a, b) {
+    for (const {j, dir} of state.sort) {
+      const x = cols[j].ranks[a.id], y = cols[j].ranks[b.id];
+      if (x === y) continue;
+      if (x === null) return 1;
+      if (y === null) return -1;
+      return (x - y) * dir;
+    }
+    return a.id - b.id;
+  }
+  function update() {
+    page = 0;
+    const query = lower(state.search.trim());
+    const active = indices.filter(j => filterFields[j] && state.filters[j]);
+    tags.replaceChildren();
+    filterFields.forEach(({trigger, reset}, j) => {
+      const enabled = active.includes(j);
+      trigger.classList.toggle("tt-active", enabled);
+      reset.disabled = !enabled;
+    });
+    function removeFilters(columns) {
+      columns.forEach(j => filterFields[j].clear());
+      update();
+    }
+    active.forEach(j => button(tags, labels[j] + " ×", () => removeFilters([j]), "Clear filter " + labels[j]));
+    if (active.length > 1) button(tags, "Clear filters", () => removeFilters(active));
+    sortButtons.forEach((b, j) => {
+      const pos = state.sort.findIndex(k => k.j === j);
+      const asc = state.sort[pos]?.dir === 1;
+      b.textContent = pos < 0 ? "↕" : (asc ? "↑" : "↓") + (state.sort.length > 1 ? pos + 1 : "");
+      if (pos === 0) headers[j].setAttribute("aria-sort", asc ? "ascending" : "descending");
+      else headers[j].removeAttribute("aria-sort");
+    });
+    const buckets = new Map();
+    for (const row of rows) {
+      if (query && !searchCols.some(j => lower(row.text[j]).includes(query) ||
+          lower(value(row, j)).includes(query))) continue;
+      if (!active.every(j => filterFields[j].matches(row))) continue;
+      if (!buckets.has(row.group)) buckets.set(row.group, []);
+      buckets.get(row.group).push(row);
+    }
+    matching = [];
+    for (const bucket of buckets.values()) {
+      if (state.sort.length) bucket.sort(compare);
+      for (const row of bucket) matching.push(row);
+    }
+    render();
+  }
+
+  function move(from, to) {
+    if (from === to || !canMove(from, to)) return;
+    const order = state.order;
+    // Only move eligible columns. Fixed columns keep their original slots.
+    const movable = order.filter(j => canMove(from, j));
+    const target = movable.indexOf(to);
+    movable.splice(movable.indexOf(from), 1);
+    movable.splice(target, 0, from);
+    state.order = order.map(j => canMove(from, j) ? movable.shift() : j);
+    layout();
+    render();
+    headers[from].focus();
+  }
+  function resize(j, width) {
+    width = Math.max(48, Math.round(width));
+    state.widths[j] = width;
+    headers[j].style.minWidth = width + "px";
+    headers[j].style.width = width + "px";
+    save();
+  }
+  let dragged, dropTarget;
+  const marker = el("div", null, null, "tt-drop-marker");
+  function clearTarget() {
+    marker.remove();
+    dropTarget = undefined;
+  }
+  function endDrag() {
+    clearTarget();
+    dragged = undefined;
+  }
+  headers.forEach((h, j) => {
+    const col = cols[j];
+    if (col.sort) {
+      sortButtons[j] = button(h, "↕", e => sortBy(j, e.shiftKey), "Sort by " + labels[j]);
+      h.addEventListener("click", e => {
+        if (!e.target.closest("button,input,a,select")) sortBy(j, e.shiftKey);
+      });
+      h.classList.add("tt-sortable");
+    }
+    if (col.filter) filterColumn(j);
+    if (col.reorder) {
+      h.draggable = true;
+      h.tabIndex = 0;
+      h.title = "Drag or press Alt + Left/Right to move";
+      h.addEventListener("dragstart", e => {
+        dragged = j;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", labels[j]);
+      });
+      h.addEventListener("dragend", endDrag);
+      h.addEventListener("dragover", e => {
+        if (dragged === j || !canMove(dragged, j)) return clearTarget();
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        dropTarget = j;
+        // move() fills the target slot, on the edge away from the source.
+        const box = h.getBoundingClientRect();
+        const edge = headers[dragged].getBoundingClientRect().left < box.left ? box.right : box.left;
+        const bounds = frame.getBoundingClientRect();
+        const x = edge - bounds.left + frame.scrollLeft;
+        marker.style.left = Math.max(2, Math.min(x, frame.scrollWidth - 2)) + "px";
+        marker.style.top = box.top - bounds.top + frame.scrollTop + "px";
+        marker.style.height = table.getBoundingClientRect().bottom - box.top + "px";
+        if (!marker.parentNode) frame.append(marker);
+      });
+      h.addEventListener("dragleave", e => {
+        if (dropTarget === j && !h.contains(e.relatedTarget)) clearTarget();
+      });
+      h.addEventListener("drop", e => {
+        e.preventDefault();
+        const from = dragged;
+        endDrag();
+        move(from, j);
+      });
+      h.addEventListener("keydown", e => {
+        if (!e.altKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        const allowed = visible().filter(k => canMove(j, k));
+        move(j, allowed[allowed.indexOf(j) + (e.key === "ArrowLeft" ? -1 : 1)]);
+      });
+    }
+    if (col.resize) {
+      const grip = button(h, "", () => {}, "Resize " + labels[j]);
+      grip.classList.add("tt-grip");
+      grip.title = "Drag or use Left/Right to resize";
+      grip.onkeydown = e => {
+        if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        resize(j, h.offsetWidth + (e.key === "ArrowLeft" ? -10 : 10));
+      };
+      grip.onpointerdown = e => {
+        e.preventDefault();
+        const start = e.clientX, width = h.offsetWidth;
+        grip.setPointerCapture(e.pointerId);
+        grip.onpointermove = ev => resize(j, width + ev.clientX - start);
+        grip.onlostpointercapture = () => { grip.onpointermove = null; };
+      };
+    }
+  });
+  function visible() { return state.order.filter(j => !state.hidden.includes(j)); }
+  function layout() {
+    const shown = visible();
+    for (const j of state.order) {
+      const hidden = !shown.includes(j);
+      const h = headers[j];
+      h.hidden = hidden;
+      if (toggles[j]) {
+        toggles[j].checked = !hidden;
+        toggles[j].disabled = !hidden && shown.length === 1;
+      }
+      if (state.widths[j]) h.style.width = h.style.minWidth = state.widths[j] + "px";
+      else {
+        h.style.removeProperty("width");
+        h.style.minWidth = initialWidths[j] ? initialWidths[j] + "px" : "";
+      }
+      header.append(h);
+      for (const row of rows) {
+        row.cells[j].hidden = hidden;
+        row.tr.append(row.cells[j]);
+      }
+    }
+    for (const {cell, members} of spanners) {
+      const count = members.filter(j => shown.includes(j)).length;
+      cell.hidden = count === 0;
+      cell.colSpan = Math.max(1, count);
+    }
+    for (const [tr, cells] of groupRows) {
+      if (cells.length === 1) cells[0].colSpan = shown.length + Number(!!options.select);
+      else {
+        if (options.select && tr.cells.length === cells.length) tr.insertCell(0).className = "tt-check";
+        for (const j of state.order) {
+          cells[j].hidden = !shown.includes(j);
+          tr.append(cells[j]);
+        }
+      }
+    }
+    if (table.tFoot) {
+      for (const tr of table.tFoot.rows) tr.cells[0].colSpan = shown.length + Number(!!options.select);
+    }
+  }
+
+  function selectionChanged() {
+    syncSelection();
+    table.dispatchEvent(new CustomEvent("tinytable:selection", {
+      bubbles: true, detail: {rows: Array.from(selected, id => id + 1)}
+    }));
+  }
+  function syncSelection() {
+    if (!options.select) return;
+    for (const row of rows) {
+      checks[row.id].checked = selected.has(row.id);
+      row.tr.classList.toggle("tt-selected", selected.has(row.id));
+    }
+    if (selectAll) {
+      const count = matching.filter(row => selected.has(row.id)).length;
+      selectAll.checked = !!count && count === matching.length;
+      selectAll.indeterminate = count > 0 && count < matching.length;
+      selectAll.disabled = !matching.length;
+    }
+    clearSelection.hidden = !selected.size;
+    clearSelection.textContent = "Clear selection (" + selected.size + ")";
+  }
+  if (options.select) {
+    const first = document.createElement("th");
+    table.tHead.rows[0].prepend(first);
+    first.scope = "col";
+    first.setAttribute("aria-label", "Row selection");
+    first.rowSpan = headings.length + 1;
+    first.className = "tt-check";
+    const multiple = options.select === "multiple";
+    if (multiple) {
+      selectAll = input(first, "checkbox", "Select all matching rows", () => {
+        for (const row of matching) {
+          if (selectAll.checked) selected.add(row.id);
+          else selected.delete(row.id);
+        }
+        selectionChanged();
+      });
+    }
+    clearSelection = button(toolbar, "Clear selection", () => { selected.clear(); selectionChanged(); });
+    for (const row of rows) {
+      const cell = row.tr.insertCell(0);
+      cell.className = "tt-check";
+      const toggle = () => {
+        const wasSelected = selected.has(row.id);
+        if (!multiple) selected.clear();
+        if (wasSelected) selected.delete(row.id);
+        else selected.add(row.id);
+        selectionChanged();
+      };
+      checks[row.id] = input(cell, "checkbox", "Select row " + (row.id + 1), toggle);
+      row.tr.addEventListener("click", e => {
+        if (!e.target.closest("input,button,a,summary,select,textarea,label") &&
+            !window.getSelection()?.toString()) toggle();
+      });
+    }
+  }
+
+  const sizes = options.sizes;
+  if (sizes.length > 1) {
+    const label = el("label", footer, "Rows per page ");
+    const box = el("select", label, null, "tt-control");
+    for (const size of sizes.slice().sort((a,b) => a-b)) el("option", box, size);
+    box.value = state.size;
+    box.onchange = () => { state.size = Number(box.value); page = 0; render(); };
+    box.classList.add("tt-size");
+    footer.append(pager);
+  }
+  const firstPage = button(pager, "«", () => { page = 0; render(); }, "First page");
+  const prevPage = button(pager, "‹", () => { page--; render(); }, "Previous page");
+  const pageInfo = el("span", pager);
+  const nextPage = button(pager, "›", () => { page++; render(); }, "Next page");
+  const lastPage = button(pager, "»", () => { page = Math.ceil(matching.length / state.size) - 1; render(); }, "Last page");
+
+  function render() {
+    const count = matching.length;
+    const size = printing ? 0 : state.size;
+    const start = size * page;
+    const end = size ? Math.min(start + size, count) : count;
+    const pages = size ? Math.ceil(count / size) : 1;
+    pager.hidden = pages < 2;
+    firstPage.disabled = prevPage.disabled = page === 0;
+    nextPage.disabled = lastPage.disabled = page >= pages - 1;
+    pageInfo.textContent = (page + 1) + " / " + pages;
+    status.textContent = count ? (start + 1) + "–" + end + " of " + count +
+      (count < rows.length ? " matching (of " + rows.length + ")" : " rows") : "No matching rows";
+    const fragment = document.createDocumentFragment();
+    let previous;
+    const anchors = new Map();
+    for (const row of matching.slice(start, end)) {
+      if (row.group && row.group !== previous?.group) fragment.append(row.group);
+      for (const j of spanCols) {
+        const cell = row.cells[j], keys = cols[j].span;
+        const merge = previous && previous.group === row.group &&
+          keys[row.id] != null && keys[row.id] === keys[previous.id];
+        cell.hidden = merge || state.hidden.includes(j);
+        cell.rowSpan = 1;
+        if (merge) anchors.get(j).rowSpan++;
+        else anchors.set(j, cell);
+      }
+      fragment.append(row.tr);
+      previous = row;
+    }
+    body.replaceChildren(fragment);
+    syncSelection();
+    save();
+  }
+
+  function exportText(sep) {
+    const shown = visible();
+    const data = [labels];
+    for (const row of matching) {
+      if (!selected.size || selected.has(row.id)) data.push(row.text);
+    }
+    function quote(s) {
+      // Keep spreadsheet applications from interpreting text as a formula.
+      if (/^[=+@-]/.test(s) && !Number.isFinite(Number(s))) s = "'" + s;
+      return s.includes(sep) || /["\r\n]/.test(s) ? '"' + s.replaceAll('"', '""') + '"' : s;
+    }
+    return data.map(row => shown.map(j => quote(row[j])).join(sep)).join("\r\n");
+  }
+  if (options.csv) button(toolbar, "CSV", () => {
+    const url = URL.createObjectURL(new Blob([exportText(",")], {type: "text/csv;charset=utf-8"}));
+    const link = el("a");
+    link.href = url;
+    link.download = "table.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, "Download CSV");
+  if (options.clipboard) button(toolbar, "Copy", async () => {
+    try {
+      await navigator.clipboard.writeText(exportText("\t"));
+      status.textContent = "Copied to clipboard";
+    } catch (_) { status.textContent = "Clipboard unavailable. Check browser permissions."; }
+  }, "Copy to clipboard");
+  if (options.reset) button(toolbar, "↺", () => {
+    state = defaults();
+    if (search) search.value = "";
+    const size = footer.querySelector(".tt-size");
+    if (size) size.value = state.size;
+    selected.clear();
+    filterFields.forEach(f => f.clear());
+    layout();
+    update();
+    if (options.select) selectionChanged();
+  }, "Reset");
+  window.addEventListener("beforeprint", () => { printing = true; render(); });
+  window.addEventListener("afterprint", () => { printing = false; render(); });
+  if (options.sizes.length && table.style.width === "auto") {
+    initialWidths = headers.map(h => h.getBoundingClientRect().width);
+    headers.forEach(h => { h.style.boxSizing = "border-box"; });
+  }
+  layout();
+  update();
+})
+(document.getElementById('tinytable_qekjdz19ti1kdqdaq1qz'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":true,"height":"20rem","persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"range","type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"select","type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
+</script>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+</div>
+<p>Select 4 in the <code>cyl</code> filter and set the minimum <code>mpg</code> to 30. Four cars match. Click ↺ in a filter menu to clear just that column.</p>
+<section id="raw-vs.-formatted" class="level3">
+<h3 class="anchored" data-anchor-id="raw-vs.-formatted">Raw vs.&nbsp;Formatted</h3>
+<p>Two p-values round to 0.05. We use <code>style_tt()</code> to highlight the one below 0.05.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Term =</span> <span class="fu">c</span>(<span class="st">"Income"</span>, <span class="st">"Age"</span>, <span class="st">"Education"</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">p =</span> <span class="fu">c</span>(<span class="fl">0.051</span>, <span class="fl">0.049</span>, <span class="fl">0.200</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(results) <span class="sc">|&gt;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">format_tt</span>(<span class="at">j =</span> <span class="st">"p"</span>, <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">num_fmt =</span> <span class="st">"decimal"</span>, <span class="at">num_zero =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">style_tt</span>(<span class="at">j =</span> <span class="st">"p"</span>, <span class="at">bold =</span> <span class="cf">function</span>(x) x <span class="sc">&lt;</span> <span class="fl">0.05</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">interactive_tt</span>(<span class="at">filter =</span> <span class="st">"p"</span>, <span class="at">raw =</span> <span class="st">"p"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
+    <script>
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_almkajlpxj87h5hojpgj");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
+    <style>
+    #tinytable_almkajlpxj87h5hojpgj td.tt-s1, #tinytable_almkajlpxj87h5hojpgj th.tt-s1 { position: relative; font-weight: bold }
+    #tinytable_almkajlpxj87h5hojpgj td.tinytable_css_2, #tinytable_almkajlpxj87h5hojpgj th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    </style>
+    <div class="container">
+      <table class="tinytable" id="tinytable_almkajlpxj87h5hojpgj" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -2268,7 +3107,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </table>
     </div>
     <style>
-#tinytable_ni67a8xx21f3ybyhwa71 > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_almkajlpxj87h5hojpgj > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -2353,6 +3192,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   box-shadow: 0 4px 20px #0002;
 }
 .tt-interactive .tt-panel:not(:popover-open), .tt-interactive [hidden] { display: none !important; }
+.tt-interactive .tt-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+.tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
+.tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
 .tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
 .tt-interactive .tt-bound select { flex: none; }
 .tt-interactive .tt-bound input { flex: auto; }
@@ -2511,15 +3353,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       const box = trigger.getBoundingClientRect();
       panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
       panel.style.top = Math.max(4, Math.min(box.bottom + 4, innerHeight - panel.offsetHeight - 8)) + "px";
-      panel.querySelector("input,select,button")?.focus();
+      panel.querySelector("input,select")?.focus();
     }, title);
     trigger.setAttribute("aria-expanded", "false");
     panel.addEventListener("toggle", e => trigger.setAttribute("aria-expanded", String(e.newState === "open")));
     panel.addEventListener("keydown", e => {
       if (e.key === "Escape") trigger.focus();
     });
-    el("strong", panel, title);
-    build(panel);
+    const heading = el("div", panel, null, "tt-panel-heading");
+    el("strong", heading, title);
+    build(panel, heading);
     return trigger;
   }
 
@@ -2602,7 +3445,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       sync();
     }
     function sync() { fields.forEach(fn => fn(current())); }
-    const trigger = menu(headers[j], "▽", "Filter " + labels[j], panel => {
+    let reset;
+    const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      reset = button(heading, "↺", () => {
+        clear();
+        update();
+        panel.querySelector("input,select")?.focus();
+      }, "Clear filter");
       function choices(name, items, parent = el("label", panel, name)) {
         const box = el("select", parent, null, "tt-control");
         box.setAttribute("aria-label", name);
@@ -2647,10 +3496,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
       if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
         ["exclude", "Exclude missing"], ["include", "Include missing"]]);
-      button(panel, "Clear filter", () => { clear(); update(); });
     });
     sync();
-    filterFields[j] = {trigger, clear, matches(row) {
+    filterFields[j] = {trigger, reset, clear, matches(row) {
       const f = current();
       const k = keys[row.id];
       if (f.Missing === "only") return k === null;
@@ -2689,7 +3537,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const query = lower(state.search.trim());
     const active = indices.filter(j => filterFields[j] && state.filters[j]);
     tags.replaceChildren();
-    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", active.includes(j)));
+    filterFields.forEach(({trigger, reset}, j) => {
+      const enabled = active.includes(j);
+      trigger.classList.toggle("tt-active", enabled);
+      reset.disabled = !enabled;
+    });
     function removeFilters(columns) {
       columns.forEach(j => filterFields[j].clear());
       update();
@@ -3015,50 +3867,51 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_ni67a8xx21f3ybyhwa71'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[3,1,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"range","ranks":[2,1,3],"missing":[],"raw":["0.051","0.049","0.2"]}]});
+(document.getElementById('tinytable_almkajlpxj87h5hojpgj'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[3,1,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"range","ranks":[2,1,3],"missing":[],"raw":["0.051","0.049","0.2"]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>
 </div>
 <p>Open the filter on <code>p</code>. Choose <code>&lt;</code> and enter <code>0.05</code> in the <strong>Max</strong> field. Only Age remains.</p>
 <ul>
-<li><code>filter = "p"</code> adds a filter to the <code>p</code> column. By default, it compares the displayed values. Neither displayed value of 0.05 is below 0.05.</li>
-<li><code>raw = "p"</code> makes the filter compare the original values instead. Age passes because its p-value is 0.049.</li>
+<li><code>filter = "p"</code> adds a filter to the <code>p</code> column. By default, it compares the formatted values, so neither 0.05 would pass.</li>
+<li><code>raw = "p"</code> makes the filter compare the original values. Age passes because its p-value is 0.049.</li>
 </ul>
 <p><code>raw</code> also lets readers search for the original values. Anyone with the HTML file can read them. Sorting uses ranks and works without <code>raw</code>.</p>
+</section>
 </section>
 <section id="select-and-export" class="level2">
 <h2 class="anchored" data-anchor-id="select-and-export">Select and export</h2>
 <p>Select a few cars, then click <strong>Copy</strong> to paste the results into a spreadsheet or <strong>CSV</strong> to download them. With no selection, both buttons export all matching rows across all pages.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cars <span class="ot">&lt;-</span> tab <span class="sc">|&gt;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">interactive_tt</span>(</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">select =</span> <span class="st">"multiple"</span>,</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">export =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">hide =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">5</span>,</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">reorder =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">resize =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">sticky =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">height =</span> <span class="st">"20rem"</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>cars</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cars <span class="ot">&lt;-</span> tab <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">interactive_tt</span>(</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">select =</span> <span class="st">"multiple"</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">export =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">hide =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">5</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">reorder =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">resize =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">sticky =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">height =</span> <span class="st">"20rem"</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>cars</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_j253lu6j58y2jxlcr5fa");
+        window.TinyTableRules.tables.add("tinytable_jdd5aerehkn760kru7d3");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_j253lu6j58y2jxlcr5fa td.tinytable_css_1, #tinytable_j253lu6j58y2jxlcr5fa th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_jdd5aerehkn760kru7d3 td.tinytable_css_1, #tinytable_jdd5aerehkn760kru7d3 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_j253lu6j58y2jxlcr5fa" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_jdd5aerehkn760kru7d3" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -3107,7 +3960,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </table>
     </div>
     <style>
-#tinytable_j253lu6j58y2jxlcr5fa > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_jdd5aerehkn760kru7d3 > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -3192,6 +4045,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   box-shadow: 0 4px 20px #0002;
 }
 .tt-interactive .tt-panel:not(:popover-open), .tt-interactive [hidden] { display: none !important; }
+.tt-interactive .tt-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+.tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
+.tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
 .tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
 .tt-interactive .tt-bound select { flex: none; }
 .tt-interactive .tt-bound input { flex: auto; }
@@ -3350,15 +4206,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       const box = trigger.getBoundingClientRect();
       panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
       panel.style.top = Math.max(4, Math.min(box.bottom + 4, innerHeight - panel.offsetHeight - 8)) + "px";
-      panel.querySelector("input,select,button")?.focus();
+      panel.querySelector("input,select")?.focus();
     }, title);
     trigger.setAttribute("aria-expanded", "false");
     panel.addEventListener("toggle", e => trigger.setAttribute("aria-expanded", String(e.newState === "open")));
     panel.addEventListener("keydown", e => {
       if (e.key === "Escape") trigger.focus();
     });
-    el("strong", panel, title);
-    build(panel);
+    const heading = el("div", panel, null, "tt-panel-heading");
+    el("strong", heading, title);
+    build(panel, heading);
     return trigger;
   }
 
@@ -3441,7 +4298,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       sync();
     }
     function sync() { fields.forEach(fn => fn(current())); }
-    const trigger = menu(headers[j], "▽", "Filter " + labels[j], panel => {
+    let reset;
+    const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      reset = button(heading, "↺", () => {
+        clear();
+        update();
+        panel.querySelector("input,select")?.focus();
+      }, "Clear filter");
       function choices(name, items, parent = el("label", panel, name)) {
         const box = el("select", parent, null, "tt-control");
         box.setAttribute("aria-label", name);
@@ -3486,10 +4349,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
       if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
         ["exclude", "Exclude missing"], ["include", "Include missing"]]);
-      button(panel, "Clear filter", () => { clear(); update(); });
     });
     sync();
-    filterFields[j] = {trigger, clear, matches(row) {
+    filterFields[j] = {trigger, reset, clear, matches(row) {
       const f = current();
       const k = keys[row.id];
       if (f.Missing === "only") return k === null;
@@ -3528,7 +4390,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     const query = lower(state.search.trim());
     const active = indices.filter(j => filterFields[j] && state.filters[j]);
     tags.replaceChildren();
-    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", active.includes(j)));
+    filterFields.forEach(({trigger, reset}, j) => {
+      const enabled = active.includes(j);
+      trigger.classList.toggle("tt-active", enabled);
+      reset.disabled = !enabled;
+    });
     function removeFilters(columns) {
       columns.forEach(j => filterFields[j].clear());
       update();
@@ -3854,7 +4720,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_j253lu6j58y2jxlcr5fa'),{"csv":true,"clipboard":true,"reset":true,"select":"multiple","sticky":true,"height":"20rem","persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":true,"hide":false,"reorder":true,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
+(document.getElementById('tinytable_jdd5aerehkn760kru7d3'),{"csv":true,"clipboard":true,"reset":true,"select":"multiple","sticky":true,"height":"20rem","persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":true,"hide":false,"reorder":true,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>
@@ -3865,9 +4731,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="save">Save</h2>
 <p>To share a table that works offline, embed the styles and scripts in the HTML file.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cars <span class="sc">|&gt;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_html</span>(<span class="at">portable =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">save_tt</span>(<span class="st">"cars.html"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>cars <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_html</span>(<span class="at">portable =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">save_tt</span>(<span class="st">"cars.html"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 
 

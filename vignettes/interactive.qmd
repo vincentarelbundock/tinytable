@@ -6,30 +6,41 @@ Use `interactive_tt()` to add sorting and search to an HTML table. In Quarto, th
 library(tinytable)
 
 dat <- mtcars[, c("mpg", "cyl", "hp", "wt")]
-tab <- tt(dat, rownames = TRUE)
 
-tab |> interactive_tt(pagination = 5)
+tt(head(dat), rownames = TRUE) |> interactive_tt()
 ```
 
 Click `mpg` to sort, again to reverse the order, and a third time to restore the original order. Shift-click another column to break ties.
 
-Type `Mazda` in the search box to find both cars, even if they appear on different pages.
+Type `Mazda` in the search box to find both cars.
 
-## Filters and pagination
+## Pagination
 
-Use `filter = TRUE` to add a filter to each column, or specify the type of filter by column. Below, select 4 cylinders and set the minimum fuel economy to 30 mpg.
+Use `pagination = 5` to show 5 rows per page. Supply a vector to let readers choose the page size. The first value is the default.
+
+```{r}
+tab <- tt(dat, rownames = TRUE)
+tab |> interactive_tt(pagination = c(5, 10, 20))
+```
+
+Search and sorting apply to all pages.
+
+## Filters
+
+Use `filter = TRUE` to add a filter to every column, or specify the filter type for individual columns.
 
 ```{r}
 tab |>
   interactive_tt(
     filter = list(cyl = "select", mpg = "range"),
-    pagination = c(5, 10, 20)
+    height = "20rem",
+    sticky = TRUE
   )
 ```
 
-The table opens with 5 rows per page. Use the menu below it to switch to 10 or 20.
+Select 4 in the `cyl` filter and set the minimum `mpg` to 30. Four cars match. Click ↺ in a filter menu to clear just that column.
 
-## Rounded numbers
+### Raw vs. Formatted
 
 Two p-values round to 0.05. We use `style_tt()` to highlight the one below 0.05.
 
@@ -47,8 +58,8 @@ tt(results) |>
 
 Open the filter on `p`. Choose `<` and enter `0.05` in the **Max** field. Only Age remains.
 
-* `filter = "p"` adds a filter to the `p` column. By default, it compares the displayed values. Neither displayed value of 0.05 is below 0.05.
-* `raw = "p"` makes the filter compare the original values instead. Age passes because its p-value is 0.049.
+* `filter = "p"` adds a filter to the `p` column. By default, it compares the formatted values, so neither 0.05 would pass.
+* `raw = "p"` makes the filter compare the original values. Age passes because its p-value is 0.049.
 
 `raw` also lets readers search for the original values. Anyone with the HTML file can read them. Sorting uses ranks and works without `raw`.
 

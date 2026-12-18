@@ -111,6 +111,8 @@ def check_interactive(page, case, scripts):
     click("Clear search")
     panel = page.locator(".tt-panel:popover-open")
     click("Filter p")
+    clear_filter = panel.get_by_label("Clear filter", exact=True)
+    assert clear_filter.is_hidden()
     assert panel.get_by_placeholder("Min").count() == 1
     assert panel.get_by_placeholder("Max").count() == 1
     assert panel.locator(".tt-bound option").all_text_contents() == ["≥", ">", "≤", "<"]
@@ -118,6 +120,11 @@ def check_interactive(page, case, scripts):
     assert ids() == "AB"
     panel.get_by_label("Maximum comparison").select_option("strict")
     assert ids() == "B"
+    assert clear_filter.inner_text() == "↺"
+    clear_filter.click()
+    assert panel.is_visible() and clear_filter.is_hidden()
+    assert field("Maximum p").input_value() == "" and ids() == "AB"
+    field("Maximum p").fill("0.05")
     escape()
     click("Clear filter p")
     click("Filter day")

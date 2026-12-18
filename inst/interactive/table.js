@@ -129,15 +129,16 @@
       const box = trigger.getBoundingClientRect();
       panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
       panel.style.top = Math.max(4, Math.min(box.bottom + 4, innerHeight - panel.offsetHeight - 8)) + "px";
-      panel.querySelector("input,select,button")?.focus();
+      panel.querySelector("input,select")?.focus();
     }, title);
     trigger.setAttribute("aria-expanded", "false");
     panel.addEventListener("toggle", e => trigger.setAttribute("aria-expanded", String(e.newState === "open")));
     panel.addEventListener("keydown", e => {
       if (e.key === "Escape") trigger.focus();
     });
-    el("strong", panel, title);
-    build(panel);
+    const heading = el("div", panel, null, "tt-panel-heading");
+    el("strong", heading, title);
+    build(panel, heading);
     return trigger;
   }
 
@@ -220,7 +221,13 @@
       sync();
     }
     function sync() { fields.forEach(fn => fn(current())); }
-    const trigger = menu(headers[j], "▽", "Filter " + labels[j], panel => {
+    let reset;
+    const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      reset = button(heading, "↺", () => {
+        clear();
+        update();
+        panel.querySelector("input,select")?.focus();
+      }, "Clear filter");
       function choices(name, items, parent = el("label", panel, name)) {
         const box = el("select", parent, null, "tt-control");
         box.setAttribute("aria-label", name);
@@ -265,10 +272,9 @@
       }
       if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
         ["exclude", "Exclude missing"], ["include", "Include missing"]]);
-      button(panel, "Clear filter", () => { clear(); update(); });
     });
     sync();
-    filterFields[j] = {trigger, clear, matches(row) {
+    filterFields[j] = {trigger, reset, clear, matches(row) {
       const f = current();
       const k = keys[row.id];
       if (f.Missing === "only") return k === null;
@@ -307,7 +313,11 @@
     const query = lower(state.search.trim());
     const active = indices.filter(j => filterFields[j] && state.filters[j]);
     tags.replaceChildren();
-    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", active.includes(j)));
+    filterFields.forEach(({trigger, reset}, j) => {
+      const enabled = active.includes(j);
+      trigger.classList.toggle("tt-active", enabled);
+      reset.disabled = !enabled;
+    });
     function removeFilters(columns) {
       columns.forEach(j => filterFields[j].clear());
       update();
