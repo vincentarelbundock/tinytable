@@ -196,12 +196,6 @@ interactive_config <- function(x) {
     }
     col <- lapply(opt[c("sort", "search", "resize", "hide", "reorder", "filter")], `[[`, j)
     col$type <- interactive_type(v)
-    if (isTRUE(opt$lazy)) {
-      col$display <- interactive_array(as.character(x@data_body[[j]]))
-      if (!is.null(opt$classes) && any(nzchar(opt$classes[, j]))) {
-        col$classes <- interactive_array(opt$classes[, j])
-      }
-    }
     if (col$sort) {
       scores <- opt$plots[[as.character(j)]]
       if (is.null(scores)) scores <- v
@@ -211,7 +205,19 @@ interactive_config <- function(x) {
         scores <- as.character(scores)
         ordered <- as.character(ordered)
       }
-      col$ranks <- interactive_array(match(scores, ordered))
+      ranks <- match(scores, ordered)
+      if (isTRUE(opt$lazy) && length(ordered) < length(v) / 2) {
+        # Send ranks once per distinct label only if formatting preserved ties.
+        # For example, two different p-values may both display as "0.05".
+        shown <- as.character(x@data_body[[j]])
+        shown[is.na(shown)] <- "NA"
+        first <- match(shown, shown)
+        keep <- first == seq_along(first)
+        if (identical(ranks, ranks[first]) && sum(keep) < length(v) / 2) {
+          col$labelRanks <- interactive_array(ranks[keep])
+        }
+      }
+      if (is.null(col$labelRanks)) col$ranks <- interactive_array(ranks)
     }
     if (!is.na(col$filter)) {
       col$missing <- interactive_array(which(is.na(v)))

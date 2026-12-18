@@ -33,15 +33,20 @@ def check_interactive(page, case, scripts):
         field("Select row 1").click()
         page.locator('thead th[data-col="1"]').press("Alt+ArrowRight")
         click("Last page")
-        assert rows.last.locator("td[data-col]").all_text_contents() == ["Car 250", "250", "25.00"]
+        assert rows.last.locator("td[data-col]").all_text_contents() == ["Car 250", "250", "25.00", "A"]
         assert rows.last.locator('td[data-col="2"]').evaluate("c => getComputedStyle(c).fontWeight") == "700"
         field("Select row 250").click()
         with page.expect_download() as download:
             click("Download CSV")
         assert download.value.path().read_text().splitlines() == [
-            "label,id,price", "Car 001,1,0.10", "Car 250,250,25.00"]
+            "label,id,price,category", "Car 001,1,0.10,A", "Car 250,250,25.00,A"]
         click("First page")
         assert field("Select row 1").is_checked()
+        click("Reset")
+        click("Sort by category")
+        assert rows.first.locator('td[data-col="1"]').inner_text() == "2"
+        click("Last page")
+        assert rows.last.locator('td[data-col="1"]').inner_text() == "248"
         click("Reset")
         field("Search table").fill("Car 175")
         assert ids() == "175"

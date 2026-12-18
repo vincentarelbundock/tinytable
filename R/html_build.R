@@ -193,7 +193,8 @@ setMethod(
     opt <- x@html_interactive
     if (length(opt) && !isFALSE(opt$pagination) && length(i_idx) >= 100L &&
         min(opt$pagination) < length(i_idx) && !length(x@group_index_i) &&
-        !mathjax && quartoprocessing && !any(grepl("[<&]", cell_values)) &&
+        !mathjax && quartoprocessing && !any(grepl("[<&\r]", cell_values)) &&
+        !anyNA(attrs) && !any(grepl("span=", attrs, fixed = TRUE)) &&
         !any(grepl("</?(noscript|template)", template, ignore.case = TRUE))) {
       start <- grep("^      <table class=", template)
       end <- which(template == "      </table>")
@@ -207,14 +208,12 @@ setMethod(
       template <- append(template, "      <noscript>", after = start - 1L)
       idx <- idx + 1L
       x@html_interactive$lazy <- TRUE
-      if (any(nzchar(attrs))) {
-        x@html_interactive$classes <- matrix(
-          sub('^ class="(.*)"$', "\\1", attrs),
-          ncol = ncol(x), byrow = TRUE
-        )
-      }
-      # Only the live table needs cell coordinates.
-      cells <- sprintf("<td%s>%s</td>", attrs, cell_values)
+      # Plain text and generated classes are the only fields read by table.js.
+      # HTML permits omitting td and tr end tags before the next cell or row.
+      cells <- paste0("<td", attrs, ">", cell_values)
+      cells <- matrix(cells, ncol = ncol(x), byrow = TRUE)
+      body <- paste0("<tr>", do.call(paste0, unname(as.data.frame(cells))), collapse = "")
+      template[idx] <- paste0(body, "</tr>")
     } else {
       cells <- sprintf(
         '<td data-row="%d" data-col="%d"%s>%s</td>',
@@ -222,17 +221,12 @@ setMethod(
         rep(seq_len(ncol(x@data_body)), times = nrow(x@data_body)),
         attrs, cell_values
       )
+      # Keep row boundaries even if all cells of a row are covered.
+      cells[is.na(attrs)] <- ""
+      cells <- matrix(cells, ncol = ncol(x), byrow = TRUE)
+      body <- paste0("  <tr>", do.call(paste0, unname(as.data.frame(cells))), "</tr>")
+      template[idx] <- paste(paste(strrep(" ", 13), body), collapse = "\n")
     }
-    # Keep row boundaries even if all cells of a row are covered.
-    cells[is.na(attrs)] <- ""
-    cells <- matrix(cells, ncol = ncol(x), byrow = TRUE)
-    body <- paste0("  <tr>", do.call(paste0, unname(as.data.frame(cells))), "</tr>")
-
-    template <- c(
-      template[1:(idx - 1)],
-      paste(strrep(" ", 13), body),
-      template[(idx + 1):length(template)]
-    )
 
     x@table_string <- paste(template, collapse = "\n")
 

@@ -41,9 +41,20 @@ paged <- tt(large) |>
   interactive_tt(pagination = 10)
 html <- save_tt(paged, "html")
 expect_true(grepl("<noscript>", html, fixed = TRUE))
-expect_true(grepl('"display":["0.05"', html, fixed = TRUE))
+expect_true(grepl('<tr><td>1<td>0.05<tr>', html, fixed = TRUE))
+expect_false(grepl('"display":', html, fixed = TRUE))
+expect_true(grepl('"labelRanks":[1]', html, fixed = TRUE))
 expect_false(grepl("0.049", html, fixed = TRUE))
 expect_false(grepl("<noscript>", save_tt(interactive_tt(tt(large)), "html"), fixed = TRUE))
+
+# Distinct values with the same displayed label must retain separate ranks.
+ties <- tt(data.frame(p = rep(c(0.051, 0.049), 100))) |>
+  format_tt(j = 1, digits = 2, num_fmt = "decimal", num_zero = TRUE) |>
+  interactive_tt(pagination = 10) |>
+  save_tt("html")
+expect_false(grepl('"labelRanks":', ties, fixed = TRUE))
+expect_true(grepl('"ranks":[2,1,2,1,', ties, fixed = TRUE))
+expect_false(grepl("0[.]049|0[.]051", ties))
 
 # Let the browser parse rich content in the original table.
 large$id <- paste0("<em>", large$id, "</em>")

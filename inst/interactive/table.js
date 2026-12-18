@@ -4,8 +4,27 @@
   "use strict";
   if (!table || table.dataset.interactive) return;
   const cols = options.columns;
-  const lazy = !!cols[0]?.display;
+  const lazy = table.tagName === "TEMPLATE";
   if (lazy) {
+    // With scripting enabled, noscript contains the fallback as plain text.
+    // html_build.R emits only <tr>, <td> and generated classes in this body.
+    const source = table.previousElementSibling.textContent;
+    const data = source.slice(source.lastIndexOf("<tbody>"));
+    for (const col of cols) col.display = [];
+    let index = 0;
+    for (const [, cls, value] of data.matchAll(/<td(?: class="([^"]*)")?>([^<]*)/g)) {
+      const col = cols[index++ % cols.length];
+      if (cls) (col.classes ??= [])[col.display.length] = cls;
+      col.display.push(value);
+    }
+    for (const col of cols) {
+      if (!col.labelRanks) continue;
+      const ranks = new Map();
+      col.ranks = col.display.map(value => {
+        if (!ranks.has(value)) ranks.set(value, col.labelRanks[ranks.size]);
+        return ranks.get(value);
+      });
+    }
     const shell = table.content.querySelector("table");
     table.replaceWith(shell);
     table = shell;

@@ -30,7 +30,10 @@ grouped <- base |>
   style_tt(j = 3, rowspan = "auto") |>
   interactive_tt(pagination = 2, select = "single", hide = TRUE)
 write_table(grouped, "grouped")
-large <- data.frame(id = 1:250, label = sprintf("Car %03d", 1:250), price = (1:250) / 10)
+large <- data.frame(
+  id = 1:250, label = sprintf("Car %03d", 1:250), price = (1:250) / 10,
+  category = factor(rep(c("A", "Z", NA, "Z", "A"), 50), levels = c("Z", "A"))
+)
 write_table(tt(large) |>
   format_tt(j = "price", digits = 2, num_fmt = "decimal", num_zero = TRUE) |>
   style_tt(i = 250, j = "label", bold = TRUE) |>

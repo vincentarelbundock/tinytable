@@ -104,16 +104,15 @@ html_fragment <- function(out) {
   if (!grepl("<!-- preamble start -->", out, fixed = TRUE)) {
     return(out)
   }
-  out <- lines_drop_between(
-    out,
-    regex_start = "<!-- preamble start -->",
-    regex_end = "<!-- preamble end -->",
-    fixed = TRUE
-  )
-  lines_drop_between(
-    out,
-    regex_start = "<!-- postamble start -->",
-    regex_end = "<!-- postamble end -->",
-    fixed = TRUE
+  # Slice at the template markers without splitting every table row twice.
+  first <- regexpr("<!-- preamble end -->\n", out, fixed = TRUE)
+  last <- regexpr("\n *<!-- postamble start -->", out, perl = TRUE)
+  tail <- regexpr("<!-- postamble end -->\n", out, fixed = TRUE)
+  if (first < 1L || last <= first || tail <= last) {
+    stop("Invalid HTML document wrapper.", call. = FALSE)
+  }
+  paste0(
+    substr(out, first + attr(first, "match.length"), last),
+    substr(out, tail + attr(tail, "match.length"), nchar(out))
   )
 }
