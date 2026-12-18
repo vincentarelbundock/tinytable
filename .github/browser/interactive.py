@@ -66,6 +66,8 @@ def check_interactive(page, case, scripts):
         return
 
     assert case == "full"
+    reset = page.get_by_role("button", name="Reset", exact=True)
+    assert reset.inner_text() == "↺" and reset.get_attribute("title") == "Reset"
     assert ids() == "AB"
     # A move takes the hovered column's slot. Preview its far edge in each direction.
     def drag_preview(source, target, edge):

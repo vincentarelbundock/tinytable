@@ -606,7 +606,7 @@
       status.textContent = "Copied to clipboard";
     } catch (_) { status.textContent = "Clipboard unavailable. Check browser permissions."; }
   }, "Copy to clipboard");
-  if (options.reset) button(toolbar, "Reset", () => {
+  if (options.reset) button(toolbar, "↺", () => {
     state = defaults();
     if (search) search.value = "";
     const size = footer.querySelector(".tt-size");
@@ -616,7 +616,7 @@
     layout();
     update();
     if (options.select) selectionChanged();
-  });
+  }, "Reset");
   window.addEventListener("beforeprint", () => { printing = true; render(); });
   window.addEventListener("afterprint", () => { printing = false; render(); });
   if (options.sizes.length && table.style.width === "auto") {
