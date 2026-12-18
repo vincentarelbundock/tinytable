@@ -40,131 +40,53 @@ style_grid_body <- function(x) {
     style_string_markdown
   }
 
-  # Apply text styling to each cell (excluding background)
-  for (idx in seq_len(nrow(sty))) {
-    row <- sty[idx, "i"]
-    col <- sty[idx, "j"]
-
-    # when calling subset(select -x) we can have too many columns in @style
-    if (col > ncol(x)) next
-
-    # Prepare styles list for the current cell
-    styles <- list(
-      bold = isTRUE(sty[idx, "bold"]),
-      italic = isTRUE(sty[idx, "italic"]),
-      strikeout = isTRUE(sty[idx, "strikeout"]),
-      underline = isTRUE(sty[idx, "underline"]),
-      smallcap = isTRUE(sty[idx, "smallcap"]),
-      color = if (!is.na(sty[idx, "color"])) sty[idx, "color"] else NULL,
-      indent = if (!is.na(sty[idx, "indent"])) sty[idx, "indent"] else NULL
-    )
-
-    # Handle column names (i = 0)
-    if (row == 0) {
-      current_name <- colnames(x)[col]
-      if (!identical(trimws(current_name), "")) {
-        tmp <- style_string_grid(current_name, styles)
-        colnames(x)[col] <- tmp
-      }
-    } else if (row < 0) {
-      # Handle group headers (negative i)
-      if (nrow(x@group_data_j) > 0) {
-        # Convert negative row index to positive index in group_data_j
-        group_row <- abs(row)
-        if (group_row <= nrow(x@group_data_j) && col <= ncol(x@group_data_j)) {
-          current_value <- x@group_data_j[group_row, col]
-          if (!is.na(current_value) && !identical(trimws(current_value), "")) {
-            x@group_data_j[group_row, col] <- style_string_grid(
-              current_value,
-              styles
-            )
-          }
-        }
-      }
-    } else {
-      # Handle main table body (positive i)
-      current_value <- x@data_body[row, col]
-      if (!identical(trimws(current_value), "")) {
-        x@data_body[row, col] <- style_string_grid(current_value, styles)
-      }
-    }
-
-    # wipe adjacent cells for colspan/rowspan
-    rowspan <- sty[idx, "rowspan"]
-    colspan <- sty[idx, "colspan"]
-    rowspan <- if (is.na(rowspan)) 1 else rowspan
-    colspan <- if (is.na(colspan)) 1 else colspan
-    wipe <- expand.grid(
-      i = row:(row + rowspan - 1),
-      j = col:(col + colspan - 1)
-    )
-    wipe <- wipe[
-      !(wipe$i == row & wipe$j == col) &
-        wipe$i >= 1 &
-        wipe$i <= nrow(x@data_body) &
-        wipe$j >= 1 &
-        wipe$j <= ncol(x@data_body),
-    ]
-    if (nrow(wipe) > 0) {
-      x@data_body[cbind(wipe$i, wipe$j)] <- ""
-    }
+  # Work in display order. Each text formatter accepts a vector of values
+  # with the same style, including values from different columns.
+  ng <- nrow(x@group_data_j)
+  tab <- rbind(
+    if (ng) as.matrix(x@group_data_j),
+    if (length(colnames(x))) colnames(x),
+    as.matrix(x@data_body)
+  )
+  row <- sty$i + x@nhead
+  pos <- row + (sty$j - 1L) * nrow(tab)
+  use <- which(!is.na(tab[pos]) & nzchar(trimws(tab[pos])))
+  props <- c("bold", "italic", "strikeout", "underline", "smallcap", "indent")
+  if (isTRUE(x@ansi)) props <- c(props, "color")
+  keys <- do.call(paste, sty[use, props, drop = FALSE])
+  for (group in split(use, keys)) {
+    styles <- lapply(sty[props], `[[`, group[1])
+    idx <- pos[group]
+    tab[idx] <- style_string_grid(tab[idx], styles)
   }
 
-  return(x)
+  # Only actual spans need to clear covered body cells.
+  for (k in which(sty$rowspan > 1 | sty$colspan > 1)) {
+    end <- min(nrow(tab), row[k] + max(1, sty$rowspan[k], na.rm = TRUE) - 1)
+    last <- min(ncol(tab), sty$j[k] + max(1, sty$colspan[k], na.rm = TRUE) - 1)
+    if (end <= x@nhead) next
+    value <- tab[pos[k]]
+    tab[max(row[k], x@nhead + 1L):end, sty$j[k]:last] <- ""
+    tab[pos[k]] <- value
+  }
+  if (ng) x@group_data_j[] <- tab[seq_len(ng), , drop = FALSE]
+  if (length(colnames(x))) colnames(x) <- unname(tab[x@nhead, ])
+  x@data_body[] <- tab[x@nhead + seq_len(nrow(x)), , drop = FALSE]
+  x
 }
 
-
-#' Apply background styling to padded table matrix
-#' @keywords internal
-#' @noRd
+# ANSI backgrounds include the padding. Markdown ignores background colors.
 style_grid_body_background <- function(tab, x, header) {
+  if (!isTRUE(x@ansi)) return(tab)
   sty <- prepare_grid_style(x)
-
-  if (nrow(sty) == 0) {
-    return(tab)
+  rows <- sty$i + as.integer(header)
+  use <- which(rows > 0 & rows <= nrow(tab) & !is.na(sty$background))
+  for (group in split(use, sty$background[use])) {
+    idx <- cbind(rows[group], sty$j[group])
+    tab[idx] <- style_string_ansi(tab[idx], list(background = sty$background[group[1]]))
   }
-
-  # Determine the styling function to use based on output type and ANSI setting
-  style_string_grid <- if (isTRUE(x@ansi)) {
-    style_string_ansi
-  } else {
-    style_string_markdown
-  }
-
-  # Apply only background styling to each cell
-  for (idx in seq_len(nrow(sty))) {
-    # Skip if no background styling
-    if (is.na(sty[idx, "background"])) {
-      next
-    }
-
-    row <- sty[idx, "i"]
-    col <- sty[idx, "j"]
-
-    # Prepare styles list with only background
-    styles <- list(background = sty[idx, "background"])
-
-    # Handle column names (i = 0)
-    if (row == 0 && header) {
-      tab_row <- 1 # Header is first row in tab matrix
-      if (tab_row <= nrow(tab) && col <= ncol(tab)) {
-        current_content <- tab[tab_row, col]
-        tab[tab_row, col] <- style_string_grid(current_content, styles)
-      }
-    } else if (row > 0) {
-      # Handle main table body (positive i)
-      tab_row <- if (header) row + 1 else row # Adjust for header row
-      if (tab_row <= nrow(tab) && col <= ncol(tab)) {
-        current_content <- tab[tab_row, col]
-        tab[tab_row, col] <- style_string_grid(current_content, styles)
-      }
-    }
-    # Handle group headers would go here if needed (negative i)
-  }
-
-  return(tab)
+  tab
 }
-
 
 ###### MUST BE PLACED AFTER style_eval_grid definition
 #' tinytable S4 method

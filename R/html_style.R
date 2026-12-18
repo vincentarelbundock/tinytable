@@ -114,7 +114,14 @@ styles_to_css <- function(x) {
   idx <- which(nzchar(decorations))
   css[idx, 12L] <- paste0("text-decoration: ", decorations[idx])
 
-  apply(css, 1L, function(z) paste(z[nzchar(z)], collapse = "; "))
+  out <- css[, 1L]
+  for (k in 2:ncol(css)) {
+    idx <- which(nzchar(css[, k]))
+    if (length(idx)) {
+      out[idx] <- paste0(out[idx], ifelse(nzchar(out[idx]), "; ", ""), css[idx, k])
+    }
+  }
+  out
 }
 
 
@@ -228,451 +235,122 @@ line_to_css <- function(
   gsub("\\s+", " ", out)
 }
 
-
-
-
-#' Internal styling function
-#'
-#' @inheritParams style_tt
-#' @keywords internal
-#' @noRd
-setMethod(
-  f = "style_eval",
-  signature = "tinytable_html",
-  definition = function(
-    x,
-    i = NULL,
-    j = NULL,
-    bold = FALSE,
-    italic = FALSE,
-    monospace = FALSE,
-    underline = FALSE,
-    strikeout = FALSE,
-    color = NULL,
-    background = NULL,
-    fontsize = NULL,
-    align = NULL,
-    alignv = NULL,
-    line = NULL,
-    line_color = NULL,
-    line_width = 0.1,
-    colspan = NULL,
-    rowspan = NULL,
-    indent = 0,
-    ...
-  ) {
-    # Set default line color based on context
-    if (is.null(line_color)) {
-      line_color <- get_default_line_color(x)
+# Combine all rules for each edge. Color and type use the first supplied
+# value, width uses the maximum, and trims are additive.
+html_border_css <- function(x, lines, ids, cells) {
+  color <- normalize_colors(lines$line_color, "hex", preserve_css_vars = TRUE)
+  width <- lines$line_width
+  width[is.na(width)] <- 0.1
+  left <- grepl("l", lines$line_trim)
+  right <- grepl("r", lines$line_trim)
+  params <- list()
+  sides <- c(t = "top", r = "right", b = "bottom", l = "left")
+  for (side in names(sides)) {
+    name <- sides[[side]]
+    k <- which(grepl(side, lines$line, fixed = TRUE))
+    first <- function(values, default) {
+      valid <- k[!is.na(values[k])]
+      out <- values[valid[match(cells, ids[valid])]]
+      out[is.na(out)] <- default
+      out
     }
-    # CSS rule will be handled by finalize() via template substitution
-    # Removed duplicate html_setting call that was causing CSS duplication
-
-    # Use populated @style_other / @style_lines from build_tt()
-    inputs <- style_backend_inputs(x, STYLE_PROPS_HTML)
-    other <- inputs$other
-    lines <- inputs$lines
-
-
-    # rowspan/colspan spans first
-    if (!is.null(other) && nrow(other) > 0) {
-      rowspan <- if ("rowspan" %in% names(other)) {
-        ifelse(is.na(other$rowspan), 1, other$rowspan)
-      } else {
-        rep(1, nrow(other))
-      }
-      colspan <- if ("colspan" %in% names(other)) {
-        ifelse(is.na(other$colspan), 1, other$colspan)
-      } else {
-        rep(1, nrow(other))
-      }
-      # Skip JavaScript spans for column group headers (negative i) since HTML already handles them via colspan
-      idx <- which((rowspan > 1 | colspan > 1) & other$i >= 0)
-      if (length(idx) > 0) {
-        # Use the factory function approach instead of individual function names
-        listeners <- sprintf(
-          "      window.addEventListener('load', function () { tableFns_%s.spanCell(%s, %s, %s, %s) })",
-          x@id,
-          other$i[idx],
-          other$j[idx],
-          rowspan[idx],
-          colspan[idx]
-        )
-        x@table_string <- lines_insert(
-          x@table_string,
-          paste(rev(listeners), collapse = "\n"),
-          "tinytable span after",
-          "after"
-        )
-      }
+    params[[paste0("border_", name)]] <- as.integer(cells %in% ids[k])
+    params[[paste0("color_", name)]] <- first(color, get_default_line_color(x))
+    params[[paste0("type_", name)]] <- first(lines$line_type, "solid")
+    widest <- k[order(width[k], decreasing = TRUE)]
+    widths <- width[widest[match(cells, ids[widest])]]
+    widths[is.na(widths)] <- 0.1
+    params[[paste0("width_", name)]] <- widths
+    trim <- function(mask) 3 * (cells %in% ids[k[mask[k]]])
+    if (side %in% c("t", "b")) {
+      params[[paste0("trim_", name, "_left")]] <- trim(left)
+      params[[paste0("trim_", name, "_right")]] <- trim(right)
+    } else {
+      both <- trim(if (side == "l") left else right)
+      params[[paste0("trim_", name, "_top")]] <- both
+      params[[paste0("trim_", name, "_bottom")]] <- both
     }
-
-
-    # Collect all styles per cell first, then consolidate
-    cell_styles <- list()
-
-    # Dashed and dotted rules need CSS rules which may be missing from an older
-    # stylesheet loaded from the CDN. Inject a scoped override when used.
-    needs_line_type_css <- FALSE
-
-    # Process line styles - vectorized approach
-    if (!is.null(lines) && nrow(lines) > 0) {
-      # Use interaction() for compact cell keys
-      lines$cell_key <- interaction(lines$i, lines$j, drop = TRUE)
-
-      # Precompute direction booleans once (vectorized regex)
-      has_t <- grepl("t", lines$line)
-      has_r <- grepl("r", lines$line)
-      has_b <- grepl("b", lines$line)
-      has_l <- grepl("l", lines$line)
-
-      # Precompute trim booleans once
-      lines$line_trim <- ifelse(is.na(lines$line_trim), "", lines$line_trim)
-      trim_l <- grepl("l", lines$line_trim)
-      trim_r <- grepl("r", lines$line_trim)
-
-      # Map colors to hex (preserve CSS variables, fallback to "black")
-      lines$color_hex <- normalize_colors(
-        lines$line_color, "hex", preserve_css_vars = TRUE
-      )
-
-      # Default widths
-      lines$line_width <- ifelse(is.na(lines$line_width), 0.1, lines$line_width)
-
-      # Default line type
-      if (!"line_type" %in% names(lines)) {
-        lines$line_type <- NA_character_
-      }
-      needs_line_type_css <- any(
-        !is.na(lines$line_type) & lines$line_type != "solid"
-      )
-
-      # Aggregate per direction using tapply per cell_key
-      cells_unique <- levels(lines$cell_key)
-
-      # Helper to aggregate border flags (any TRUE)
-      agg_any <- function(x, cell_key, has_dir) {
-        tapply(has_dir, cell_key, any, default = FALSE)[cells_unique]
-      }
-
-      # Helper to aggregate widths (max)
-      agg_max_width <- function(x, cell_key, has_dir, width) {
-        tapply(
-          ifelse(has_dir, width, NA),
-          cell_key,
-          function(v) if (all(is.na(v))) 0.1 else max(v, na.rm = TRUE),
-          default = 0.1
-        )[cells_unique]
-      }
-
-      # Helper to aggregate colors (first non-default)
-      agg_first_color <- function(x_obj, cell_key, has_dir, color) {
-        default_color <- get_default_line_color(x)
-        tapply(
-          ifelse(has_dir, color, NA_character_),
-          cell_key,
-          function(v) {
-            v <- v[!is.na(v)]
-            if (length(v) > 0) v[1] else default_color
-          },
-          default = default_color
-        )[cells_unique]
-      }
-
-      # Helper to aggregate line types (first non-default, mirrors colors)
-      agg_first_type <- function(cell_key, has_dir, type) {
-        tapply(
-          ifelse(has_dir, type, NA_character_),
-          cell_key,
-          function(v) {
-            v <- v[!is.na(v)]
-            if (length(v) > 0) v[1] else "solid"
-          },
-          default = "solid"
-        )[cells_unique]
-      }
-
-      # Aggregate border flags
-      border_top <- agg_any(lines, lines$cell_key, has_t)
-      border_right <- agg_any(lines, lines$cell_key, has_r)
-      border_bottom <- agg_any(lines, lines$cell_key, has_b)
-      border_left <- agg_any(lines, lines$cell_key, has_l)
-
-      # Aggregate widths
-      width_top <- agg_max_width(lines, lines$cell_key, has_t, lines$line_width)
-      width_right <- agg_max_width(lines, lines$cell_key, has_r, lines$line_width)
-      width_bottom <- agg_max_width(lines, lines$cell_key, has_b, lines$line_width)
-      width_left <- agg_max_width(lines, lines$cell_key, has_l, lines$line_width)
-
-      # Aggregate colors
-      color_top <- agg_first_color(lines, lines$cell_key, has_t, lines$color_hex)
-      color_right <- agg_first_color(lines, lines$cell_key, has_r, lines$color_hex)
-      color_bottom <- agg_first_color(lines, lines$cell_key, has_b, lines$color_hex)
-      color_left <- agg_first_color(lines, lines$cell_key, has_l, lines$color_hex)
-
-      # Aggregate line types
-      type_top <- agg_first_type(lines$cell_key, has_t, lines$line_type)
-      type_right <- agg_first_type(lines$cell_key, has_r, lines$line_type)
-      type_bottom <- agg_first_type(lines$cell_key, has_b, lines$line_type)
-      type_left <- agg_first_type(lines$cell_key, has_l, lines$line_type)
-
-      # Aggregate trim flags (any TRUE, multiply by 3 at end)
-      trim_top_left <- tapply(trim_l & has_t, lines$cell_key, any, default = FALSE)[cells_unique] * 3
-      trim_top_right <- tapply(trim_r & has_t, lines$cell_key, any, default = FALSE)[cells_unique] * 3
-      trim_bottom_left <- tapply(trim_l & has_b, lines$cell_key, any, default = FALSE)[cells_unique] * 3
-      trim_bottom_right <- tapply(trim_r & has_b, lines$cell_key, any, default = FALSE)[cells_unique] * 3
-      # line_trim only encodes "l"/"r", so both ends of a vertical border share
-      # the same trim value: compute once per side and reuse.
-      trim_left <- tapply(trim_l & has_l, lines$cell_key, any, default = FALSE)[cells_unique] * 3
-      trim_left_top <- trim_left_bottom <- trim_left
-      trim_right <- tapply(trim_r & has_r, lines$cell_key, any, default = FALSE)[cells_unique] * 3
-      trim_right_top <- trim_right_bottom <- trim_right
-
-      # Get first (i,j) per cell_key
-      first_idx <- match(cells_unique, lines$cell_key)
-      cell_i <- lines$i[first_idx]
-      cell_j <- lines$j[first_idx]
-
-      # Filter to cells with at least one border
-      has_border_mask <- border_top | border_right | border_bottom | border_left
-
-      if (any(has_border_mask)) {
-        # Build consolidated data.frame
-        line_params <- data.frame(
-          i = cell_i[has_border_mask],
-          j = cell_j[has_border_mask],
-          border_top = as.integer(border_top[has_border_mask]),
-          border_right = as.integer(border_right[has_border_mask]),
-          border_bottom = as.integer(border_bottom[has_border_mask]),
-          border_left = as.integer(border_left[has_border_mask]),
-          color_top = color_top[has_border_mask],
-          color_right = color_right[has_border_mask],
-          color_bottom = color_bottom[has_border_mask],
-          color_left = color_left[has_border_mask],
-          width_top = width_top[has_border_mask],
-          width_right = width_right[has_border_mask],
-          width_bottom = width_bottom[has_border_mask],
-          width_left = width_left[has_border_mask],
-          type_top = type_top[has_border_mask],
-          type_right = type_right[has_border_mask],
-          type_bottom = type_bottom[has_border_mask],
-          type_left = type_left[has_border_mask],
-          trim_top_left = trim_top_left[has_border_mask],
-          trim_top_right = trim_top_right[has_border_mask],
-          trim_bottom_left = trim_bottom_left[has_border_mask],
-          trim_bottom_right = trim_bottom_right[has_border_mask],
-          trim_left_top = trim_left_top[has_border_mask],
-          trim_left_bottom = trim_left_bottom[has_border_mask],
-          trim_right_top = trim_right_top[has_border_mask],
-          trim_right_bottom = trim_right_bottom[has_border_mask],
-          stringsAsFactors = FALSE
-        )
-
-        # Call line_to_css() once per cell via mapply (vectorized)
-        css_results <- mapply(
-          line_to_css,
-          border_top = line_params$border_top,
-          border_right = line_params$border_right,
-          border_bottom = line_params$border_bottom,
-          border_left = line_params$border_left,
-          color_top = line_params$color_top,
-          color_right = line_params$color_right,
-          color_bottom = line_params$color_bottom,
-          color_left = line_params$color_left,
-          width_top = line_params$width_top,
-          width_right = line_params$width_right,
-          width_bottom = line_params$width_bottom,
-          width_left = line_params$width_left,
-          type_top = line_params$type_top,
-          type_right = line_params$type_right,
-          type_bottom = line_params$type_bottom,
-          type_left = line_params$type_left,
-          trim_top_left = line_params$trim_top_left,
-          trim_top_right = line_params$trim_top_right,
-          trim_bottom_left = line_params$trim_bottom_left,
-          trim_bottom_right = line_params$trim_bottom_right,
-          trim_left_top = line_params$trim_left_top,
-          trim_left_bottom = line_params$trim_left_bottom,
-          trim_right_top = line_params$trim_right_top,
-          trim_right_bottom = line_params$trim_right_bottom,
-          SIMPLIFY = TRUE,
-          USE.NAMES = FALSE
-        )
-
-        # Filter non-empty CSS and build cell_styles list
-        has_css <- nzchar(css_results)
-        if (any(has_css)) {
-          for (idx in which(has_css)) {
-            cell_key <- paste(line_params$i[idx], line_params$j[idx], sep = "_")
-            cell_styles[[cell_key]] <- list(
-              i = line_params$i[idx],
-              j = line_params$j[idx],
-              css = "",
-              css_before = "",
-              css_after = "",
-              has_border = TRUE,
-              consolidated_line_css = css_results[idx]
-            )
-          }
-        }
-      }
-    }
-
-    # Process other styles - vectorized
-    if (!is.null(other) && nrow(other) > 0) {
-      css_rules <- styles_to_css(other)
-
-      # Filter to non-empty CSS
-      has_css <- nzchar(css_rules)
-      if (any(has_css)) {
-        other_final <- other[has_css, , drop = FALSE]
-        css_final <- css_rules[has_css]
-        # (i,j) keys are unique: @style_other has one row per cell
-        cell_keys_final <- paste(other_final$i, other_final$j, sep = "_")
-
-        # Build cell_styles entries
-        for (idx in seq_along(css_final)) {
-          cell_key <- cell_keys_final[idx]
-
-          if (is.null(cell_styles[[cell_key]])) {
-            cell_styles[[cell_key]] <- list(
-              i = other_final$i[idx],
-              j = other_final$j[idx],
-              css = "",
-              css_before = "",
-              css_after = "",
-              has_border = FALSE
-            )
-          }
-
-          cell_styles[[cell_key]]$css <- css_final[idx]
-        }
-      }
-    }
-
-    # Early exit if no styles
-    if (length(cell_styles) == 0) {
-      return(x)
-    }
-
-    # Convert cell_styles list to data.frame for vectorized operations
-    n_cells <- length(cell_styles)
-    css_df <- data.frame(
-      i = integer(n_cells),
-      j = integer(n_cells),
-      line_css = character(n_cells),
-      other_css = character(n_cells),
-      has_border = logical(n_cells),
-      stringsAsFactors = FALSE
-    )
-
-    css_df$i <- vapply(cell_styles, `[[`, numeric(1), "i")
-    css_df$j <- vapply(cell_styles, `[[`, numeric(1), "j")
-    css_df$line_css <- vapply(
-      cell_styles,
-      function(z) z$consolidated_line_css %||% "",
-      character(1)
-    )
-    css_df$other_css <- vapply(cell_styles, `[[`, character(1), "css")
-    css_df$has_border <- vapply(cell_styles, `[[`, logical(1), "has_border")
-
-    # Merge line_css and other_css
-    has_line <- nzchar(css_df$line_css)
-    has_other <- nzchar(css_df$other_css)
-
-    css_df$merged_css <- ifelse(
-      has_line & has_other,
-      paste(css_df$line_css, css_df$other_css, sep = "; "),
-      ifelse(has_line, css_df$line_css, css_df$other_css)
-    )
-
-    # Filter to non-empty CSS
-    css_df <- css_df[nzchar(css_df$merged_css), , drop = FALSE]
-
-    if (nrow(css_df) == 0) {
-      return(x)
-    }
-
-    # Group by CSS rule and border status using interaction
-    css_df$group_key <- interaction(css_df$merged_css, css_df$has_border, drop = TRUE)
-
-    # For each group, collect cells (split() preserves the factor level order,
-    # matching the previous per-level scan)
-    css_groups <- lapply(split(css_df, css_df$group_key), function(group_rows) {
-      list(
-        css_rule = group_rows$merged_css[1],
-        has_border = group_rows$has_border[1],
-        i = group_rows$i,
-        j = group_rows$j,
-        first_j = group_rows$j[1],
-        first_i = group_rows$i[1]
-      )
-    })
-
-    # Generate CSS rules for each unique group
-    # Sort groups by the first cell's coordinates to ensure deterministic ordering
-    group_keys_sorted <- names(css_groups)
-    if (length(group_keys_sorted) > 0) {
-      # Two-key sort: column first, then row (a combined j * 10000 + i key
-      # collides for tables with 10000+ rows)
-      first_j <- sapply(css_groups, function(g) g$first_j, USE.NAMES = FALSE)
-      first_i <- sapply(css_groups, function(g) g$first_i, USE.NAMES = FALSE)
-      group_keys_sorted <- group_keys_sorted[order(first_j, first_i)]
-    }
-
-    style_arrays <- css_entries <- character(length(group_keys_sorted))
-    for (group_idx in seq_along(group_keys_sorted)) {
-      group_key <- group_keys_sorted[group_idx]
-      group_data <- css_groups[[group_key]]
-      css_rule <- group_data$css_rule
-      has_border <- group_data$has_border
-
-      # Generate unique ID for this CSS rule
-      id_css <- get_id(stem = "tinytable_css_")
-
-      # Generate position array for all cells with this styling
-      cell_positions <- sprintf("{ i: '%s', j: %s }", group_data$i, group_data$j)
-      arr <- c(
-        "          {",
-        " positions: [ ",
-        paste(cell_positions, collapse = ", "),
-        " ],",
-        " css_id: '",
-        id_css,
-        "',",
-        "}, "
-      )
-      arr <- paste(arr, collapse = "")
-      style_arrays[group_idx] <- arr
-
-      # Generate CSS entry - scoped to table ID to prevent CSS cascade conflicts
-      table_id <- paste0("tinytable_", x@id)
-      entry <- sprintf(
-        "    #%s td.%s, #%s th.%s { %s }",
-        table_id, id_css, table_id, id_css, css_rule
-      )
-      css_entries[group_idx] <- entry
-    }
-
-    if (needs_line_type_css) {
-      css_entries <- c(line_type_css(paste0("tinytable_", x@id), x@html_css_rule), css_entries)
-    }
-
-    if (length(style_arrays) > 0) {
-      x@table_string <- lines_insert_after_fixed(
-        x@table_string,
-        c("tinytable style arrays after", "tinytable css entries after"),
-        c(
-          paste(rev(style_arrays), collapse = "\n"),
-          paste(rev(css_entries), collapse = "\n")
-        )
-      )
-    }
-
-
-    return(x)
   }
-)
+  do.call(line_to_css, params)
+}
+
+# Standard HTML emits final attributes during build_eval().
+setMethod("style_eval", "tinytable_html", function(x, ...) x)
+
+html_cell_styles <- function(x) {
+  inputs <- style_backend_inputs(x, STYLE_PROPS_HTML)
+  other <- inputs$other
+  lines <- inputs$lines
+  nr <- nrow(x) + x@nhead
+  index <- function(d) d$i + x@nhead + (d$j - 1L) * nr
+  other_idx <- index(other)
+  line_idx <- integer()
+  line_css <- character()
+  if (!is.null(lines)) {
+    valid <- lines$i > -x@nhead & lines$i <= nrow(x) & lines$j %in% seq_len(ncol(x))
+    lines <- lines[which(valid), , drop = FALSE]
+    if (nrow(lines)) {
+      positions <- index(lines)
+      line_idx <- sort(unique(positions))
+      line_css <- html_border_css(x, lines, positions, line_idx)
+    }
+  }
+  ids <- union(line_idx, other_idx)
+  border <- line_css[match(ids, line_idx)]
+  text <- styles_to_css(other)[match(ids, other_idx)]
+  merged <- ifelse(is.na(border), text,
+    ifelse(is.na(text) | !nzchar(text), border, paste(border, text, sep = "; ")))
+  keep <- which(nzchar(merged) & !is.na(merged))
+  # Scope short class names to the table. Preserve the old cascade: rules
+  # appear in reverse order of the first cell of each distinct style.
+  attrs <- matrix("", nr, ncol(x))
+  rules <- character()
+  if (length(keep)) {
+    key <- paste(!is.na(border[keep]), merged[keep])
+    first <- which(!duplicated(key))
+    first <- first[order(ids[keep[first]], decreasing = TRUE)]
+    # The bundled CSS creates two pseudo-elements for every border class.
+    # Text-only styles need neither. Keep positioning for embedded content.
+    css <- merged[keep[first]]
+    has_border <- !is.na(border[keep[first]]) | grepl("--border-", css, fixed = TRUE)
+    classes <- paste0(ifelse(has_border, "tinytable_css_", "tt-s"), seq_along(first))
+    css[!has_border] <- paste("position: relative;", css[!has_border])
+    attrs[ids[keep]] <- classes[match(key, key[first])]
+    rules <- sprintf(
+      "    #tinytable_%1$s td.%2$s, #tinytable_%1$s th.%2$s { %3$s }",
+      x@id, classes, css
+    )
+    if (any(lines$line_type != "solid", na.rm = TRUE)) {
+      rules <- c(rules, line_type_css(paste0("tinytable_", x@id), x@html_css_rule))
+    }
+  }
+
+  # A covered cell contributes its own classes to the visible anchor.
+  # Group headers already have native spans and use only the anchor style.
+  first_row <- if (length(x@names)) 0L else 1L
+  spans <- which(other$i >= first_row & (other$rowspan > 1 | other$colspan > 1))
+  for (k in rev(spans)) {
+    row <- other$i[k] + x@nhead
+    col <- other$j[k]
+    if (is.na(attrs[row, col])) next
+    h <- max(1L, other$rowspan[k], na.rm = TRUE)
+    w <- max(1L, other$colspan[k], na.rm = TRUE)
+    rows <- row:min(nr, row + h - 1L)
+    cols <- col:min(ncol(x), col + w - 1L)
+    values <- unique(as.vector(attrs[rows, cols]))
+    attrs[rows, cols] <- NA_character_
+    attrs[row, col] <- paste(values[!is.na(values) & nzchar(values)], collapse = " ")
+  }
+  styled <- which(nzchar(attrs) & !is.na(attrs))
+  attrs[styled] <- sprintf(' class="%s"', attrs[styled])
+  for (k in spans) {
+    pos <- other_idx[k]
+    if (is.na(attrs[pos])) next
+    attrs[pos] <- sprintf('%s rowspan="%d" colspan="%d"', attrs[pos],
+      max(1L, other$rowspan[k], na.rm = TRUE), max(1L, other$colspan[k], na.rm = TRUE))
+  }
+  list(attrs = attrs, rules = rules)
+}
 
 html_width_style <- function(x) {
   width <- x@width

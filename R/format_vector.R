@@ -73,12 +73,12 @@ format_vector <- function(
     linebreak = linebreak
   )
 
-  # Build the table to trigger rendering (including markdown)
-  built_result <- build_tt(result, output = output)
-
-  # Extract the formatted vector values from the built table
-  formatted_data <- built_result@data_body$x
-  if (output == "docx") {
+  # A vector needs formatted values only. Layout would insert synthetic
+  # headers and padding in Markdown, and render a throwaway table elsewhere.
+  result <- sanitize_output(result, output)
+  if (output == "markdown" && is.character(x)) result@data_body[[1L]] <- x
+  formatted_data <- build_format(result, infer_output(result))@data_body[[1L]]
+  if (output %in% c("markdown", "docx")) {
     # tt() initially renders NA as text. Preserve missing inputs in the
     # vector API unless the caller supplied a replacement or formatter.
     if (isFALSE(replace) && is.null(fn) && is.null(other) && is.null(bool)) {
@@ -86,6 +86,8 @@ format_vector <- function(
       if (is.numeric(x) || is.complex(x)) missing <- missing & !is.nan(x)
       formatted_data[missing] <- NA_character_
     }
+  }
+  if (output == "docx") {
     return(vapply(formatted_data, docx_runs, character(1), style = list(), USE.NAMES = FALSE))
   }
   return(formatted_data)

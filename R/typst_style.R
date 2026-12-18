@@ -76,12 +76,9 @@ typst_clean_css <- function(css) {
   }
   if (any(fs_set)) {
     fv <- character(n)
-    fv[fs_set] <- vapply(
-      other$fontsize[fs_set],
-      format_markup_unit,
-      character(1),
-      "em"
-    )
+    values <- other$fontsize[fs_set]
+    keys <- unique(values)
+    fv[fs_set] <- vapply(keys, format_markup_unit, character(1), "em")[match(values, keys)]
     add_vec(fs_set, "fontsize", fv)
   }
 
@@ -95,12 +92,9 @@ typst_clean_css <- function(css) {
 
   if (any(indent_set)) {
     iv <- character(n)
-    iv[indent_set] <- vapply(
-      other$indent[indent_set],
-      format_markup_unit,
-      character(1),
-      "em"
-    )
+    values <- other$indent[indent_set]
+    keys <- unique(values)
+    iv[indent_set] <- vapply(keys, format_markup_unit, character(1), "em")[match(values, keys)]
     add_vec(indent_set, "indent", iv)
   }
 
@@ -128,16 +122,9 @@ typst_apply_styles <- function(x, rec) {
   # Create style-array (unique styles)
   style_array_entries <- sprintf("(%s),", style_keys)
 
-  # Create style-dict (cell positions -> style array indices) using vectorized
-  # sprintf instead of growing a vector inside a for loop. Each unique style
-  # group can produce many cell-position keys, so we pre-allocate a list and
-  # unlist() once.
-  style_dict_list <- vector("list", length(style_keys))
-  for (idx in seq_along(style_keys)) {
-    rows <- which(style_idx == idx)
-    style_dict_list[[idx]] <- sprintf('"%s_%s": %s', rec$i[rows], rec$j[rows], idx - 1)
-  }
-  style_dict_entries <- unlist(style_dict_list, use.names = FALSE)
+  # Stable ordering preserves cell order within each style.
+  rows <- order(style_idx, method = "radix")
+  style_dict_entries <- sprintf('"%s_%s": %s', rec$i[rows], rec$j[rows], style_idx[rows] - 1L)
 
   # Insert style-dict entries as single line
   if (length(style_dict_entries) > 0) {

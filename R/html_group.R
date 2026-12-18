@@ -1,54 +1,21 @@
+# Group headers are emitted with their attributes in build_eval().
 #' tinytable S4 method
 #'
 #' @keywords internal
-setMethod(
-  f = "group_eval_j",
-  signature = "tinytable_html",
-  definition = function(x, i = NULL, j = NULL, ihead = NULL, ...) {
-    # Only handle column grouping - row insertions now use matrix insertion
-    if (!is.null(j)) {
-      x <- html_groupj(x, j = j, ihead = ihead, ...)
-    }
-    return(x)
-  })
+setMethod("group_eval_j", "tinytable_html", function(x, i = NULL, j = NULL, ihead = NULL, ...) x)
 
-html_groupj <- function(x, j, ihead, ...) {
-  # Check if there are any column groups to process
-  if (nrow(x@group_data_j) == 0) {
-    return(x)
-  }
-
-  all_groupj_rows <- list()
-
-  # Process each row in @group_data_j separately (from last to first to maintain proper order)
-  for (groupj_idx in nrow(x@group_data_j):1) {
-    groupj <- as.character(x@group_data_j[groupj_idx, ])
-
-    # Calculate the appropriate ihead for this group row
-    current_ihead <- ihead - (nrow(x@group_data_j) - groupj_idx)
-
-    # Convert group row to column spans
-    spans <- parse_group_spans(groupj)
-
-    if (nrow(spans) > 0) {
-      # Create HTML for this group row
-      group_html <- html_groupj_html(x, spans, current_ihead)
-      all_groupj_rows[[groupj_idx]] <- group_html
-    }
-  }
-
-  if (length(all_groupj_rows) > 0) {
-    x <- html_groupj_insert(x, all_groupj_rows)
-  }
-
-  return(x)
+html_groupj <- function(x, attrs) {
+  n <- nrow(x@group_data_j)
+  vapply(seq_len(n), function(k) {
+    spans <- parse_group_spans(as.character(x@group_data_j[k, ]))
+    html_groupj_html(x, spans, k - x@nhead, attrs[k, ])
+  }, character(1))
 }
-
 
 # Helper function to create HTML for a group row
 # `spans` is the data.frame returned by parse_group_spans(): label/start/end,
 # positional so duplicate labels are preserved.
-html_groupj_html <- function(x, spans, ihead) {
+html_groupj_html <- function(x, spans, ihead, attrs) {
   # Add missing columns as empty single-column groups
   covered <- unlist(Map(seq.int, spans$start, spans$end))
   miss <- setdiff(seq_len(ncol(x)), covered)
@@ -80,26 +47,11 @@ html_groupj_html <- function(x, spans, ihead) {
       colspan_val,
       ihead,
       spans$start[k], # Use the first column of the span, not the loop index
-      width_style,
+      paste0(width_style, attrs[spans$start[k]]),
       spans$label[k]
     )
   })
 
   jstring <- paste(unlist(jstring), collapse = "\n")
   sprintf("<tr>\n%s\n</tr>", jstring)
-}
-
-# Helper function to insert group rows into the table
-html_groupj_insert <- function(x, groupj_rows) {
-  out <- strsplit(x@table_string, "\\n")[[1]]
-
-  all_jstrings <- paste(groupj_rows, collapse = "\n")
-  # Anchor on the template's own indented <thead> line so injected content
-  # (e.g. a caption containing the literal string "<thead>") cannot match.
-  idx <- grep("^        <thead>$", out)[1]
-  out <- c(out[seq_len(idx)], all_jstrings, out[(idx + 1):length(out)])
-  out <- paste(out, collapse = "\n")
-
-  x@table_string <- out
-  x
 }

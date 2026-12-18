@@ -123,19 +123,14 @@ setMethod(
     id <- get_id("")
     x@id <- id
 
-    # Function factory eliminates need for function name manipulation
     template <- gsub(
       "$tinytable_TABLE_ID",
       paste0("tinytable_", id),
       template,
       fixed = TRUE
     )
-    template <- gsub(
-      "$tinytable_ID",
-      id,
-      template,
-      fixed = TRUE
-    )
+    styles <- html_cell_styles(x)
+    template[grep("tinytable css entries after", template)] <- paste(styles$rules, collapse = "\n")
 
     # header
     idx <- grep("$tinytable_HTML_HEADER", template, fixed = TRUE)
@@ -144,27 +139,27 @@ setMethod(
       # Generate all header cells at once
       col_indices <- seq_along(colnames(x))
       header_cells <- sprintf(
-        '    <th scope="col" data-row="0" data-col="%d">%s</th>',
+        '    <th scope="col" data-row="0" data-col="%d"%s>%s</th>',
         col_indices,
+        styles$attrs[x@nhead, ],
         colnames(x)
       )
-      header <- c("  <tr>", header_cells, "  </tr>")
+      header <- c("  <tr>", header_cells[!is.na(styles$attrs[x@nhead, ])], "  </tr>")
       header <- paste(strrep(" ", 11), header)
     } else {
       header <- NULL
     }
     template <- c(
       template[1:(idx - 1)],
+      html_groupj(x, styles$attrs),
       header,
       template[(idx + 1):length(template)]
     )
-    # body
-    body <- NULL
 
     # Calculate row indices with vectorized operations
     # All rows in table_dataframe should get consecutive indices starting from 1
     # Group rows have already been inserted by rbind_**()
-    # The user's row indices (i parameter) should match the HTML data-row values
+
     i_idx <- seq_len(nrow(x@data_body))
 
     # Generate all cells at once using matrix operations
@@ -175,21 +170,15 @@ setMethod(
     )
     cell_values <- as.vector(t(x@data_body))
 
-    # Create all cells in one operation
+    attrs <- as.vector(t(styles$attrs[x@nhead + i_idx, , drop = FALSE]))
     cells <- sprintf(
-      '    <td data-row="%d" data-col="%d">%s</td>',
-      row_indices,
-      col_indices,
-      cell_values
+      '<td data-row="%d" data-col="%d"%s>%s</td>',
+      row_indices, col_indices, attrs, cell_values
     )
-
-    # Reshape into rows
-    cells_matrix <- matrix(cells, ncol = ncol(x@data_body), byrow = TRUE)
-    rows <- apply(cells_matrix, 1, function(row) {
-      c("  <tr>", row, "  </tr>")
-    })
-
-    body <- unlist(rows)
+    # Keep row boundaries even if all cells of a row are covered.
+    cells[is.na(attrs)] <- ""
+    cells <- matrix(cells, ncol = ncol(x), byrow = TRUE)
+    body <- paste0("  <tr>", do.call(paste0, unname(as.data.frame(cells))), "</tr>")
 
     idx <- grep("$tinytable_HTML_BODY", template, fixed = TRUE)
     template <- c(
@@ -198,11 +187,7 @@ setMethod(
       template[(idx + 1):length(template)]
     )
 
-    out <- paste(template, collapse = "\n")
-
-    # before style_eval()
-    x@table_string <- out
-
+    x@table_string <- paste(template, collapse = "\n")
 
     if (length(x@html_class) == 0) {
       if (

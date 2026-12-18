@@ -52,6 +52,29 @@ rbind_body_groupi <- function(x) {
 }
 
 
+# Vector formatting stops here, before grid layout inserts headers and padding.
+build_format <- function(x, output) {
+  x@output <- output
+
+  # Calculate which positions are body vs group
+  if (nrow(x@group_data_i) == 0) {
+    x@index_body <- seq_len(nrow(x))
+  } else {
+    x@index_body <- setdiff(seq_len(nrow(x)), x@group_index_i)
+  }
+
+  # format each component individually, including groups before inserting them into the body
+  for (l in x@lazy_format) {
+    o <- attr(l, "output")
+    if (is.null(o) || x@output %in% o) {
+      l[["x"]] <- x
+      x <- eval(l)
+    }
+  }
+
+  x
+}
+
 build_tt <- function(x, output = NULL) {
   x <- sanitize_output(x, output)
   output <- infer_output(x)
@@ -72,24 +95,7 @@ build_tt <- function(x, output = NULL) {
     stop("Unsupported output format: '", output, "'. Supported formats are: html, latex, markdown, typst, docx, dataframe", call. = FALSE)
   )
 
-  x@output <- output
-
-
-  # Calculate which positions are body vs group
-  if (nrow(x@group_data_i) == 0) {
-    x@index_body <- seq_len(nrow(x))
-  } else {
-    x@index_body <- setdiff(seq_len(nrow(x)), x@group_index_i)
-  }
-
-  # format each component individually, including groups before inserting them into the body
-  for (l in x@lazy_format) {
-    o <- attr(l, "output")
-    if (is.null(o) || x@output %in% o) {
-      l[["x"]] <- x
-      x <- eval(l)
-    }
-  }
+  x <- build_format(x, output)
 
   # insert group rows into body
   x <- rbind_body_groupi(x)
@@ -123,31 +129,12 @@ build_tt <- function(x, output = NULL) {
   # add footnote markers just after formatting, otherwise appending converts to string
   x <- footnote_markers(x)
 
-  # Create rectangular style dataframe with one row per cell
-  # This happens after row group operations so we have the final row structure
-  iseq <- seq_len(nrow(x))
-  # include headers: 0, -1, ... for each header row, but only when there are
-  # header rows. The old expression `-1 * 0:(x@nhead - 1)` produced c(0, 1)
-  # when nhead == 0, adding a phantom header row and duplicating body row 1.
-  if (x@nhead > 0) {
-    iseq <- c(-(seq_len(x@nhead) - 1L), iseq)
-  }
-  jseq <- seq_len(ncol(x))
-  rect <- expand.grid(i = iseq, j = jseq)
-
-  # Initialize all style columns with NA
-  for (col in STYLE_PROPS) {
-    rect[[col]] <- NA
-  }
-
-  x@style_other <- rect
-
   # apply style_tt() and theme_*() after all group operations.
   # style_tt_lazy() exposes only the current call's settings frame in @style;
   # collect those frames here and rbind() them once. This replaces the previous
   # pattern where every style_tt() call grew @style with an incremental rbind(),
   # an O(N^2) cost that dominated on tables with many style_tt() calls.
-  lazy_style <- x@lazy_style
+  lazy_style <- batch_style_calls(x@lazy_style)
   x@lazy_style <- list()
 
   style_frames <- vector("list", length(lazy_style))
@@ -156,7 +143,7 @@ build_tt <- function(x, output = NULL) {
     o <- attr(p, "output")
     if (is.null(o) || x@output %in% o) {
       # With no column names, the bottom group occupies style row 0.
-      if (output == "docx" && !length(x@names) && isTRUE(attr(p, "tt_group_j"))) {
+      if (!length(x@names) && isTRUE(attr(p, "tt_group_j"))) {
         p$i <- p$i + 1L
       }
       p[["x"]] <- x
@@ -174,23 +161,31 @@ build_tt <- function(x, output = NULL) {
   x <- style_notes(x)
   x <- style_caption(x)
 
-  # Populate @style_other and @style_lines by resolving @style in a single
-  # batched pass. This must happen before build_eval() for backends (like
-  # Grid) that apply styles during build.
-  # The original per-row loop with apply_style_to_rect()/append_lines_to_rect()
-  # is preserved here as a fallback; for non-trivial style counts the batched
-  # resolver in resolve_styles_batch() is dramatically faster because it does
-  # not rescan the entire rectangular grid for every style_tt() entry.
-  resolved <- resolve_styles_batch(x@style_other, x@style)
+  # Typst consumes styles by coordinate. For explicit selections it only
+  # needs referenced cells. Public finalize callbacks still see a full grid.
+  iseq <- c(1L - seq_len(x@nhead), seq_len(nrow(x)))
+  jseq <- seq_len(ncol(x))
+  sparse <- output == "typst" && !anyNA(x@style$i) && !anyNA(x@style$j) &&
+    !any(vapply(lazy_style, function(p) is.function(p$finalize), logical(1)))
+  if (sparse) {
+    rect <- unique(data.frame(i = as.numeric(x@style$i), j = as.numeric(x@style$j)))
+    rect <- rect[rect$i %in% iseq & rect$j %in% jseq, , drop = FALSE]
+  } else {
+    rect <- expand.grid(i = iseq, j = jseq, KEEP.OUT.ATTRS = FALSE)
+  }
+  for (col in STYLE_PROPS) rect[[col]] <- rep(NA, nrow(rect))
+  resolved <- resolve_styles_batch(rect, x@style)
   has_style <- resolved$has_style
   x@style_other <- resolved$other
   x@style_lines <- resolved$lines
 
-  # Sort style_other for consistent ordering (j first, then i within each j)
-  # This ensures test snapshots are deterministic
-  ord <- order(x@style_other$j, x@style_other$i)
-  x@style_other <- x@style_other[ord, ]
-  attr(x@style_other, "has_style") <- has_style[ord]
+  # expand.grid() is already in column/row order for ordinary tables.
+  if (sparse || x@nhead > 1L) {
+    ord <- order(x@style_other$j, x@style_other$i)
+    x@style_other <- x@style_other[ord, , drop = FALSE]
+    has_style <- has_style[ord]
+  }
+  attr(x@style_other, "has_style") <- has_style
 
   # inline plots must be re-boxed for `alignv` to have an effect in LaTeX (#673)
   x <- plot_alignv_latex(x)

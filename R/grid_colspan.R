@@ -44,7 +44,7 @@ grid_colspan <- function(x) {
         # Calculate target line: header_sep_line + row_idx (rows are consecutive after header separator)
         if (row_idx > 0) {
             target_line <- header_sep_line + row_idx
-        } else if (row_idx == 0) {
+        } else if (row_idx == 0 && length(colnames(x))) {
             target_line <- header_sep_line + row_idx - 1
         } else {
             # group_tt(j) are always spanned

@@ -16,16 +16,15 @@ site = "https://fixture.test/"
 cdn = "https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@"
 
 
-def check(page, case, mode):
+def check(page, case, mode, scripts=True):
     # Older documents load frozen paths. New ones must use the exact revision.
     portable = case.startswith("custom-") or case in ("contrast", "portable", "bootstrap", "tabulator")
     legacy = case == "legacy"
     quarto = case in ("flatly", "darkly", "toggle")
     prefix = "main/inst/" if legacy else f"{revision}/inst/assets/"
     folder = Path("inst") if legacy else Path("inst/assets")
-    assets = {
-        cdn + prefix + file: folder / file for file in ("tinytable.js", "tinytable.css")
-    }
+    files = ("tinytable.js", "tinytable.css") if scripts else ("tinytable.css",)
+    assets = {cdn + prefix + file: folder / file for file in files}
     seen = set()
     errors = []
 
@@ -150,6 +149,8 @@ def check(page, case, mode):
             }""") == ["rgb(255, 165, 0)", expected, overlay, True]
 
     check_styles(white if case == "darkly" else black)
+    if not scripts:
+        return
     if case == "toggle":
         for theme in ("dark", "light"):
             page.locator(".quarto-color-scheme-toggle").first.click()
@@ -259,4 +260,9 @@ with sync_playwright() as pw:
                 raise
             finally:
                 page.close()
+    for case in ("linked", "portable"):
+        print(case, "without JavaScript", flush=True)
+        page = browser.new_page(java_script_enabled=False, color_scheme="light")
+        check(page, case, "light", scripts=False)
+        page.close()
     browser.close()

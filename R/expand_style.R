@@ -126,93 +126,49 @@ resolve_styles_batch <- function(style_other, style_df) {
     ))
   }
 
-  # Unique i and j present in style_other (used when i or j is NA meaning "all")
-  so_i <- style_other$i
-  so_j <- style_other$j
-  uniq_i <- unique(so_i)
-  uniq_j <- unique(so_j)
-
-  idx_matrix <- matrix(
-    NA_integer_,
-    nrow = length(uniq_i),
-    ncol = length(uniq_j),
-    dimnames = list(as.character(uniq_i), as.character(uniq_j))
-  )
-  idx_matrix[cbind(match(so_i, uniq_i), match(so_j, uniq_j))] <- seq_along(so_i)
-
-  sd_i <- style_df$i
-  sd_j <- style_df$j
-  i_na <- is.na(sd_i)
-  j_na <- is.na(sd_j)
-
-  target_i <- vector("list", n)
-  target_j <- vector("list", n)
-  target_idx <- vector("list", n)
-  for (k in seq_len(n)) {
-    target_i[[k]] <- if (i_na[k]) uniq_i else sd_i[k]
-    target_j[[k]] <- if (j_na[k]) uniq_j else sd_j[k]
-
-    i_pos <- if (i_na[k]) seq_along(uniq_i) else match(sd_i[k], uniq_i)
-    j_pos <- if (j_na[k]) seq_along(uniq_j) else match(sd_j[k], uniq_j)
-    if (anyNA(i_pos) || anyNA(j_pos)) {
-      target_idx[[k]] <- integer(0)
-    } else {
-      idx <- as.vector(idx_matrix[i_pos, j_pos, drop = FALSE])
-      target_idx[[k]] <- idx[!is.na(idx)]
-    }
+  # Expand only wildcard settings. Keep the source row so repeated writes
+  # follow call order, even when wildcards and explicit cells interleave.
+  rows <- unique(style_other$i)
+  cols <- unique(style_other$j)
+  i <- style_df$i
+  j <- style_df$j
+  src <- seq_len(n)
+  if (anyNA(i) || anyNA(j)) {
+    ni <- ifelse(is.na(i), length(rows), 1L)
+    nj <- ifelse(is.na(j), length(cols), 1L)
+    src <- rep(src, ni * nj)
+    offset <- sequence(ni * nj) - 1L
+    i <- i[src]
+    j <- j[src]
+    all_i <- is.na(i)
+    all_j <- is.na(j)
+    i[all_i] <- rows[1L + offset[all_i] %% length(rows)]
+    j[all_j] <- cols[1L + offset[all_j] %/% ni[src[all_j]]]
   }
 
-  has_style <- rep(FALSE, nrow(style_other))
-
-  # For each property, walk style rows that have a non-NA value, in order,
-  # and write directly into style_other at the matching linear indices.
-  # "Last write wins" semantics is preserved by iterating in source order.
-  for (prop in STYLE_PROPS) {
-    if (!prop %in% names(style_df)) next
-    vals <- style_df[[prop]]
-    has <- which(!is.na(vals))
-    if (length(has) == 0L) next
-    for (k in has) {
-      idx <- target_idx[[k]]
-      if (length(idx)) {
-        style_other[[prop]][idx] <- vals[[k]]
-        has_style[idx] <- TRUE
-      }
-    }
+  # Match without allocating a rows-by-columns lookup for sparse tables.
+  key <- function(i, j) match(i, rows) + (match(j, cols) - 1) * length(rows)
+  target <- match(key(i, j), key(style_other$i, style_other$j))
+  has_style <- logical(nrow(style_other))
+  for (prop in intersect(STYLE_PROPS, names(style_df))) {
+    values <- style_df[[prop]]
+    if (all(is.na(values))) next
+    used <- which(!is.na(values[src]) & !is.na(target))
+    if (!length(used)) next
+    idx <- target[used]
+    style_other[[prop]][idx] <- values[src[used]]
+    has_style[idx] <- TRUE
   }
 
-  # Lines are additive: expand every style_df row that has a non-NA `line`
-  # into one entry per (i, j) cell, then rbind() once at the end.
-  has_line <- which(!is.na(style_df$line))
-  if (length(has_line)) {
-    line_color_col <- if ("line_color" %in% names(style_df)) style_df$line_color else rep(NA_character_, n)
-    line_width_col <- if ("line_width" %in% names(style_df)) style_df$line_width else rep(NA_real_, n)
-    line_type_col  <- if ("line_type"  %in% names(style_df)) style_df$line_type  else rep(NA_character_, n)
-    line_trim_col  <- if ("line_trim"  %in% names(style_df)) style_df$line_trim  else rep(NA_character_, n)
-
-    line_entries <- vector("list", length(has_line))
-    for (kp in seq_along(has_line)) {
-      k <- has_line[kp]
-      # Issue #664: unname targets before creating data.frame() to avoid
-      # "row names contain missing values" when grouping order leaves NA names.
-      ri <- as.integer(unname(target_i[[k]]))
-      rj <- as.integer(unname(target_j[[k]]))
-      # cartesian product (preserves append_lines_to_rect ordering)
-      line_entries[[kp]] <- data.frame(
-        i = rep(ri, times = length(rj)),
-        j = rep(rj, each  = length(ri)),
-        line = style_df$line[k],
-        line_color = line_color_col[k],
-        line_width = line_width_col[k],
-        line_type  = line_type_col[k],
-        line_trim  = line_trim_col[k],
-        stringsAsFactors = FALSE,
-        row.names = NULL
-      )
+  # Borders accumulate, including multiple edges of the same cell.
+  style_lines <- empty_lines
+  k <- which(!is.na(style_df$line[src]))
+  if (length(k)) {
+    style_lines <- data.frame(i = as.integer(i[k]), j = as.integer(j[k]))
+    for (field in names(empty_lines)[-(1:2)]) {
+      values <- style_df[[field]]
+      style_lines[[field]] <- if (is.null(values)) empty_lines[[field]][NA_integer_] else values[src[k]]
     }
-    style_lines <- do.call(rbind, line_entries)
-  } else {
-    style_lines <- empty_lines
   }
 
   list(other = style_other, lines = style_lines, has_style = has_style)

@@ -47,7 +47,7 @@ tt_plot(
 \item{i}{Integer vector, the row indices where images are to be inserted. If \code{NULL},
 images will be inserted in all rows.}
 
-\item{j}{Integer vector, the column indices where images are to be inserted. If \code{NULL},
+\item{j}{Column indices, unquoted data names, or quoted display labels as in \code{style_tt()}. If \code{NULL},
 images will be inserted in all columns.}
 
 \item{fun}{String or function to generate inline plots.

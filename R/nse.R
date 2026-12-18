@@ -6,27 +6,20 @@ nse_i_j <- function(x, i_expr, j_expr, pf) {
     return(list(i = eval(i_expr, pf), j = eval(j_expr, pf)))
   }
 
-  i <- i_expr
-  j <- j_expr
-
-  tmpenv <- new.env()
-  # Evaluate NSE expressions against the *original* typed columns in @data.
-  # @data_body is character-coerced by tt(), so a predicate like `x > 30`
-  # would otherwise compare strings lexicographically ("5" > "30" is TRUE)
-  # and silently select the wrong rows. Columns that only exist in the
-  # working copy fall back to their @data_body version.
-  val <- as.list(x@data_body)
-  if (nrow(x@data) == nrow(x@data_body)) {
-    for (nm in intersect(names(val), colnames(x@data))) {
-      val[[nm]] <- x@data[[nm]]
+  # Build a data mask only for predicates the caller could not resolve.
+  # Typed columns prevent lexicographic numeric comparisons in @data_body.
+  i <- tryCatch(eval(i_expr, pf), error = function(e) {
+    values <- as.list(x@data_body)
+    if (nrow(x@data) == nrow(x@data_body)) {
+      for (nm in intersect(names(values), colnames(x@data))) {
+        values[[nm]] <- x@data[[nm]]
+      }
     }
-  }
-  val <- c(val, list(groupi = x@group_index_i))
-  val <- val[names(val) != ""]
-  list2env(val, tmpenv)
-  i <- tryCatch(eval(i, pf), error = function(e) eval(i, tmpenv))
+    values <- c(values, list(groupi = x@group_index_i))
+    eval(i_expr, values[names(values) != ""], enclos = pf)
+  })
 
-  if (is.logical(i) && length(i) == nrow(x@data_body)) {
+  if (is.logical(i) && !is.matrix(i) && length(i) == nrow(x@data_body)) {
     i <- which(i)
     # A logical predicate is evaluated against the data rows of @data_body,
     # which does not (yet) include the label rows inserted by group_tt():
@@ -40,24 +33,21 @@ nse_i_j <- function(x, i_expr, j_expr, pf) {
 
   j <- tryCatch(eval(j_expr, pf), error = function(e) NULL)
 
-  # if j is a symbol matching a column in x@data_body
-  if (is.null(j)) {
-    j <- j_expr
-    if (is.symbol(j) && as.character(j) %in% colnames(x@data_body)) {
-      j <- as.character(j)
-
-      # if j is a call to c() of column names
-    } else if (is.call(j) && identical(j[[1L]], as.name("c"))) {
-      syms <- as.list(j[-1L])
-      if (all(vapply(syms, function(s) is.symbol(s) && as.character(s) %in% colnames(x@data_body), logical(1)))) {
-        j <- vapply(syms, as.character, character(1))
-      } else {
-        j <- eval(j, pf)
-      }
-
-      # otherwise: evaluate normally
+  # Bare symbols refer to source columns, even after display labels change.
+  # Quoted selectors are resolved against the labels in sanitize_j().
+  if (is.null(j) && !is.null(j_expr)) {
+    syms <- if (is.call(j_expr) && identical(j_expr[[1L]], as.name("c"))) {
+      as.list(j_expr[-1L])
     } else {
-      j <- eval(j, pf)
+      list(j_expr)
+    }
+    data_names <- colnames(x@data)
+    if (length(syms) && all(vapply(syms, function(s) {
+      is.symbol(s) && as.character(s) %in% data_names
+    }, logical(1)))) {
+      j <- column_positions(vapply(syms, as.character, character(1)), data_names)
+    } else {
+      j <- eval(j_expr, pf)
     }
   }
 

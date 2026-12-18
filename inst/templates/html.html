@@ -26,23 +26,12 @@
 
     $tinytable_SCRIPT
     $tinytable_JS_INCLUDE
-
     <script>
-      // Create table-specific functions using external factory
-      const tableFns_$tinytable_ID = TinyTable.createTableFunctions("$tinytable_TABLE_ID");
-      // tinytable span after
-      window.addEventListener('load', function () {
-          var cellsToStyle = [
-            // tinytable style arrays after
-          ];
-
-          // Loop over the arrays to style the cells
-          cellsToStyle.forEach(function (group) {
-              group.positions.forEach(function (cell) {
-                  tableFns_$tinytable_ID.styleCell(cell.i, cell.j, group.css_id);
-              });
-          });
-      });
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("$tinytable_TABLE_ID");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
     </script>
 
     $tinytable_CSS_INCLUDE

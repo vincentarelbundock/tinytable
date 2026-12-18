@@ -211,20 +211,8 @@ pad_table_cells <- function(tab, width_cols) {
 #' @keywords internal
 #' @noRd
 format_table_rows <- function(tab, x, header, width_cols) {
-  body <- character(nrow(tab))
-
-  # Get vertical line character - use "|" if enabled, space if disabled
-  vline_char <- if (inherits(x, "tinytable") && isTRUE(x@grid_vline)) {
-    "|"
-  } else if (inherits(x, "tinytable") && !isTRUE(x@grid_vline)) {
-    " " # Use space if vertical lines are disabled
-  } else {
-    "|" # Default fallback
-  }
-
-  # Use vertical line character for borders
-  left_border <- vline_char
-  right_border <- vline_char
+  sep <- if (inherits(x, "tinytable") && !isTRUE(x@grid_vline)) " " else "|"
+  body <- paste0(sep, do.call(paste, c(unname(as.data.frame(tab)), sep = sep)), sep)
 
   # Get group row indices if available
   group_rows <- if (inherits(x, "tinytable")) x@group_index_i else integer(0)
@@ -232,36 +220,12 @@ format_table_rows <- function(tab, x, header, width_cols) {
     group_rows <- group_rows + 1 # Header adds one row at the top
   }
 
-  spanning_rows <- logical(nrow(tab))
-  candidates <- intersect(group_rows, seq_len(nrow(tab)))
-  for (row_idx in candidates) {
+  for (row_idx in intersect(group_rows, seq_len(nrow(tab)))) {
     row_data <- tab[row_idx, ]
-    spanning_rows[row_idx] <-
-      ansi_nchar(trimws(row_data[1])) > 0 &&
-      all(trimws(row_data[-1]) == "")
-  }
-
-  for (row_idx in seq_len(nrow(tab))) {
-    row_data <- tab[row_idx, ]
-
-    if (spanning_rows[row_idx]) {
-      # This is a colspan row - create a single spanning cell
-      total_width <- sum(width_cols) + length(width_cols) - 1
-      content_width <- ansi_nchar(row_data[1])
-      padding_needed <- total_width - content_width
-      body[row_idx] <- paste0(
-        left_border,
-        row_data[1],
-        strrep(" ", padding_needed),
-        right_border
-      )
-    } else {
-      # Regular row - use column separators
-      body[row_idx] <- paste0(
-        left_border,
-        paste(row_data, collapse = vline_char),
-        right_border
-      )
+    if (ansi_nchar(trimws(row_data[1])) > 0 && all(trimws(row_data[-1]) == "")) {
+      width <- sum(width_cols) + length(width_cols) - 1L
+      padding <- strrep(" ", width - ansi_nchar(row_data[1]))
+      body[row_idx] <- paste0(sep, row_data[1], padding, sep)
     }
   }
 
@@ -297,7 +261,9 @@ assemble_table_string <- function(body, header, width_cols, x = NULL) {
   tab <- c(
     "\n",
     rule_line,
-    if (header) c(body[1], rule_head, body[-1]) else body,
+    if (header) c(body[1], rule_head, body[-1])
+    else if (inherits(x, "tinytable") && x@nhead > 0) c(rule_head, body)
+    else body,
     rule_line,
     "\n"
   )
@@ -327,8 +293,7 @@ build_eval_grid <- function(x, width_cols = NULL, ...) {
     tab <- x@data_body
   }
 
-  tthead <- inherits(x, "tinytable") && isTRUE(x@nhead > 0)
-  if (length(colnames(x)) != 0 || tthead) {
+  if (length(colnames(x)) != 0) {
     tab <- as.matrix(tab)
     tab <- base::rbind(colnames(x), tab)
     header <- TRUE

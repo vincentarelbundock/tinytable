@@ -75,9 +75,9 @@ tt_style(
 \item{j}{Column indices where the styling should be applied. Can be:
 \itemize{
 \item Integer vectors indicating column positions.
-\item Character vector indicating column names.
-\item A single string specifying a Perl-style regular expression used to match column names.
-\item Unquoted expression: Non-standard evaluation is supported. When supplying an unquoted expression, it is first evaluated in the calling environment, then in an environment that includes the columns of the original data passed to \code{tt()}, and \code{groupi} indices. See examples below.
+\item Character vector of exact display labels. Each label selects all matching columns.
+\item A single string specifying a Perl-style regular expression matched against display labels.
+\item Unquoted names such as \code{mpg} or \code{c(mpg, cyl)} refer to original data columns even when their display labels change. Objects in the calling environment take precedence.
 }}
 
 \item{bold}{Logical; if \code{TRUE}, text is styled in bold.}

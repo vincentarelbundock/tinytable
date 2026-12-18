@@ -10,23 +10,8 @@ clean_style_strings <- function(k) {
   k <- gsub(",+", ",", k)
   k <- gsub("^,", "", k, perl = TRUE)
 
-  # Remove duplicates from each style string
-  k <- sapply(k, function(style_string) {
-    if (is.na(style_string) || trimws(style_string) == "") {
-      return(style_string)
-    }
-
-    # Split by comma and remove duplicates
-    parts <- trimws(strsplit(style_string, ",")[[1]])
-    parts <- parts[parts != ""] # Remove empty parts
-    unique_parts <- unique(parts)
-
-    # Rejoin with proper spacing
-    paste(unique_parts, collapse = ", ")
-  }, USE.NAMES = FALSE)
-
-  k <- trimws(k)
-  return(k)
+  parts <- strsplit(k, ",", fixed = TRUE)
+  vapply(parts, function(x) paste(unique(x), collapse = ", "), character(1), USE.NAMES = FALSE)
 }
 
 #' Prepare d-column styling
@@ -126,20 +111,14 @@ tabularray_cells <- function(x, rec) {
   )
 
   if (nrow(cells) > 0) {
-    # need to split by j otherwise we can end up with rectangular index that
-    # cover cells that should not be styled
-    cellsplit <- split(cells, list(cells$j, cells$set, cells$span))
-    cellsplit <- Filter(function(k) nrow(k) > 0, cellsplit)
-    spec <- sapply(cellsplit, function(cells) {
-      sprintf(
-        "cell{%s}{%s}={%s}{%s}",
-        latex_range_string(cells$i),
-        cells$j[1],
-        cells$span[1],
-        cells$set[1]
-      )
-    })
-    spec <- sort(unique(as.vector(unlist(spec))))
+    # Split row numbers only, and only for combinations that occur.
+    # Grouping within columns avoids a rectangular cross-product.
+    key <- paste(cells$j, cells$set, cells$span, sep = "\r")
+    first <- !duplicated(key)
+    rows <- split(cells$i, factor(key, levels = key[first]))
+    ranges <- vapply(rows, latex_range_string, character(1), USE.NAMES = FALSE)
+    spec <- sort(sprintf("cell{%s}{%s}={%s}{%s}",
+      ranges, cells$j[first], cells$span[first], cells$set[first]))
 
     x@table_string <- insert_tabularray_content(
       x@table_string,
@@ -225,7 +204,6 @@ process_tabularray_other_styles <- function(x, other) {
     j = seq_len(x@ncol)
   )
 
-  set <- span <- rep("", nrow(rec))
 
   # Prepare d-columns (special case)
   x <- prepare_dcolumn(x, other)
@@ -305,39 +283,24 @@ process_tabularray_other_styles <- function(x, other) {
   target_idx <- other$i + (other$j - 1L) * n_i
   valid_target <- !is.na(target_idx) & target_idx >= 1L & target_idx <= nrow(rec)
 
-  # Preserve append semantics defensively if duplicate coordinates ever reach
-  # this function, while avoiding a full-grid logical scan for every row.
-  for (row in which(valid_target)) {
-    idx <- target_idx[row]
-
-    # Add font styling if present
-    font_cmd <- font_cmds[row]
-    if (trimws(font_cmd) != "") {
-      set[idx] <- sprintf("%s font=%s, ", set[idx], font_cmd)
+  # Concatenate in source order before cleaning each distinct string once.
+  fonts <- ifelse(nzchar(font_cmds), paste0(" font=", font_cmds, ", "), "")
+  cmds <- ifelse(nzchar(cmd_strs),
+    paste0(ifelse(startsWith(cmd_strs, ","), ", ", ", cmd="), cmd_strs, ", "), "")
+  idx <- target_idx[valid_target]
+  assemble <- function(values) {
+    values <- values[valid_target]
+    if (anyDuplicated(idx)) {
+      values <- vapply(split(values, factor(idx, levels = unique(idx))), paste,
+        character(1), collapse = "", USE.NAMES = FALSE)
     }
-
-    # Format command string for remaining cmd styles
-    cmd <- cmd_strs[row]
-    if (grepl("^,", cmd)) {
-      tmp <- "%s, %s, "
-    } else {
-      tmp <- "%s, cmd=%s, "
-    }
-    if (trimws(cmd) != "") {
-      set[idx] <- sprintf(tmp, set[idx], cmd)
-    }
-
-    # Add font settings
-    set[idx] <- paste0(set[idx], font_sets[row])
-
-    # Add spans
-    span[idx] <- paste0(span[idx], span_strs[row])
+    keys <- unique(values)
+    out <- character(nrow(rec))
+    out[unique(idx)] <- clean_style_strings(keys)[match(values, keys)]
+    out
   }
-
-  # Only styled cells need the comparatively expensive split/dedup cleanup.
-  used <- unique(target_idx[valid_target])
-  set[used] <- clean_style_strings(set[used])
-  span[used] <- clean_style_strings(span[used])
+  set <- assemble(paste0(fonts, cmds, font_sets))
+  span <- assemble(span_strs)
   rec$set <- set
   rec$span <- span
 

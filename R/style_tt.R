@@ -68,18 +68,7 @@ process_logical_matrix_input <- function(x, i, j) {
 #' Process regular input for styling
 #' @keywords internal
 #' @noRd
-process_regular_input <- function(x, i, j) {
-  ival <- sanitize_i(i, x, calling_function = "style_tt")
-  jval <- sanitize_j(j, x)
-
-  # Style values recycle over cells in USER-specified order, matching the
-  # behavior of `i`: style_tt(j = c(3, 1), background = c("red", "blue"))
-  # puts red on column 3 and blue on column 1. sanitize_j() returns positions
-  # in column order for character `j`, so restore the user's order here.
-  if (is.character(j) && length(j) > 1) {
-    jval <- match(j, colnames(x))
-  }
-
+process_regular_input <- function(ival, jval) {
   # Handle empty index case - return empty settings dataframe with proper structure
   if (length(ival) == 0) {
     return(data.frame(i = integer(0), j = integer(0)))
@@ -87,7 +76,7 @@ process_regular_input <- function(x, i, j) {
 
   # Create settings grid. expand.grid() varies `i` fastest, so rows follow the
   # user-specified `j` order (important for recycling style value vectors).
-  settings <- expand.grid(i = ival, j = jval)
+  settings <- expand.grid(i = ival, j = jval, KEEP.OUT.ATTRS = FALSE)
 
   return(settings)
 }
@@ -234,7 +223,7 @@ style_tt_lazy <- function(
   }
 
   # Validate inputs (after special cases)
-  assert_style_tt(
+  selection <- assert_style_tt(
     x = out,
     i = i,
     j = j,
@@ -287,7 +276,7 @@ style_tt_lazy <- function(
   if (is.matrix(i) && is.logical(i)) {
     settings <- process_logical_matrix_input(x, i, j)
   } else {
-    settings <- process_regular_input(x, i, j)
+    settings <- process_regular_input(selection$i, selection$j)
   }
 
   # Build complete settings - skip if no rows to style
@@ -473,8 +462,9 @@ assert_style_tt <- function(
     }
   }
 
-  ival <- sanitize_i(i, x, calling_function = "style_tt")
-  jval <- sanitize_j(j, x)
+  selection <- resolve_selection(x, i, j, "style_tt")
+  ival <- selection$i
+  jval <- selection$j
   inull <- isTRUE(attr(ival, "null"))
   jnull <- isTRUE(attr(jval, "null"))
 
@@ -519,6 +509,7 @@ assert_style_tt <- function(
   for (nm in names(recycled_props)) {
     assert_length(recycled_props[[nm]], len = len, null.ok = TRUE, name = nm)
   }
+  selection
 }
 # =============================================================================
 # MAIN FUNCTION
@@ -539,9 +530,9 @@ assert_style_tt <- function(
 #'   - Unquoted expression: When supplying an unquoted expression, it is first evaluated in the calling environment, then in the data frame passed to `tt()`.
 #' @param j Column indices where the styling should be applied. Can be:
 #' + Integer vectors indicating column positions.
-#' + Character vector indicating column names.
-#' + A single string specifying a Perl-style regular expression used to match column names.
-#' + Unquoted expression: Non-standard evaluation is supported. When supplying an unquoted expression, it is first evaluated in the calling environment, then in an environment that includes the columns of the original data passed to `tt()`, and `groupi` indices. See examples below.
+#' + Character vector of exact display labels. Each label selects all matching columns.
+#' + A single string specifying a Perl-style regular expression matched against display labels.
+#' + Unquoted names such as `mpg` or `c(mpg, cyl)` refer to original data columns even when their display labels change. Objects in the calling environment take precedence.
 #' @param bold Logical; if `TRUE`, text is styled in bold.
 #' @param italic Logical; if `TRUE`, text is styled in italic.
 #' @param monospace Logical; if `TRUE`, text is styled in monospace font.
@@ -731,3 +722,41 @@ style_tt <- function(
   return(x)
 }
 
+
+# Consecutive literal cell styles differing only in row can share validation
+# and settings construction. Compare the complete call, including output tags.
+batch_style_calls <- function(calls) {
+  if (length(calls) < 2L) return(calls)
+  keep <- rep(TRUE, length(calls))
+  rows <- numeric(length(calls))
+  scalar <- function(a) is.null(a) || (is.atomic(a) && length(a) == 1L && is.null(attributes(a)))
+  previous <- NULL
+  for (k in seq_along(calls)) {
+    p <- calls[[k]]
+    i <- p$i
+    if (!is.numeric(i) || length(i) != 1L || !is.null(attributes(i)) ||
+        !is.finite(i) || i < 1 || i != floor(i)) {
+      previous <- NULL
+      next
+    }
+    p$i <- NULL
+    rows[k] <- i
+    if (identical(p, previous)) {
+      keep[k] <- FALSE
+      next
+    }
+    previous <- NULL
+    if (!identical(p[[1L]], style_tt_lazy) || !is.numeric(p$j) || length(p$j) != 1L ||
+        length(p) != length(STYLE_TT_ARGS) + 3L ||
+        !is.null(p$line) || !is.null(p$finalize) || !is.null(p$align) ||
+        !is.null(p$colspan) || !is.null(p$rowspan)) next
+    args <- as.list(p)[STYLE_TT_ARGS]
+    if (all(vapply(args, scalar, logical(1)))) previous <- p
+  }
+  starts <- which(keep)
+  ends <- c(starts[-1L] - 1L, length(calls))
+  for (k in which(ends > starts)) {
+    calls[[starts[k]]]$i <- rows[starts[k]:ends[k]]
+  }
+  calls[keep]
+}

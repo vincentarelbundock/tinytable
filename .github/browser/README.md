@@ -12,7 +12,8 @@ The browser rejects all network dependencies for portable pages.
 The toggle fixture switches between Flatly and Darkly and checks default rules,
 stripes, explicit colors and padding after each change. Portable HTML checks
 cover print media, nested translucent panels and an explicit rule override.
-Each page runs with light and dark browser preferences. The tests change
+The linked and portable examples also run without JavaScript to check static
+styles and spans. Each page runs with light and dark browser preferences. The tests change
 the host colors after load and check the computed styles and cell structure.
 Requests for the expected CDN URLs use the corresponding checked-in files.
 The runner stubs Quarto's Google Fonts CSS, blocks unexpected requests and

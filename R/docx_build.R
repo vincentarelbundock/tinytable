@@ -85,33 +85,44 @@ docx_table <- function(x) {
   owner <- docx_span_owners(styles, nr, nc)
   borders <- docx_borders(x@style_lines, nr, nc, x@nhead, styles)
   image_cells <- attr(x, "docx_image_cells")
-  rows <- character(nr)
-  for (i in seq_len(nr)) {
-    cells <- character(nc)
-    for (j in seq_len(nc)) {
-      k <- owner[i, j]
-      if (!k) next
-      pos <- i + (j - 1L) * nr
+  # Ordinary cells with the same properties can share XML construction.
+  # Rich runs, merged cells, drawings and fixed widths need individual handling.
+  cells <- matrix("", nr, nc)
+  plain <- styles$colspan == 1 & styles$rowspan == 1 &
+    owner == seq_along(owner) & !fixed & !grepl("[$\001-\006\016]", values)
+  if (!is.null(image_cells)) plain[!is.na(image_cells)] <- FALSE
+  idx <- which(plain)
+  if (length(idx)) {
+    style_props <- styles[idx, STYLE_PROPS_BASE, drop = FALSE]
+    key <- do.call(paste, c(style_props, as.data.frame(borders[idx, , drop = FALSE])))
+    for (group in split(idx, key)) {
+      k <- group[1]
       s <- lapply(styles, `[[`, k)
-      span <- s$colspan
-      last <- j + span - 1L
-      continuation <- k != pos
-      merge <- if (continuation) "continue" else if (s$rowspan > 1) "restart" else ""
-      border <- borders[pos, ]
-      w <- if (fixed) round(5000 * sum(fraction[j:last]))
-      cell <- docx_cell_properties(s, border, span, merge, w)
-      image <- if (!is.null(image_cells) && !is.na(image_cells[k])) docx_image_marker(image_cells[k])
-      p <- if (continuation) "<w:p/>" else docx_paragraph(values[k], s, image)
-      cells[j] <- paste0("<w:tc><w:tcPr>", cell, "</w:tcPr>", p, "</w:tc>")
+      cell <- docx_cell_properties(s, borders[k, ], 1L, "", NULL)
+      cells[group] <- paste0("<w:tc><w:tcPr>", cell, "</w:tcPr>",
+                              docx_paragraph(values[group], s), "</w:tc>")
     }
-    rows[i] <- paste0(
-      "<w:tr><w:trPr>",
-      if (!isTRUE(opts$split)) "<w:cantSplit/>",
-      if (length(x@height)) sprintf('<w:trHeight w:val="%d" w:hRule="atLeast"/>', round(20 * DOCX_EM * x@height)),
-      if (i <= x@nhead && !isFALSE(opts$repeat_header)) "<w:tblHeader/>",
-      "</w:trPr>", paste(cells, collapse = ""), "</w:tr>"
-    )
   }
+  for (pos in which(owner != 0L & !plain)) {
+    k <- owner[pos]
+    j <- (pos - 1L) %/% nr + 1L
+    s <- lapply(styles, `[[`, k)
+    span <- s$colspan
+    continuation <- k != pos
+    merge <- if (continuation) "continue" else if (s$rowspan > 1) "restart" else ""
+    w <- if (fixed) round(5000 * sum(fraction[j:(j + span - 1L)]))
+    cell <- docx_cell_properties(s, borders[pos, ], span, merge, w)
+    image <- if (!is.null(image_cells) && !is.na(image_cells[k])) docx_image_marker(image_cells[k])
+    p <- if (continuation) "<w:p/>" else docx_paragraph(values[k], s, image)
+    cells[pos] <- paste0("<w:tc><w:tcPr>", cell, "</w:tcPr>", p, "</w:tc>")
+  }
+  rows <- paste0(
+    "<w:tr><w:trPr>",
+    if (!isTRUE(opts$split)) "<w:cantSplit/>",
+    if (length(x@height)) sprintf('<w:trHeight w:val="%d" w:hRule="atLeast"/>', round(20 * DOCX_EM * x@height)),
+    ifelse(seq_len(nr) <= x@nhead & !isFALSE(opts$repeat_header), "<w:tblHeader/>", ""),
+    "</w:trPr>", do.call(paste0, unname(as.data.frame(cells))), "</w:tr>"
+  )
   paste0("<w:tbl><w:tblPr>", props, "</w:tblPr><w:tblGrid>",
          paste(grid, collapse = ""), "</w:tblGrid>\n",
          paste(rows, collapse = "\n"), "\n</w:tbl>")

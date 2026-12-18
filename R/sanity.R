@@ -45,11 +45,7 @@ sanitize_i <- function(
       msg <- "No column grouping found. Please use `group_tt(j = ...)` first."
       stop(msg, call. = FALSE)
     }
-    if (has_colnames) {
-      i <- -(1:x@nhead)
-    } else {
-      i <- -(0:x@nhead)
-    }
+    i <- 1L - seq_len(nrow(x@group_data_j)) - as.integer(has_colnames)
   } else if (identical(i, "colnames")) {
     if (isTRUE(length(colnames(x)) == 0)) {
       msg <- "No column names found. Please set column names first."
@@ -86,7 +82,21 @@ sanitize_i <- function(
   return(out)
 }
 
-sanitize_j <- function(j, x, skip_tabulator_types = FALSE) {
+# Expand every occurrence in selector order, including duplicate labels.
+column_positions <- function(j, labels) {
+  if (!anyDuplicated(labels)) return(match(j, labels))
+  unlist(lapply(j, function(name) which(labels == name)), use.names = FALSE)
+}
+
+resolve_selection <- function(x, i, j, caller) {
+  formatting <- caller == "format_tt"
+  list(
+    i = sanitize_i(i, x, lazy = !formatting, calling_function = caller),
+    j = sanitize_j(j, x, skip_tabulator_types = formatting, ordered = caller == "style_tt")
+  )
+}
+
+sanitize_j <- function(j, x, skip_tabulator_types = FALSE, ordered = FALSE) {
   # regex
   if (is.character(j) && length(j) == 1 && !is.null(colnames(x))) {
     out <- grep(j, colnames(x), perl = TRUE)
@@ -102,7 +112,7 @@ sanitize_j <- function(j, x, skip_tabulator_types = FALSE) {
       msg <- sprintf("Missing columns: %s", paste(bad, collapse = ", "))
       stop(msg, call. = FALSE)
     }
-    out <- which(colnames(x) %in% j)
+    out <- if (ordered) column_positions(j, colnames(x)) else which(colnames(x) %in% j)
   } else {
     assert_integerish(j, lower = 1, upper = ncol(x), null.ok = TRUE)
     if (anyNA(j)) {

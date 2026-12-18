@@ -84,7 +84,7 @@ as \code{12e+03} by default or \code{12.00e+03} with \code{num_zero = TRUE}.
 
 \item{fn}{Function for custom formatting. Accepts a vector and returns a character vector of the same length.}
 
-\item{sprintf}{String passed to the \code{?sprintf} function to format numbers or interpolate strings with a user-defined pattern (similar to the \code{glue} package, but using Base R).}
+\item{sprintf}{Pattern passed to \code{sprintf()}. Numeric conversions such as \code{"\%.3f"} use the original numbers. String conversions such as \code{"[\%s]"} wrap the current formatted values.}
 
 \item{linebreak}{NULL or a single string. If it is a string, replaces that string with appropriate line break sequences depending on the output format (HTML: \verb{<br>}, LaTeX: \verb{\\\\\\\\}, Typst: \verb{\\\\ }). Markdown output is excluded from line break replacement.}
 

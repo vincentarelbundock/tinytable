@@ -102,8 +102,9 @@ docx_runs <- function(text, style, image = NULL, markdown = FALSE) {
 }
 
 docx_paragraph <- function(text, s, image = NULL, keep = FALSE, number = FALSE) {
-  if (is.na(text)) return(NA_character_)
-  runs <- docx_runs(text, s, image, markdown = !is.null(image))
+  if (length(text) == 1L && is.na(text)) return(NA_character_)
+  # Only the table builder supplies vectors, pre-screened for rich content.
+  runs <- if (length(text) > 1L) docx_run(text, s) else docx_runs(text, s, image, markdown = !is.null(image))
   if (!is.null(image) && grepl(image, text, fixed = TRUE) && !grepl(image, runs, fixed = TRUE)) {
     stop("Unsupported Word markup around a plot_tt() image.", call. = FALSE)
   }

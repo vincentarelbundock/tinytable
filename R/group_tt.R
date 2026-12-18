@@ -56,7 +56,7 @@ process_group_i <- function(x, i, j = NULL) {
   x@group_index_i <- c(x@group_index_i, idx)
 
   # Apply styling for list-converted group headers
-  if (converted_from_list) {
+  if (converted_from_list && ncol(x) > 1L) {
     x <- style_tt(x, i = idx, j = 1, colspan = ncol(x))
   }
 

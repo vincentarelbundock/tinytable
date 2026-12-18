@@ -49,7 +49,7 @@
 #' @param markdown Logical; if TRUE, render markdown syntax in cells. Ex: `_italicized text_` is properly italicized in HTML and LaTeX.
 #' @param fn Function for custom formatting. Accepts a vector and returns a character vector of the same length.
 #' @param quarto Logical. Enable Quarto data processing and wrap cell content in a `data-qmd` span (HTML) or `\QuartoMarkdownBase64{}` macro (LaTeX). Do not combine with `markdown=TRUE`: Quarto hands the cell content to Pandoc, which renders the markdown itself, so pre-rendering it in `tinytable` feeds HTML back to Pandoc and inserts spurious line breaks. See warnings in the Global Options section below.
-#' @param sprintf String passed to the `?sprintf` function to format numbers or interpolate strings with a user-defined pattern (similar to the `glue` package, but using Base R).
+#' @param sprintf Pattern passed to `sprintf()`. Numeric conversions such as `"%.3f"` use the original numbers. String conversions such as `"[%s]"` wrap the current formatted values.
 #' @param linebreak NULL or a single string. If it is a string, replaces that string with appropriate line break sequences depending on the output format (HTML: `<br>`, LaTeX: `\\\\`, Typst: `\\ `). Markdown output is excluded from line break replacement.
 #' @param output Apply formatting only if the `tt()` object is rendered in the specified format. A character vector of one or more of "latex", "html", "typst", "docx", or "markdown". If `NULL` (default), apply formatting regardless of the output format.
 #' @inheritParams tt
@@ -289,8 +289,9 @@ format_tt_lazy <- function(
   # because tabularray can do whole column styling. Here, we need to fill in
   # NULL for all formats since this is applied before creating the table.
   # nrow(out) because nrow(x) sometimes includes rows that will be added **in the lazy future** by group_tt()
-  i <- sanitize_i(i, x, lazy = FALSE, calling_function = "format_tt")
-  j <- sanitize_j(j, x, skip_tabulator_types = TRUE)
+  selection <- resolve_selection(x, i, j, "format_tt")
+  i <- selection$i
+  j <- selection$j
 
   x <- apply_format(
     x = x,
@@ -344,13 +345,20 @@ format_tt_lazy <- function(
 
   # after other formatting
   if (!is.null(sprintf)) {
+    # Let base R distinguish numeric conversions from string interpolation.
+    # A %s wrapper composes with earlier formatting, including literal %%.
+    numeric_pattern <- tryCatch({
+      suppressWarnings(base::sprintf(sprintf, ""))
+      FALSE
+    }, error = function(e) TRUE)
     x <- apply_format(
       x = x,
       i = i,
       j = j,
-      components = components,
+      components = if (numeric_pattern && "all" %in% components) "cells" else components,
       format_fn = format_vector_sprintf,
-      original_data = FALSE,
+      original_data = numeric_pattern,
+      original = original_input,
       sprintf_pattern = sprintf
     )
   }

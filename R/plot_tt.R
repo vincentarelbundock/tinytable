@@ -6,7 +6,7 @@
 #' @param x A tinytable object.
 #' @param i Integer vector, the row indices where images are to be inserted. If `NULL`,
 #'    images will be inserted in all rows.
-#' @param j Integer vector, the column indices where images are to be inserted. If `NULL`,
+#' @param j Column indices, unquoted data names, or quoted display labels as in `style_tt()`. If `NULL`,
 #'    images will be inserted in all columns.
 #' @param height Numeric, the height of the images in the table in em units.
 #' @param height_plot Numeric, the height of generated plot images in pixels (default: 400).
@@ -100,8 +100,9 @@ plot_tt <- function(
   tmp <- nse_i_j(x, i_expr = substitute(i), j_expr = substitute(j), pf = parent.frame())
   list2env(tmp, environment())
 
-  jval <- sanitize_j(j, x)
-  ival <- sanitize_i(i, x, calling_function = "plot_tt")
+  selection <- resolve_selection(x, i, j, "plot_tt")
+  ival <- selection$i
+  jval <- selection$j
   assert_numeric(height, len = 1, lower = 0)
   assert_class(x, "tinytable")
 

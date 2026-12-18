@@ -2,6 +2,11 @@
 
 ## Development
 
+* Standard HTML tables now include cell styles and merged cells directly in the markup and display without JavaScript. Table generation is faster across HTML, Markdown, LaTeX, Typst and Word. Repeated styling calls and sparse Typst tables use fewer resources (#719).
+* Unquoted column selectors follow original data names after relabeling (#727). Styling with a vector of labels includes duplicate matches in selection order (#729). Single-column logical masks retain their dimensions.
+* Numeric `sprintf` patterns use the original numbers (#725). Markdown `format_vector()` returns one value per input without layout padding (#735).
+* Row groups work on one-column tables (#737). Column groups retain their spans and header rules when column names are hidden (#736).
+
 * **Breaking change for Word documents**. Cells, group labels, captions and notes now treat Markdown as literal text by default. Use `format_tt(markdown = TRUE)` for simple inline formatting. To restore Pandoc's Markdown tables and citations in knitted documents, set `options(tinytable_print_output = "markdown")`. Native Word output supports a subset of TeX and preserves unsupported equations as source.
 
 * `subset()` keeps column widths aligned with selected and reordered columns. In HTML, setting column widths or row height with `tt()` preserves the selected theme's options.

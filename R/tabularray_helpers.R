@@ -104,6 +104,7 @@ calculate_dcolumn_spec <- function(j, x) {
 #' @keywords internal
 #' @noRd
 latex_range_string <- function(x) {
+    if (length(x) == 1L) return(as.character(x))
     if (length(x) == 0) {
         return("")
     }

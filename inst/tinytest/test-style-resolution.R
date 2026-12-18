@@ -81,3 +81,43 @@ expect_identical(
   tinytable:::filter_style_other(empty_resolved$other, style_resolution_props),
   empty_resolved$other[0, , drop = FALSE]
 )
+
+# Compare interleaved wildcards, explicit duplicates, FALSE and additive lines
+# against the original per-setting implementation.
+set.seed(719)
+for (trial in 1:12) {
+  random <- settings[sample.int(nrow(settings), 24, replace = TRUE), ]
+  random$i <- sample(c(NA, -1:2), 24, replace = TRUE)
+  random$j <- sample(c(NA, 1:3), 24, replace = TRUE)
+  random$bold <- sample(c(NA, TRUE, FALSE), 24, replace = TRUE)
+  random$line <- sample(c("b", "t", NA), 24, replace = TRUE)
+  grid <- expand.grid(i = c(0L, -1L, 1:2), j = 1:3)
+  for (prop in style_resolution_props) grid[[prop]] <- NA
+  expected <- resolve_styles_reference(grid, random)
+  actual <- tinytable:::resolve_styles_batch(grid, random)
+  expect_true(isTRUE(all.equal(expected$other, actual$other, check.attributes = FALSE)))
+  expect_true(isTRUE(all.equal(expected$lines, actual$lines, check.attributes = FALSE)))
+  expect_identical(actual$has_style, rowSums(!is.na(expected$other[, style_resolution_props])) > 0)
+}
+
+# A batch must preserve row order and stop at callbacks and output filters.
+tab <- tt(head(iris))
+for (r in c(3, 1, 3)) tab <- style_tt(tab, i = r, j = 1, bold = TRUE)
+tab <- style_tt(tab, i = 3, j = 1, bold = FALSE, output = "html")
+tab <- style_tt(tab, i = 2, j = 1, bold = TRUE)
+html <- build_tt(tab, "html")
+expect_equal(html@style$i[!is.na(html@style$bold)], c(3, 1, 3, 3, 2))
+expect_false(html@style_other$bold[html@style_other$i == 3 & html@style_other$j == 1])
+sparse <- build_tt(tab, "typst")
+expect_true(sparse@style_other$bold[sparse@style_other$i == 3 & sparse@style_other$j == 1])
+expect_true(nrow(sparse@style_other) < (nrow(tab) + 1) * ncol(tab))
+hook <- function(x) {
+  attr(x, "grid_size") <- nrow(x@style_other)
+  x
+}
+dense <- build_tt(style_tt(tab, i = 4, j = 1, finalize = hook), "typst")
+expect_equal(attr(dense, "grid_size"), (nrow(tab) + 1) * ncol(tab))
+bad <- style_tt(tab, i = 1, j = 1, bold = c(TRUE, FALSE)) |> style_tt(i = 2, j = 1, bold = TRUE)
+expect_error(build_tt(bad, "typst"), "bold")
+whole <- build_tt(style_tt(tt(iris), j = 2:4, bold = TRUE), "html")
+expect_equal(length(which(whole@style$bold)), 3L)
