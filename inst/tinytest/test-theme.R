@@ -102,3 +102,66 @@ expect_snapshot_print(
   print_html(tab),
   "theme-issue531_style_colors_override_stripes.html"
 )
+
+
+# theme_typst(repeat_footer)
+ft_true <- "table.footer(\n      repeat: true,"
+ft_false <- "table.footer(\n      repeat: false,"
+tab <- tt(head(iris), notes = "A note")
+expect_true(grepl(ft_false, save_tt(tab, "typst"), fixed = TRUE))
+out <- save_tt(theme_typst(tab, repeat_footer = TRUE), "typst")
+expect_true(grepl(ft_true, out, fixed = TRUE))
+expect_false(grepl(ft_false, out, fixed = TRUE))
+
+# the last explicit call wins, in both directions
+out <- tab |>
+  theme_typst(repeat_footer = TRUE) |>
+  theme_typst(repeat_footer = FALSE) |>
+  save_tt("typst")
+expect_true(grepl(ft_false, out, fixed = TRUE))
+out <- tab |>
+  theme_typst(repeat_footer = FALSE) |>
+  theme_typst(repeat_footer = TRUE) |>
+  save_tt("typst")
+expect_true(grepl(ft_true, out, fixed = TRUE))
+
+# an explicit FALSE overrides the global option
+options(tinytable_typst_repeat_footer = TRUE)
+tab_option <- tt(head(iris), notes = "A note")
+expect_true(grepl(ft_true, save_tt(tab_option, "typst"), fixed = TRUE))
+out <- save_tt(theme_typst(tab_option, repeat_footer = FALSE), "typst")
+expect_true(grepl(ft_false, out, fixed = TRUE))
+options(tinytable_typst_repeat_footer = NULL)
+
+# a later call about something else keeps the setting
+out <- tab |>
+  theme_typst(repeat_footer = TRUE) |>
+  theme_typst(multipage = TRUE) |>
+  save_tt("typst")
+expect_true(grepl(ft_true, out, fixed = TRUE))
+
+# only the footer is rewritten: the caption, cells, notes and header are not
+out <- tt(
+  data.frame(x = "repeat: false"),
+  caption = "Footer uses repeat: false by default",
+  notes = "Set repeat: false to disable") |>
+  theme_typst(repeat_footer = TRUE) |>
+  save_tt("typst")
+expect_true(grepl(ft_true, out, fixed = TRUE))
+expect_true(grepl("Footer uses repeat: false by default", out, fixed = TRUE))
+expect_true(grepl("[repeat: false]", out, fixed = TRUE))
+expect_true(grepl("Set repeat: false to disable", out, fixed = TRUE))
+out <- save_tt(theme_typst(tab, repeat_footer = FALSE), "typst")
+expect_true(grepl("table.header(\n      repeat: true,", out, fixed = TRUE))
+
+# without notes there is no footer, and the cells are left alone
+out <- tt(data.frame(x = "repeat: false")) |>
+  theme_typst(repeat_footer = TRUE) |>
+  save_tt("typst")
+expect_true(grepl("[repeat: false]", out, fixed = TRUE))
+expect_false(grepl("table.footer(", out, fixed = TRUE))
+
+# repeat_footer is the last argument, so positional calls keep their meaning
+out <- save_tt(theme_typst(tt(head(iris)), TRUE, FALSE), "typst")
+expect_false(grepl("#figure(", out, fixed = TRUE))
+expect_inherits(theme_typst(tt(head(iris)), FALSE, TRUE, NULL, "c"), "tinytable")
