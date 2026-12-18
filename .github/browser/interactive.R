@@ -16,6 +16,8 @@ base <- tt(dat, caption = "Results", notes = "Source") |>
   format_tt(j = "day", date = "%b %Y") |>
   style_tt(j = "p", bold = function(x) x < .05)
 write_table(base |>
+  theme_striped() |>
+  style_tt(i = 2, j = 3, background = "teal") |>
   style_tt(i = 2, j = 1, line = "b", line_color = "red") |>
   interactive_tt(filter = TRUE), "display")
 full <- base |>

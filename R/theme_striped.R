@@ -25,6 +25,11 @@ theme_striped <- function(x, ...) {
   # must still override the stripes (see issue #531).
   cal <- as.call(list(
     function(x, ...) {
+      # Interactive row positions change with sorting, filtering and paging.
+      if (identical(x@output, "html") && length(x@html_interactive)) {
+        x@html_interactive$striped <- TRUE
+        return(x)
+      }
       bg <- if (identical(x@output, "html") && x@html_engine %in% c("tinytable", "bootstrap")) {
         "var(--tt-striped-bg, rgba(128, 128, 128, .14))"
       } else {

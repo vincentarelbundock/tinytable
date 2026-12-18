@@ -254,7 +254,11 @@ interactive_html <- function(x, out) {
   bottom <- if (isTRUE(x@html_interactive$bottom_rule)) {
     sprintf("#tinytable_%s > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }\n", x@id)
   }
-  script <- paste0("<style>\n", bottom, assets("table.css"), "\n</style>\n<script>\n",
+  stripes <- if (isTRUE(x@html_interactive$striped)) {
+    # Keep the selector less specific than per-cell background styles.
+    sprintf("#tinytable_%s > tbody > :where(tr:nth-child(odd)) > td { background-color: var(--tt-striped-bg, rgba(128, 128, 128, .14)); }\n", x@id)
+  }
+  script <- paste0("<style>\n", bottom, stripes, assets("table.css"), "\n</style>\n<script>\n",
     assets("table.js"), "\n(document.getElementById('", if (isTRUE(x@html_interactive$lazy)) "lazy_", "tinytable_", x@id, "'),",
     interactive_config(x), ");\n</script>\n")
   sub("<!-- postamble start -->", paste0(script, "<!-- postamble start -->"), out, fixed = TRUE)

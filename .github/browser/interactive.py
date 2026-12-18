@@ -120,6 +120,11 @@ def check_interactive(page, case, scripts):
         assert ids() == "ABCDEF" and clear.is_hidden()
         click("Sort by p")
         assert ids() == "BACEFD"
+        colors = page.locator('tbody td[data-col="1"]').evaluate_all(
+            "cells => cells.map(c => getComputedStyle(c).backgroundColor)")
+        assert colors[0] != colors[1] and colors == colors[:2] * 3
+        assert page.locator('tbody td[data-col="3"]').first.evaluate(
+            "c => getComputedStyle(c).backgroundColor") == "rgb(0, 128, 128)"
         check_bottom_rule()
         bold = page.locator('tbody tr:first-child td[data-col="2"]')
         assert bold.evaluate("c => getComputedStyle(c).fontWeight") == "700"
