@@ -68,6 +68,11 @@ expect_error(interactive_tt(base, pagination = 0))
 expect_error(interactive_tt(base, filter = list(id = "oops")))
 expect_error(interactive_tt(base, sort = 4))
 expect_error(interactive_tt(base, height = "blue"))
+expect_equal(interactive_tt(base, height = 12.5)@html_interactive$height, "12.5em")
+expect_equal(interactive_tt(base, height = "60vh")@html_interactive$height, "60vh")
+for (h in list(-1, Inf, NA_real_, numeric(), c(1, 2))) {
+  expect_error(interactive_tt(base, height = h))
+}
 expect_error(interactive_tt(base, select = "oops"))
 expect_error(interactive_tt(base, export = "pdf"))
 expect_error(save_tt(theme_html(tab, engine = "tabulator"), "html"), "standard")

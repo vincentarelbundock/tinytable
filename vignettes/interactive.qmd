@@ -27,11 +27,13 @@ Search and sorting apply to all pages.
 
 ## Height
 
-Set the maximum height of a table with a CSS length such as `"240px"` or `"15rem"`. Scroll inside the table below. With `sticky = TRUE`, the column names stay visible as the rows scroll.
+Set the maximum table height in em units. You can also supply a CSS length such as `"240px"` or `"60vh"`.
 
 ```{r}
-tab |> interactive_tt(height = "240px", sticky = TRUE)
+tab |> interactive_tt(height = 15, sticky = TRUE)
 ```
+
+Scroll inside the table. With `sticky = TRUE`, the column names stay visible.
 
 ## Filters
 
@@ -52,7 +54,7 @@ If a column has missing values, its filter also lets readers include, exclude, o
 tab |>
   interactive_tt(
     filter = list(cyl = "select", mpg = "range"),
-    height = "20rem",
+    height = 20,
     sticky = TRUE
   )
 ```
@@ -82,6 +84,19 @@ Open the filter on `p`. Choose `<` and enter `0.05` in the **Max** field. Only A
 
 `raw` also lets readers search for the original values. Anyone with the HTML file can read them. Sorting uses ranks and works without `raw`.
 
+## Formatting and Styling
+
+Use `format_tt()` to add units and `style_tt()` to highlight cars with at least 150 horsepower.
+
+```{r}
+tt(head(dat), rownames = TRUE) |>
+  format_tt(j = "hp", fn = function(x) paste(x, "hp")) |>
+  style_tt(i = hp >= 150, color = "white", background = "teal", bold = TRUE) |>
+  interactive_tt()
+```
+
+Click `hp` to sort. The values sort numerically, and the teal highlight follows the Hornet Sportabout.
+
 ## Select and export
 
 Select a few cars, then click **Copy** to paste the results into a spreadsheet or **CSV** to download them. With no selection, both buttons export all matching rows across all pages.
@@ -95,7 +110,7 @@ cars <- tab |>
     reorder = TRUE,
     resize = TRUE,
     sticky = TRUE,
-    height = "20rem"
+    height = 20
   )
 
 cars

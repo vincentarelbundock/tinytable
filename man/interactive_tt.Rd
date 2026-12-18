@@ -55,7 +55,8 @@ in \code{detail.rows}.}
 
 \item{sticky}{Keep the header visible when scrolling.}
 
-\item{height}{Optional maximum height, as a CSS length such as \code{"60vh"}.}
+\item{height}{Optional maximum table height. A number is in em units.
+CSS lengths such as \code{"240px"} or \code{"60vh"} are also accepted.}
 
 \item{persist}{Remember the view in browser local storage. Use a unique
 string for a stable identifier or \code{TRUE} for a page-specific table index.

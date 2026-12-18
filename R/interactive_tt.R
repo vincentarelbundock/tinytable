@@ -24,7 +24,8 @@
 #'   emits a bubbling `tinytable:selection` event with 1-based data row numbers
 #'   in `detail.rows`.
 #' @param sticky Keep the header visible when scrolling.
-#' @param height Optional maximum height, as a CSS length such as `"60vh"`.
+#' @param height Optional maximum table height. A number is in em units.
+#'   CSS lengths such as `"240px"` or `"60vh"` are also accepted.
 #' @param persist Remember the view in browser local storage. Use a unique
 #'   string for a stable identifier or `TRUE` for a page-specific table index.
 #'   Search terms and filters are saved. Selected rows are never saved.
@@ -56,9 +57,13 @@ interactive_tt <- function(x, sort = TRUE, search = TRUE, filter = FALSE,
   assert_class(x, "tinytable")
   assert_flag(reset)
   assert_flag(sticky)
+  if (is.numeric(height)) {
+    assert_numeric(height, len = 1, lower = 0)
+    height <- format_markup_unit(height, "em")
+  }
   assert_string(height, null.ok = TRUE)
   if (!is.null(height) && !grepl("^[0-9]+([.][0-9]+)?(px|em|rem|vh|vw|%|pt|cm|mm|in|dvh)$", height)) {
-    stop("`height` must be a CSS length such as '500px' or '60vh'.", call. = FALSE)
+    stop("`height` must be a number in em units or a CSS length such as '60vh'.", call. = FALSE)
   }
   if (is.character(persist)) {
     assert_string(persist)
