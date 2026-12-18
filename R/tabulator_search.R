@@ -11,18 +11,17 @@ clean_search_placeholders <- function(x, top = "", bottom = "", listener = "") {
 
 #' Create search listener JavaScript
 #' @param search_id Search ID
-#' @param columns_json Columns JSON string
 #' @return Search listener JavaScript
 #' @keywords internal
 #' @noRd
-tabulator_search_listener <- function(search_id, columns_json) {
+tabulator_search_listener <- function(search_id) {
   # Simple string replacement approach
   js <- '
         // Expose table reference globally for search functionality
         window.table_tinytable_SEARCH_ID = table_tinytable_SEARCH_ID;
 
         // Search functionality (runs within the table IIFE scope)
-        const columns_SEARCH_ID = COLUMNS_JSON;
+        const columns_SEARCH_ID = $tinytable_TABULATOR_COLUMNS;
         const searchFields_SEARCH_ID = columns_SEARCH_ID.map(col => col.field);
 
         // Attach search listener using the globally exposed table reference
@@ -45,12 +44,7 @@ tabulator_search_listener <- function(search_id, columns_json) {
         }
     '
 
-  # Replace placeholders (escape backslashes: gsub replacements are not literal)
-  js <- gsub("SEARCH_ID", search_id, js, fixed = TRUE)
-  columns_json <- gsub("\\", "\\\\", columns_json, fixed = TRUE)
-  js <- gsub("COLUMNS_JSON", columns_json, js, fixed = TRUE)
-
-  return(js)
+  gsub("SEARCH_ID", search_id, js, fixed = TRUE)
 }
 
 #' Apply column header filters
@@ -111,10 +105,6 @@ tabulator_apply_column_search <- function(x) {
     }
   }
 
-  # Re-serialize columns to JSON after adding search filters
-  columns_json <- df_to_json(x@tabulator_columns)
-  x@table_string <- tabulator_replace_columns_json(x@table_string, columns_json)
-
   return(x)
 }
 
@@ -138,20 +128,6 @@ tabulator_apply_search <- function(x) {
   # Create unique search ID
   search_id <- gsub(".*tinytable_", "", x@id)
 
-  # Get columns JSON directly from the S4 object
-  if (length(x@tabulator_columns) == 0) {
-    x <- clean_search_placeholders(x)
-    return(x)
-  }
-
-  # Column definitions supplied as a JSON string are a JavaScript array
-  # already: use them verbatim so the listener can map over `col.field`
-  if (!is.null(x@tabulator_columns$json_string)) {
-    columns_json <- x@tabulator_columns$json_string
-  } else {
-    columns_json <- df_to_json(x@tabulator_columns)
-  }
-
   # Determine search position
   search_position <- x@tabulator_search
 
@@ -162,7 +138,7 @@ tabulator_apply_search <- function(x) {
   search_bar_html <- sprintf(search_bar_template, search_id)
 
   # Create search listener JS
-  search_listener_js <- tabulator_search_listener(search_id, columns_json)
+  search_listener_js <- tabulator_search_listener(search_id)
 
   # Replace search bar placeholder based on position
   if (search_position == "top") {

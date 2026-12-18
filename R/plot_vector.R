@@ -64,10 +64,9 @@ plot_vector <- function(
     ...
   )
 
-  # Build the table to trigger plot generation
-  built_result <- build_tt(result, output = output)
-
-  # Extract the plot paths/HTML from the built table
+  # Evaluate the plot before grid layout inserts headers and padding.
+  result <- sanitize_output(result, output)
+  built_result <- build_plots(build_format(result, infer_output(result)))
   plot_data <- built_result@data_body$x
   if (output == "docx") return(attr(built_result, "docx_images")$path)
   return(plot_data)

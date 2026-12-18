@@ -2,6 +2,12 @@
 
 ## Development
 
+* Tabulator preserves escaped and formatted text when omitting row groups. It now respects output-specific formatting, uses plot values for bars, and separates JavaScript numbers from display decimal marks.
+* Repeated row group insertions, multi-cell footnotes and column subsetting preserve the intended cells. Binding tables moves the second table's footnote markers with its rows and columns.
+* Formatting functions now report errors instead of silently returning the original values. Decimal formatting honors `num_zero = TRUE` for whole-number columns.
+* Generated plot paths are relative to the saved LaTeX or Typst document. `plot_vector()` returns one result per image in Markdown.
+* Smaller saved plot objects and faster data frame exports, uniform vector styling, Tabulator styling and fixed-width Word tables.
+
 * When formatting column names or column groups, `format_tt()` now applies `j` to the selected headers only.
 * Select rows and columns with functions in `style_tt()`, `format_tt()`, and `plot_tt()`. For example, `style_tt(x, i = complete.cases, j = is.numeric, bold = TRUE)` bolds numeric cells in complete rows.
 * `plot_tt()` now requires `ggplot2` only for ggplot objects. Embedded images and Quarto Markdown in LaTeX use `xfun` for Base64 encoding. `pkgdown` moved from Suggests to Enhances.

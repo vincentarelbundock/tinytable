@@ -22,7 +22,12 @@ resolve_selection <- function(x, i, j, style = FALSE, default = NULL) {
 
 sanitize_i <- function(i, x, allow_empty_groups) {
   if (is.null(i)) return(seq_len(nrow(x)))
-  if (is.matrix(i) && is.logical(i)) return(i)
+  if (is.matrix(i) && is.logical(i)) {
+    if (nrow(i) != nrow(x) || ncol(i) != ncol(x)) {
+      stop("Logical matrix dimensions must match the table.", call. = FALSE)
+    }
+    return(i)
+  }
   if (is.character(i)) {
     assert_choice(i, choice = c("caption", "colnames", "groupi", "~groupi", "groupj", "notes"))
     if (identical(i, "groupi")) {

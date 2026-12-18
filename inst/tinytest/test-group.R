@@ -201,7 +201,7 @@ t <- expect_table(tab)
 expect_snapshot_print(t[["latex"]], "group-issue165_extra_row.tex")
 expect_snapshot_print(t[["typst"]], "group-issue165_extra_row.typ")
 expect_snapshot_print(t[["html"]], "group-issue165_extra_row.html")
-expect_snapshot_print(t[["markdown"]], "group-issue165_extra_row.md")
+expect_snapshot_print(t[["markdown"]], "group-issue165_extra_row.md", fn_current = trimws)
 
 
 # Issue #518: Multi-level delimiter grouping

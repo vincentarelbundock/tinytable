@@ -157,10 +157,9 @@ plot_tt <- function(
     fun <- rep(list(fun), length(data))
   }
 
-  # needed when rendering in tempdir()
+  # build_tt() supplies the current table when this call is evaluated.
   cal <- list(
     "plot_tt_lazy",
-    x = x,
     i = selection$i,
     j = selection$j,
     data = data,
@@ -243,8 +242,8 @@ plot_tt_lazy <- function(
       if (.Platform$OS.type == "windows") images <- chartr("\\", "/", images)
       relative <- !grepl("^(/|[A-Za-z]:/|https?://)", images, ignore.case = TRUE)
       images[relative] <- file.path(x@output_dir, images[relative])
-    } else if (isTRUE(x@output == "latex")) {
-      # For LaTeX: convert backslashes to forward slashes for cross-platform compatibility
+    } else if (x@output == "latex" || (x@output == "typst" && !is_typst_portable)) {
+      # For LaTeX and Typst: convert backslashes to forward slashes for cross-platform compatibility
       images <- gsub("\\\\", "/", images)
     } else if (!is_quarto) {
       # URLs are not file paths: normalizePath() would prepend the working
@@ -260,8 +259,7 @@ plot_tt_lazy <- function(
     # path_assets directory stores dynamically generated plots
     if (is_portable || is_typst_portable || x@output == "docx") {
       path_assets <- tempdir()
-      # quarto and LaTeX require relative paths from the project folder
-    } else if (is_quarto || isTRUE(x@output == "latex")) {
+    } else if (is_quarto) {
       path_assets <- assets
     } else {
       path_assets <- file.path(x@output_dir, assets)
@@ -289,11 +287,8 @@ plot_tt_lazy <- function(
 
       # For LaTeX and Typst output: use relative paths with forward slashes (portable across all platforms)
       # For other outputs: use normalized absolute paths
-      if (isTRUE(x@output == "latex" | x@output == "typst")) {
-        # Keep relative path and convert backslashes to forward slashes for LaTeX
-        # fn_full is used for saving the file (OS-native path)
-        # images[idx] is used in \includegraphics (needs forward slashes)
-        images[idx] <- gsub("\\\\", "/", fn_full)
+      if (x@output == "latex" || (x@output == "typst" && !is_typst_portable)) {
+        images[idx] <- gsub("\\\\", "/", file.path(assets, fn))
       } else {
         # For HTML/other formats, normalize to absolute paths for proper file access
         fn_full <- normalizePath(fn_full, mustWork = FALSE)
@@ -380,7 +375,7 @@ plot_tt_lazy <- function(
       cell <- encode_typst(images, height, width_plot, height_plot)
     } else {
       cell <- '#image("%s", height: %sem)'
-      cell <- base::sprintf(cell, images, format_markup_num(height))
+      cell <- base::sprintf(cell, typst_escape_string(images), format_markup_num(height))
     }
   } else if (isTRUE(x@output == "dataframe")) {
     cell <- "%s"
@@ -455,17 +450,8 @@ tabulator_add_rank_fields <- function(x, fields, col_idx, j, i, data) {
   keys <- make.unique(c(fields, paste0("rank_", fields)), sep = "_")
   rank_col_name <- keys[length(fields) + col_idx]
 
-  # Get data for this column
-  col_data_idx <- 1
-  if (length(j) > 1) {
-    col_data_idx <- which(j == col_idx)
-  }
-
-  for (row_idx in seq_along(i)) {
-    data_idx <- (col_data_idx - 1) * length(i) + row_idx
-    sort_value <- plot_data_rank(data[[data_idx]])
-    x@data_body[i[row_idx], rank_col_name] <- sort_value
-  }
+  block <- (match(col_idx, j) - 1L) * length(i) + seq_along(i)
+  x@data_body[i, rank_col_name] <- vapply(data[block], plot_data_rank, numeric(1))
 
   # Configure sorter to use rank field
   x@tabulator_column_formatters[[col_name]]$sorter <- "tinytable_rank_sorter"
@@ -606,70 +592,28 @@ plot_tt_tabulator <- function(
     return(NULL)
   }
 
-  # Track which custom JS has been marked as needed
-  needs_histogram <- FALSE
-  needs_sparkline <- FALSE
-
-  # Process each column
+  if (!length(i)) return(x)
   fields <- tabulator_clean_column_name(names(x@data))
-  for (col_idx in j) {
-    col_name <- fields[col_idx]
-
-    # Get data for this column
-    col_data_idx <- 1
-    if (length(j) > 1) {
-      col_data_idx <- which(j == col_idx)
-    }
-
-    for (row_idx in seq_along(i)) {
-      data_idx <- (col_data_idx - 1) * length(i) + row_idx
-      plot_data <- data[[data_idx]]
-
-      # Create formatter configuration
-      formatter_info <- tabulator_plot_formatter(
-        plot_type = plot_type,
-        data = plot_data,
-        color = color,
-        xlim = xlim
-      )
-
-      # Store the formatted data in the cell
-      if (plot_type %in% c("line", "density", "histogram")) {
-        # For sparkline and histogram, store as JSON array string
-        # (non-finite values are not valid JS literals -> null)
-        vals <- ifelse(is.finite(formatter_info$data), formatter_info$data, "null")
-        json_array <- paste0("[", paste(vals, collapse = ","), "]")
-        x@data_body[i[row_idx], col_idx] <- json_array
+  for (k in seq_along(j)) {
+    col <- j[k]
+    field <- fields[col]
+    block <- data[(k - 1L) * length(i) + seq_along(i)]
+    # Keep generated values distinct from ordinary text that looks like JSON.
+    # Serialize only the numeric data returned by the plot formatter.
+    spec <- x@tabulator_column_formatters[[field]]
+    values <- spec$values %||% as.list(x@data_body[[col]])
+    for (r in seq_along(i)) {
+      info <- tabulator_plot_formatter(plot_type, block[[r]], color, xlim)
+      if (is.null(spec)) spec <- info$config
+      values[[i[r]]] <- if (plot_type == "bar") {
+        info$data
       } else {
-        # For progress/bar, store the numeric value
-        x@data_body[i[row_idx], col_idx] <- formatter_info$data
-      }
-
-      # Store the formatter configuration in tabulator_column_formatters (once per column)
-      if (is.null(x@tabulator_column_formatters[[col_name]])) {
-        x@tabulator_column_formatters[[col_name]] <- formatter_info$config
-      }
-
-      # Track which custom JS is needed (once per plot type)
-      if (isTRUE(formatter_info$requires_custom_js)) {
-        if (plot_type == "histogram") {
-          needs_histogram <- TRUE
-        } else if (plot_type %in% c("line", "density")) {
-          needs_sparkline <- TRUE
-        }
+        json_raw(paste0("[", paste(json_numbers(info$data), collapse = ","), "]"))
       }
     }
-
-    # Hidden rank fields + sorter configuration for this column
-    x <- tabulator_add_rank_fields(x, fields, col_idx, j, i, data)
-  }
-
-  # Add markers for needed custom JS (once total)
-  if (needs_histogram && !grepl("NEEDS_HISTOGRAM_JS", x@tabulator_options, fixed = TRUE)) {
-    x@tabulator_options <- paste0(x@tabulator_options, "\n// NEEDS_HISTOGRAM_JS")
-  }
-  if (needs_sparkline && !grepl("NEEDS_SPARKLINE_JS", x@tabulator_options, fixed = TRUE)) {
-    x@tabulator_options <- paste0(x@tabulator_options, "\n// NEEDS_SPARKLINE_JS")
+    spec$values <- values
+    x@tabulator_column_formatters[[field]] <- spec
+    x <- tabulator_add_rank_fields(x, fields, col, j, i, data)
   }
 
   return(x)

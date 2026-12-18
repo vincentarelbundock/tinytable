@@ -27,6 +27,7 @@ tabulator_plot_formatter <- function(
     # Use custom SVG sparkline formatter
     if (is.data.frame(data) && "x" %in% names(data) && "y" %in% names(data)) {
       y_values <- data$y
+      assert_numeric(y_values, name = "data$y")
     } else if (is.numeric(data)) {
       y_values <- data
     } else {
@@ -42,8 +43,7 @@ tabulator_plot_formatter <- function(
     )
     return(list(
       config = formatter_config,
-      data = y_values,
-      requires_custom_js = TRUE
+      data = y_values
     ))
 
   } else if (plot_type == "bar") {
@@ -81,8 +81,7 @@ tabulator_plot_formatter <- function(
           height = 30
         )
       ),
-      data = as.numeric(data),
-      requires_custom_js = TRUE
+      data = as.numeric(data)
     ))
 
   } else if (plot_type == "density") {
@@ -104,8 +103,7 @@ tabulator_plot_formatter <- function(
     )
     return(list(
       config = formatter_config,
-      data = y_values,
-      requires_custom_js = TRUE
+      data = y_values
     ))
   }
 

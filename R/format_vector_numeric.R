@@ -46,27 +46,19 @@ format_vector_numeric <- function(
     )
   } else if (num_fmt == "engineering") {
     out <- format_engineering(vec, digits, num_zero, num_mark_dec)
-    # non-integer numeric
-  } else if (!isTRUE(check_integerish(vec))) {
-    out <- format_non_integer_numeric(
-      vec,
-      digits = digits,
-      num_mark_big = num_mark_big,
-      num_mark_dec = num_mark_dec,
-      num_zero = num_zero,
-      num_fmt = num_fmt
-    )
-    # integerish columns (including whole-number doubles) take a shortcut that
-    # ignores `digits`, `num_zero`, and `num_mark_dec` unless num_fmt = "scientific"
+  } else if (num_fmt == "decimal") {
+    out <- format_decimal(vec, digits, num_zero, num_mark_big, num_mark_dec)
+  } else if (num_fmt == "scientific") {
+    out <- format_scientific(vec, digits, num_zero, num_mark_big, num_mark_dec)
+  } else if (isTRUE(check_integerish(vec))) {
+    # Whole numbers in significant-digit modes need no rounding.
+    out <- format(vec, big.mark = num_mark_big, scientific = FALSE)
+  } else if (num_fmt == "significant_cell") {
+    out <- vapply(vec, format_significant, character(1),
+      digits = digits, num_zero = num_zero,
+      num_mark_big = num_mark_big, num_mark_dec = num_mark_dec)
   } else {
-    out <- format_integer(
-      vec,
-      digits = digits,
-      num_mark_big = num_mark_big,
-      num_mark_dec = num_mark_dec,
-      num_zero = num_zero,
-      num_fmt = num_fmt
-    )
+    out <- format_significant(vec, digits, num_zero, num_mark_big, num_mark_dec)
   }
   if (is.character(out)) {
     out <- trimws(out)
@@ -192,65 +184,4 @@ format_num_suffix <- function(
   tier[promote] <- tier[promote] + 1L
   number[promote] <- ifelse(scaled[promote] < 0, "-1", "1")
   paste0(number, suffix[tier + 1])
-}
-
-# Format non-integer numeric values
-format_non_integer_numeric <- function(
-    vec,
-    digits,
-    num_mark_big,
-    num_mark_dec,
-    num_zero,
-    num_fmt) {
-  if (num_fmt == "significant") {
-    return(format_significant(
-      vec,
-      digits = digits,
-      num_zero = num_zero,
-      num_mark_big = num_mark_big,
-      num_mark_dec = num_mark_dec
-    ))
-  } else if (num_fmt == "significant_cell") {
-    return(vapply(
-      vec,
-      format_significant,
-      character(1),
-      digits = digits,
-      num_zero = num_zero,
-      num_mark_big = num_mark_big,
-      num_mark_dec = num_mark_dec
-    ))
-  } else if (num_fmt == "decimal") {
-    return(format_decimal(vec, digits, num_zero, num_mark_big, num_mark_dec))
-  } else if (num_fmt == "scientific") {
-    return(format_scientific(
-      vec,
-      digits = digits,
-      num_zero = num_zero,
-      num_mark_big = num_mark_big,
-      num_mark_dec = num_mark_dec
-    ))
-  }
-  return(vec)
-}
-
-# Format integer values
-format_integer <- function(
-    vec,
-    digits,
-    num_mark_big,
-    num_mark_dec,
-    num_zero,
-    num_fmt) {
-  if (num_fmt == "scientific") {
-    return(format_scientific(
-      vec,
-      digits = digits,
-      num_zero = num_zero,
-      num_mark_big = num_mark_big,
-      num_mark_dec = num_mark_dec
-    ))
-  } else {
-    return(format(vec, big.mark = num_mark_big, scientific = FALSE))
-  }
 }

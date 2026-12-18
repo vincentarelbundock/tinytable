@@ -293,55 +293,63 @@ format_tt_lazy <- function(
     j <- tabulator_format_columns(x, j)
   }
 
-  x <- apply_format(
-    x = x,
-    i = i,
-    j = j,
-    components = components_cells,
-    format_fn = format_vector_logical,
-    inherit_class = "logical",
-    bool_fn = bool
-  )
-
-  x <- apply_format(
-    x = x,
-    i = i,
-    j = j,
-    components = components_cells,
-    format_fn = format_vector_date,
-    inherit_class = "Date",
-    date_format = date_format
-  )
-
-  x <- apply_format(
-    x = x,
-    i = i,
-    j = j,
-    components = components_cells,
-    format_fn = format_vector_numeric,
-    output_format = output_format,
-    num_suffix = num_suffix,
-    digits = digits,
-    num_mark_big = num_mark_big,
-    num_mark_dec = num_mark_dec,
-    num_zero = num_zero,
-    num_zero_leading = num_zero_leading,
-    num_fmt = num_fmt,
-    inherit_class = is.numeric
-  )
-
-  is_other <- function(x) {
-    !is.numeric(x) && !inherits(x, "Date") && !is.logical(x)
+  if (!is.null(bool)) {
+    x <- apply_format(
+      x = x,
+      i = i,
+      j = j,
+      components = components_cells,
+      format_fn = format_vector_logical,
+      inherit_class = "logical",
+      bool_fn = bool
+    )
   }
-  x <- apply_format(
-    x = x,
-    i = i,
-    j = j,
-    components = components_cells,
-    format_fn = format_vector_other,
-    inherit_class = is_other,
-    other_fn = other
-  )
+
+  if (!is.null(date_format)) {
+    x <- apply_format(
+      x = x,
+      i = i,
+      j = j,
+      components = components_cells,
+      format_fn = format_vector_date,
+      inherit_class = "Date",
+      date_format = date_format
+    )
+  }
+
+  if (!is.null(digits)) {
+    x <- apply_format(
+      x = x,
+      i = i,
+      j = j,
+      components = components_cells,
+      format_fn = format_vector_numeric,
+      output_format = output_format,
+      num_suffix = num_suffix,
+      digits = digits,
+      num_mark_big = num_mark_big,
+      num_mark_dec = num_mark_dec,
+      num_zero = num_zero,
+      num_zero_leading = num_zero_leading,
+      num_fmt = num_fmt,
+      inherit_class = is.numeric
+    )
+  }
+
+  if (!is.null(other)) {
+    is_other <- function(x) {
+      !is.numeric(x) && !inherits(x, "Date") && !is.logical(x)
+    }
+    x <- apply_format(
+      x = x,
+      i = i,
+      j = j,
+      components = components_cells,
+      format_fn = format_vector_other,
+      inherit_class = is_other,
+      other_fn = other
+    )
+  }
 
   # after other formatting
   if (!is.null(sprintf)) {
@@ -406,16 +414,18 @@ format_tt_lazy <- function(
   }
 
   # replace before escape, otherwise overaggressive removal
-  x <- apply_format(
-    x = x,
-    i = i,
-    j = j,
-    format_fn = format_vector_replace,
-    components = components,
-    replace = replace,
-    original_data = FALSE,
-    original = original_input
-  )
+  if (length(replace)) {
+    x <- apply_format(
+      x = x,
+      i = i,
+      j = j,
+      format_fn = format_vector_replace,
+      components = components,
+      replace = replace,
+      original_data = FALSE,
+      original = original_input
+    )
+  }
 
   # escape latex characters
   if (!isFALSE(escape)) {

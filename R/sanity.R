@@ -611,7 +611,7 @@ sanitize_replace <- function(replace) {
     # country code "NA" for Namibia)
     replace <- list(" " = c(NA, NaN))
   } else if (isFALSE(replace)) {
-    replace <- list(NULL)
+    replace <- list()
   } else if (isTRUE(check_string(replace))) {
     if (identical(replace, "")) {
       replace <- " "

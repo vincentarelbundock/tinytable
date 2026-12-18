@@ -8,7 +8,7 @@ group_tt_ij_k <- function(x, i, j) {
   if (is.list(i) && is.null(j)) {
     # Convert list like list("Blah blah" = 2) to matrix insertion format
     positions <- unlist(i)
-    labels <- names(i)
+    labels <- if (!is.null(names(i))) rep(names(i), lengths(i))
 
     if (is.null(labels) || anyNA(labels) || any(labels == "")) {
       stop(
@@ -28,7 +28,7 @@ group_tt_ij_k <- function(x, i, j) {
 
   # Ensure j is a character matrix (coerce if needed)
   if (!is.character(j)) {
-    j <- as.character(j)
+    j[] <- as.character(j)
   }
 
   # If x has more than 1 column and j is a 1-column matrix, try to reshape j
@@ -56,18 +56,10 @@ group_tt_ij_k <- function(x, i, j) {
     )
   }
 
-  # Validate row insertion positions against table size
-  # For vector-based grouping (consecutive groups), the indices represent group boundaries
-  # and can be larger than the table size since they represent insertion points
-  if (any(i > nrow(x) + 1)) {
-    # Check if this is a vector-based grouping case (consecutive groups)
-    # In this case, the indices represent where groups should be inserted
-    # and can be larger than the current table size
-    if (length(i) > 1 && all(diff(i) >= 0)) {
-      # This looks like consecutive grouping, allow it
-    } else {
-      stop(sprintf("`i` should be smaller than %s", nrow(x) + 2), call. = FALSE)
-    }
+  assert_integerish(i, lower = 0, upper = nrow(x) + 1L)
+  if (!length(i) || anyNA(i) || !nrow(j) ||
+      (length(i) > 1L && nrow(j) > 1L && nrow(j) != length(i))) {
+    stop("Supply one position per matrix row, a single position, or a single row.", call. = FALSE)
   }
 
   # If single position but multiple matrix rows, replicate the position

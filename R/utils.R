@@ -71,17 +71,6 @@ format_markup_unit <- function(x, unit) {
   paste0(format_markup_num(x), unit)
 }
 
-ttempdir <- function() {
-  d <- tempdir()
-  d <- file.path(d, "tinytable")
-  # start fresh
-  if (dir.exists(d)) {
-    unlink(d, recursive = TRUE)
-  }
-  dir.create(d)
-  return(d)
-}
-
 lines_drop_consecutive_empty <- function(x) {
   if (!nzchar(x)) {
     return(x)

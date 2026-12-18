@@ -23,12 +23,25 @@ json_escape_string <- function(s) {
   s <- gsub("\n", "\\n", s, fixed = TRUE)
   s <- gsub("\r", "\\r", s, fixed = TRUE)
   s <- gsub("\t", "\\t", s, fixed = TRUE)
+  # These strings are embedded in inline script elements.
+  s <- gsub("<", "\\u003c", s, fixed = TRUE)
+  if (any(grepl("[\\x01-\\x1f]", s, perl = TRUE))) {
+    for (k in 1:31) s <- gsub(intToUtf8(k), sprintf("\\u%04x", k), s, fixed = TRUE)
+  }
   # JS-breaking line separators
   s <- gsub("\u2028", "\\u2028", s, fixed = TRUE)
   s <- gsub("\u2029", "\\u2029", s, fixed = TRUE)
   s
 }
 
+
+json_numbers <- function(x) {
+  out <- as.character(x)
+  mark <- getOption("OutDec")
+  if (mark != ".") out <- gsub(mark, ".", out, fixed = TRUE)
+  out[!is.finite(x)] <- "null"
+  out
+}
 
 # Convert a single value to JSON
 value_to_json <- function(value) {
@@ -42,10 +55,7 @@ value_to_json <- function(value) {
     return("null")
   }
   if (is.numeric(value) && length(value) == 1) {
-    if (!is.finite(value)) {
-      return("null") # bare Inf/-Inf is a JS ReferenceError
-    }
-    return(as.character(value)) # Return as unquoted number for JSON
+    return(json_numbers(value))
   }
   if (is.logical(value) && length(value) == 1) {
     return(if (value) "true" else "false")
@@ -63,7 +73,7 @@ value_to_json <- function(value) {
     if (is.na(v)) {
       "null"
     } else if (is.numeric(v)) {
-      if (is.finite(v)) as.character(v) else "null"
+      json_numbers(v)
     } else if (is.logical(v)) {
       if (v) "true" else "false"
     } else {
@@ -103,9 +113,7 @@ json_serialize_column <- function(col) {
     return(vapply(col, value_to_json, character(1)))
   }
   if (is.numeric(col)) {
-    out <- as.character(col)
-    out[!is.finite(col)] <- "null" # NA/NaN/Inf/-Inf -> null
-    return(out)
+    return(json_numbers(col))
   }
   if (is.logical(col)) {
     out <- ifelse(col, "true", "false")

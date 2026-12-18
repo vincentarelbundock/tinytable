@@ -89,6 +89,11 @@ style_vector <- function(
     return(character(0))
   }
 
+  uniform <- output != "docx" && all(lengths(list(
+    bold, italic, monospace, smallcap, underline, strikeout, color, fontsize, indent
+  )) <= 1L)
+  if (uniform) n <- 1L
+
   # Recycle arguments to match vector length
   bold <- rep_len(bold, n)
   italic <- rep_len(italic, n)
@@ -140,9 +145,7 @@ style_vector <- function(
     "ansi" = style_string_ansi
   )
 
-  # Apply styling to each element
-  styled_x <- character(n)
-  for (i in seq_len(n)) {
+  render <- function(i, values) {
     # Extract style for current element
     current_style <- lapply(styles[i, ], function(col) {
       if (is.na(col)) NULL else col
@@ -154,8 +157,8 @@ style_vector <- function(
       }
     }
 
-    styled_x[i] <- style_fun(x[i], current_style)
+    style_fun(values, current_style)
   }
-
-  return(styled_x)
+  if (uniform) return(unname(render(1L, x)))
+  vapply(seq_len(n), function(i) render(i, x[i]), character(1))
 }

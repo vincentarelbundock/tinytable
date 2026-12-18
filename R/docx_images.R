@@ -14,7 +14,8 @@ docx_image_indices <- function(x) {
 docx_drawings <- function(x, indices) {
   xml <- x@table_string
   images <- attr(x, "docx_images")
-  for (i in indices) {
+  if (!length(indices)) return(xml)
+  drawings <- vapply(indices, function(i) {
     img <- images[i, ]
     # One point is 12700 English Metric Units.
     cy <- round(img$height * DOCX_EM * 12700)
@@ -27,7 +28,7 @@ docx_drawings <- function(x, indices) {
       }
     }
     extent <- sprintf('cx="%d" cy="%d"', round(cy * ratio), cy)
-    drawing <- paste0(
+    paste0(
       '<w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">',
       '<wp:extent ', extent, '/><wp:docPr id="', i, '" name="', img$id, '"/>',
       '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">',
@@ -39,8 +40,11 @@ docx_drawings <- function(x, indices) {
       '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>',
       '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'
     )
-    xml <- gsub(docx_image_marker(i), drawing, xml, fixed = TRUE)
-  }
+  }, character(1))
+  # Replace all occurrences together, including repeated or reordered markers.
+  pos <- gregexpr("\003[0-9]+\004", xml)
+  ids <- match(regmatches(xml, pos)[[1L]], docx_image_marker(indices))
+  regmatches(xml, pos) <- list(drawings[ids])
   xml
 }
 

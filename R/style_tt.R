@@ -252,22 +252,9 @@ style_tt_lazy <- function(
     ...
   )
 
-  # Add Tabulator-specific validation via lazy_prepare
-  # This checks alignment restrictions when output is determined
-  if (!is.null(align) || !is.null(alignv)) {
-    validate_fn <- function(x) {
-      if (x@html_engine == "tabulator") {
-        if (!is.null(i)) {
-          stop(
-            "Tabulator does not support row-specific alignment. ",
-            "When using `align` or `alignv` with Tabulator output, `i` must be NULL to apply alignment to entire columns.",
-            call. = FALSE
-          )
-        }
-      }
-      return(x)
-    }
-    out <- build_prepare(out, validate_fn, output = "html")
+  if (inherits(x, "tinytable_tabulator") && !is.null(i) &&
+      (!is.null(align) || !is.null(alignv))) {
+    stop("Tabulator does not support row-specific alignment. Set `i = NULL`.", call. = FALSE)
   }
 
   sanity_align(align, i)
@@ -472,17 +459,8 @@ assert_style_tt <- function(
 
   # Valid recycling lengths for style value vectors
   if (is.matrix(ival) && is.logical(ival)) {
-    # Logical-matrix selection: dimensions must match the table exactly,
-    # otherwise TRUE cells would be silently coerced to garbage indices.
-    if (nrow(ival) != nrow(x) || ncol(ival) != ncol(x)) {
-      msg <- sprintf(
-        "When `i` is a logical matrix, its dimensions must match the table: %s rows and %s columns (received %s by %s).",
-        nrow(x), ncol(x), nrow(ival), ncol(ival)
-      )
-      stop(msg, call. = FALSE)
-    }
     # One settings row per TRUE cell, filled in column-major order
-    len <- c(1, sum(ival))
+    len <- c(1, sum(ival, na.rm = TRUE))
   } else if (is.null(i) && is.null(j)) {
     len <- 1
   } else {
