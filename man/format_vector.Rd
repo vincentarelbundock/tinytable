@@ -82,7 +82,7 @@ engineering notation or \code{num_suffix = TRUE}.}
 \item If \code{i} and \code{j} are both \code{NULL}, escape all cells, column names, caption, notes, and spanning labels created by \code{group_tt()}.
 }}
 
-\item{markdown}{Logical; if TRUE, render markdown syntax in cells. Ex: \verb{_italicized text_} is properly italicized in HTML and LaTeX.}
+\item{markdown}{Logical; if TRUE, render markdown syntax in cells. Ex: \verb{_italicized text_} is properly italicized in HTML and LaTeX. In Word documents knitted with Quarto or R Markdown, Pandoc also resolves citations and cross-references such as \verb{[@smith2020]} and \verb{@tbl-cars}.}
 
 \item{quarto}{Logical. Enable Quarto data processing and wrap cell content in a \code{data-qmd} span (HTML) or \verb{\\QuartoMarkdownBase64\{\}} macro (LaTeX). Do not combine with \code{markdown=TRUE}: Quarto hands the cell content to Pandoc, which renders the markdown itself, so pre-rendering it in \code{tinytable} feeds HTML back to Pandoc and inserts spurious line breaks. See warnings in the Global Options section below.}
 

@@ -76,6 +76,7 @@ knit_print.tinytable <- function(
   # The table may have been constructed outside the knitting directory.
   if (identical(output, "docx") || (is.null(output) && identical(knitr::pandoc_to(), "docx"))) {
     x@output_dir <- getwd()
+    attr(x, "docx_pandoc") <- TRUE
   }
   # lazy styles get evaluated here, at the very end
   x <- build_tt(x, output = output)

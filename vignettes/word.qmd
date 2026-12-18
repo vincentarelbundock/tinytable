@@ -49,8 +49,39 @@ to disable this or `theme_docx(split = TRUE)` to allow long rows to break
 across pages. The optional `table_style` argument takes a Word table style ID
 from your reference document. Explicit cell formatting takes precedence.
 Caption numbers are Word sequence fields. Update fields in Word to refresh
-the sequence. Raw XML tables bypass Pandoc's table processing, including
-automatic cross-references.
+the sequence.
+
+### Citations and cross-references
+
+To number a table and refer to it in Quarto, use the `label` and `tbl-cap`
+chunk options rather than `tt(caption = )`. The chunk caption accepts
+citations and Markdown.
+
+With `format_tt(markdown = TRUE)`, cells, captions, notes and group labels
+can cite references and point to other tables, figures or equations. Pandoc
+resolves `[@smith2020, p. 3]`, `[-@smith2020]`, `@smith2020` and `@tbl-cars`
+and adds the references to the bibliography. Text around a citation keeps
+its formatting, but the citation itself uses the document's default text
+style. E-mail addresses are not citations.
+
+````markdown
+---
+format: docx
+bibliography: references.bib
+---
+
+@tbl-cars summarizes the data.
+
+```{{r}}
+#| label: tbl-cars
+#| tbl-cap: "Fuel economy [@henderson1981]"
+tt(head(mtcars[, 1:3]), notes = "Source: @henderson1981.") |>
+  format_tt(markdown = TRUE)
+```
+````
+
+Files written by `save_tt()` do not pass through Pandoc and keep
+citations as plain text.
 
 ## Content and layout
 

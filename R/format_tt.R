@@ -51,7 +51,7 @@
 #'      - `list("-" = c(NA, NaN), "Tiny" = -Inf, "Massive" = Inf)`
 #' @param escape Logical or "latex" or "html". If TRUE, escape special characters to display them as text in the format of the output of a `tt()` table.
 #' - If `i` and `j` are both `NULL`, escape all cells, column names, caption, notes, and spanning labels created by `group_tt()`.
-#' @param markdown Logical; if TRUE, render markdown syntax in cells. Ex: `_italicized text_` is properly italicized in HTML and LaTeX.
+#' @param markdown Logical; if TRUE, render markdown syntax in cells. Ex: `_italicized text_` is properly italicized in HTML and LaTeX. In Word documents knitted with Quarto or R Markdown, Pandoc also resolves citations and cross-references such as `[@smith2020]` and `@tbl-cars`.
 #' @param fn Function for custom formatting. Accepts a vector and returns a character vector of the same length.
 #'   By default, `fn` applies only to body cells. Use `i` to target other components explicitly, e.g., `i = "colnames"` or `i = "caption"`.
 #' @param quarto Logical. Enable Quarto data processing and wrap cell content in a `data-qmd` span (HTML) or `\QuartoMarkdownBase64{}` macro (LaTeX). Do not combine with `markdown=TRUE`: Quarto hands the cell content to Pandoc, which renders the markdown itself, so pre-rendering it in `tinytable` feeds HTML back to Pandoc and inserts spurious line breaks. See warnings in the Global Options section below.

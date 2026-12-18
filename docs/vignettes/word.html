@@ -563,7 +563,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#microsoft-word-.docx" id="toc-microsoft-word-.docx" class="nav-link active" data-scroll-target="#microsoft-word-.docx">Microsoft Word <code>.docx</code></a>
   <ul class="collapse">
-  <li><a href="#quarto-and-r-markdown" id="toc-quarto-and-r-markdown" class="nav-link" data-scroll-target="#quarto-and-r-markdown">Quarto and R Markdown</a></li>
+  <li><a href="#quarto-and-r-markdown" id="toc-quarto-and-r-markdown" class="nav-link" data-scroll-target="#quarto-and-r-markdown">Quarto and R Markdown</a>
+  <ul class="collapse">
+  <li><a href="#citations-and-cross-references" id="toc-citations-and-cross-references" class="nav-link" data-scroll-target="#citations-and-cross-references">Citations and cross-references</a></li>
+  </ul></li>
   <li><a href="#content-and-layout" id="toc-content-and-layout" class="nav-link" data-scroll-target="#content-and-layout">Content and layout</a></li>
   <li><a href="#mixing-text-math-and-graphics-in-a-cell" id="toc-mixing-text-math-and-graphics-in-a-cell" class="nav-link" data-scroll-target="#mixing-text-math-and-graphics-in-a-cell">Mixing text, math and graphics in a cell</a></li>
   </ul></li>
@@ -603,7 +606,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>cars <span class="sc">|&gt;</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">style_tt</span>(<span class="at">j =</span> <span class="dv">1</span>, <span class="at">i =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">color =</span> <span class="st">"navy"</span>, <span class="at">output =</span> <span class="st">"docx"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_docx</span>(<span class="at">number_caption =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Headers repeat on each page by default. Use <code>theme_docx(repeat_header = FALSE)</code> to disable this or <code>theme_docx(split = TRUE)</code> to allow long rows to break across pages. The optional <code>table_style</code> argument takes a Word table style ID from your reference document. Explicit cell formatting takes precedence. Caption numbers are Word sequence fields. Update fields in Word to refresh the sequence. Raw XML tables bypass Pandoc’s table processing, including automatic cross-references.</p>
+<p>Headers repeat on each page by default. Use <code>theme_docx(repeat_header = FALSE)</code> to disable this or <code>theme_docx(split = TRUE)</code> to allow long rows to break across pages. The optional <code>table_style</code> argument takes a Word table style ID from your reference document. Explicit cell formatting takes precedence. Caption numbers are Word sequence fields. Update fields in Word to refresh the sequence.</p>
+<section id="citations-and-cross-references" class="level3">
+<h3 class="anchored" data-anchor-id="citations-and-cross-references">Citations and cross-references</h3>
+<p>To number a table and refer to it in Quarto, use the <code>label</code> and <code>tbl-cap</code> chunk options rather than <code>tt(caption = )</code>. The chunk caption accepts citations and Markdown.</p>
+<p>With <code>format_tt(markdown = TRUE)</code>, cells, captions, notes and group labels can cite references and point to other tables, figures or equations. Pandoc resolves <code>[@smith2020, p. 3]</code>, <code>[-@smith2020]</code>, <code>@smith2020</code> and <code>@tbl-cars</code> and adds the references to the bibliography. Text around a citation keeps its formatting, but the citation itself uses the document’s default text style. E-mail addresses are not citations.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> docx</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="an">bibliography:</span><span class="co"> references.bib</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>@tbl-cars summarizes the data.</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-cars</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: "Fuel economy [@henderson1981]"</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(<span class="fu">head</span>(mtcars[, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]), <span class="at">notes =</span> <span class="st">"Source: @henderson1981."</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">format_tt</span>(<span class="at">markdown =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Files written by <code>save_tt()</code> do not pass through Pandoc and keep citations as plain text.</p>
+</section>
 </section>
 <section id="content-and-layout" class="level2">
 <h2 class="anchored" data-anchor-id="content-and-layout">Content and layout</h2>
@@ -619,15 +641,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="mixing-text-math-and-graphics-in-a-cell" class="level2">
 <h2 class="anchored" data-anchor-id="mixing-text-math-and-graphics-in-a-cell">Mixing text, math and graphics in a cell</h2>
 <p>Use <code>format_tt(markdown = TRUE)</code> for inline Markdown and dollar signs for equations. In Word, <code>plot_tt()</code> also recognizes this markup around the <code>%s</code> placeholder in <code>sprintf</code>. The example below places a bold label before each miniature chart. To use an existing illustration instead, replace <code>fun</code> and <code>data</code> with <code>images</code> containing one local file path per row.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>sales <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Item =</span> <span class="fu">c</span>(<span class="st">"**Burger**"</span>, <span class="st">"*Tofu*"</span>),</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">Change =</span> <span class="fu">c</span>(<span class="st">"$104-84=20$"</span>, <span class="st">"$78-35=43$"</span>),</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">Trend =</span> <span class="st">""</span>)</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(sales, <span class="at">width =</span> <span class="fu">c</span>(.<span class="dv">25</span>, .<span class="dv">30</span>, .<span class="dv">45</span>), <span class="at">height =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">format_tt</span>(<span class="at">j =</span> <span class="dv">1</span>, <span class="at">markdown =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_tt</span>(<span class="at">j =</span> <span class="dv">3</span>, <span class="at">fun =</span> <span class="st">"line"</span>, <span class="at">color =</span> <span class="st">"teal"</span>,</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>          <span class="at">data =</span> <span class="fu">list</span>(<span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">84</span>, <span class="dv">90</span>, <span class="dv">87</span>, <span class="dv">104</span>)),</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">35</span>, <span class="dv">43</span>, <span class="dv">60</span>, <span class="dv">78</span>))),</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>          <span class="at">sprintf =</span> <span class="st">"**Orders**  %s"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>sales <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Item =</span> <span class="fu">c</span>(<span class="st">"**Burger**"</span>, <span class="st">"*Tofu*"</span>),</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">Change =</span> <span class="fu">c</span>(<span class="st">"$104-84=20$"</span>, <span class="st">"$78-35=43$"</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">Trend =</span> <span class="st">""</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(sales, <span class="at">width =</span> <span class="fu">c</span>(.<span class="dv">25</span>, .<span class="dv">30</span>, .<span class="dv">45</span>), <span class="at">height =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">format_tt</span>(<span class="at">j =</span> <span class="dv">1</span>, <span class="at">markdown =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_tt</span>(<span class="at">j =</span> <span class="dv">3</span>, <span class="at">fun =</span> <span class="st">"line"</span>, <span class="at">color =</span> <span class="st">"teal"</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>          <span class="at">data =</span> <span class="fu">list</span>(<span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">84</span>, <span class="dv">90</span>, <span class="dv">87</span>, <span class="dv">104</span>)),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">35</span>, <span class="dv">43</span>, <span class="dv">60</span>, <span class="dv">78</span>))),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>          <span class="at">sprintf =</span> <span class="st">"**Orders**  %s"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 </section>

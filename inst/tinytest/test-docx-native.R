@@ -50,6 +50,47 @@ expect_true(has(grouped, '<w:gridSpan w:val="2"/>'))
 rich <- tt(data.frame(x = "**strong**|_italic_ [site](https://example.org)")) |>
   format_tt(markdown = TRUE, linebreak = "|", output = "docx") |> save_tt("docx")
 for (pat in c("<w:b/>", "<w:i/>", "HYPERLINK", "<w:br/>")) expect_true(has(rich, pat))
+# Citations and cross-references stay literal in standalone files and
+# reach Pandoc as Markdown when knitting. E-mail addresses are not keys.
+cited <- tt(data.frame(x = c("see [@smith2020, p. 3].", "a@b.org", "cf. @tbl-cars")),
+            caption = "Data from @smith2020") |>
+  style_tt(i = 1, color = "red") |>
+  format_tt(markdown = TRUE)
+cited_xml <- save_tt(cited, "docx")
+expect_true(has(cited_xml, "[@smith2020, p. 3]"))
+expect_false(grepl("[\020-\022]", cited_xml, useBytes = TRUE))
+expect_true(has(save_tt(tt(data.frame(x = "[@a]")), "docx"), "[@a]"))
+if (requireNamespace("knitr", quietly = TRUE)) {
+  md <- knitr::knit_print(cited, output = "docx")
+  expect_true(has(md, "`{=openxml}[@smith2020, p. 3]`"))
+  expect_true(has(md, "`{=openxml}@tbl-cars"))
+  expect_true(has(md, "`{=openxml}@smith2020"))
+  expect_true(has(md, "a@b.org</w:t>"))
+  expect_false(grepl("[\020-\022]", md, useBytes = TRUE))
+  # Literal markup outside format_tt(markdown = TRUE) never reaches Pandoc.
+  expect_false(has(knitr::knit_print(tt(data.frame(x = "[@a]")), output = "docx"), "<!--"))
+  if (nzchar(Sys.which("pandoc"))) {
+    bib <- tempfile(fileext = ".bib")
+    source <- tempfile(fileext = ".md")
+    out <- tempfile(fileext = ".docx")
+    writeLines("@article{smith2020, author = {Smith, Jane}, title = {T}, journal = {J}, year = {2020}}", bib)
+    writeLines(md, source)
+    status <- system2("pandoc", c(shQuote(source), "--citeproc", "--bibliography", shQuote(bib),
+                                  "-o", shQuote(out)), stderr = FALSE)
+    expect_equal(status, 0L)
+    doc <- paste(readLines(unz(out, "word/document.xml"), warn = FALSE), collapse = "")
+    expect_true(has(doc, "(Smith 2020, 3)"))
+    expect_true(has(doc, ">Smith (2020)<"))
+    expect_false(has(doc, "[@smith2020"))
+    # The cell keeps its own paragraph properties and red text.
+    doc <- gsub("(?s)<!--.*?-->", "", doc, perl = TRUE)
+    p <- grep("Smith 2020, 3", regmatches(doc, gregexpr("<w:p>.*?</w:p>", doc, perl = TRUE))[[1]], value = TRUE)
+    expect_equal(length(p), 1L)
+    expect_true(has(p, '<w:spacing w:before="0" w:after="0"/>'))
+    expect_true(has(p, 'w:val="FF0000"'))
+    unlink(c(bib, source, out))
+  }
+}
 expect_true(has(format_vector("\\frac{x_i}{2}", output = "docx", math = TRUE), "<m:f>"))
 expect_true(has(format_vector("$\\unknown$", output = "docx"), "$\\unknown$"))
 expect_true(has(style_vector("x", output = "docx", color = "red"), "FF0000"))
@@ -225,6 +266,22 @@ check_grid(subset(widths, select = 1:2), 2L)
 if (requireNamespace("data.table", quietly = TRUE)) {
   check_grid(methods::rbind2(widths, tt(data.frame(d = "D1"))), 4L)
 }
+# Autofit tables still need grid widths: LibreOffice places vMerge
+# continuations by grid position, so adjacent merged columns otherwise
+# collapse and shading and bottom rules land under the first row.
+merged <- tt(data.frame(a = c("x", "x", "y"), b = c("p", "p", "q"), c = 1:3)) |>
+  style_tt(j = 1:2, rowspan = "auto", background = "pink") |>
+  style_tt(i = 2, line = "b")
+xml <- save_tt(merged, "docx")
+expect_false(has(xml, "<w:gridCol/>"))
+expect_equal(length(gregexpr('<w:gridCol w:w="3120"/>', xml, fixed = TRUE)[[1]]), 3L)
+rows <- strsplit(xml, "<w:tr>", fixed = TRUE)[[1]][-1]
+first <- function(row) regmatches(row, regexpr("<w:tc>.*?</w:tc>", row, perl = TRUE))
+expect_true(has(first(rows[2]), 'w:val="restart"'))
+expect_false(has(first(rows[2]), "<w:bottom"))
+expect_true(has(first(rows[3]), 'w:val="continue"'))
+expect_true(has(first(rows[3]), "<w:bottom"))
+expect_true(has(first(rows[3]), 'w:fill="FFC0CB"'))
 crossing <- tt(d) |> style_tt(i = 1, j = 2, rowspan = 2) |>
   style_tt(i = 2, j = 1, colspan = 2)
 covered <- tt(d) |> style_tt(i = 1, j = 1, colspan = 2) |>

@@ -23,6 +23,26 @@ docx_literal <- function(text, style, image, vertical = "") {
   paste(runs, collapse = image)
 }
 
+# Pandoc citations and Quarto cross-references: bracketed, such as
+# `[see @smith2020, p. 3]`, or bare, such as `@smith2020` and `@tbl-cars`.
+# The word boundary before a bare key excludes e-mail addresses.
+DOCX_CITATION <- paste0(
+  r"(\[[^][]*(?<![\w@])-?@\w[^][]*\](?![(\[])|)",
+  r"((?<![\w@\\])@\w(?:[\w:.#$%&+?<>~/-]*\w)?)"
+)
+
+# Pandoc resolves a citation only when it parses the paragraph as
+# Markdown. Keep a literal run for standalone files, followed by the
+# Markdown token that docx_knit() hands to Pandoc.
+docx_citation <- function(token, style) {
+  token <- gsub("[\001-\037]", "", token)
+  paste0("\020", docx_run(token, style), "\022", token, "\021")
+}
+
+docx_literal_citations <- function(xml) {
+  gsub("\020(.*?)\022.*?\021", "\\1", xml, perl = TRUE)
+}
+
 # Split text into runs without allowing user input to supply raw XML.
 # The control characters are internal delimiters for footnotes, images
 # and inline Markdown. They are invalid in XML and stripped by docx_escape.
@@ -43,7 +63,8 @@ docx_runs <- function(text, style, image = NULL, markdown = FALSE) {
       r"(`[^`]+`)",
       r"(\^[^^\s]+\^)",
       r"((?<!~)~[^~\s]+~(?!~))",
-      r"(\[[^]]+\]\(https?://[^\s\"()]+\))"
+      r"(\[[^]]+\]\(https?://[^\s\"()]+\))",
+      DOCX_CITATION
     )
   }
   pattern <- paste(pattern, collapse = "|")
@@ -66,7 +87,8 @@ docx_runs <- function(text, style, image = NULL, markdown = FALSE) {
       "\005" = docx_runs(inner, style, image, markdown = TRUE),
       "$" = docx_math(token, style),
       "^" = docx_literal(inner, style, image, "superscript"),
-      "[" = {
+      "@" = docx_citation(token, style),
+      "[" = if (!endsWith(token, ")")) docx_citation(token, style) else {
         label <- sub("\\]\\(.*$", "", inner)
         url <- sub("^.*\\]\\(", "", inner)
         url <- gsub('"', "&quot;", docx_escape(url), fixed = TRUE)

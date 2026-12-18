@@ -48,27 +48,31 @@ docx_drawings <- function(x, indices) {
   xml
 }
 
-# Pandoc owns the relationships in a knitted document. Give it a single
-# paragraph per image cell, keeping adjacent styled runs as raw inlines.
+# Pandoc owns the relationships in a knitted document and resolves
+# citations. Give it a single paragraph per image or citation cell,
+# keeping adjacent styled runs as raw inlines.
 docx_knit <- function(x) {
   xml <- x@table_string
   images <- attr(x, "docx_images")
-  if (!length(images)) return(knitr_fence(xml, "openxml"))
+  marker <- "\003[0-9]+\004|\020.*?\021"
+  if (!grepl(marker, xml, perl = TRUE)) return(knitr_fence(xml, "openxml"))
 
-  image_paragraph <- function(p) {
+  pandoc_paragraph <- function(p) {
     # Pandoc generates a new paragraph with its own style. Keep our opening
     # tag and properties, commenting out just the opening markup generated
     # by Pandoc. Its closing tag completes the paragraph.
     prefix <- regmatches(p, regexpr("^<w:p><w:pPr>.*?</w:pPr>", p, perl = TRUE))
     runs <- substring(p, nchar(prefix) + 1L)
     runs <- sub("</w:p>$", "", runs)
-    marker <- gregexpr("\003[0-9]+\004", runs)
-    parts <- regmatches(runs, marker, invert = NA)[[1]]
+    parts <- regmatches(runs, gregexpr(marker, runs, perl = TRUE), invert = NA)[[1]]
     for (k in seq_along(parts)) {
       value <- parts[k]
       if (k == 1L) value <- paste0("-->", value)
       if (!nzchar(value)) next
-      if (k %% 2L == 0L) {
+      if (k %% 2L == 0L && startsWith(value, "\020")) {
+        # A Markdown citation, resolved by Pandoc's citeproc or Quarto.
+        parts[k] <- sub("^.*\022", "", substr(value, 1L, nchar(value) - 1L))
+      } else if (k %% 2L == 0L) {
         i <- as.integer(substr(value, 2L, nchar(value) - 1L))
         path <- images$path[i]
         if (grepl("^https?://", path, ignore.case = TRUE)) {
@@ -93,9 +97,9 @@ docx_knit <- function(x) {
     paste0(prefix, "<!--\n```\n\n", paste(parts, collapse = ""), "\n\n```{=openxml}\n")
   }
 
-  pattern <- "<w:p>(?:(?!</w:p>).)*?\003[0-9]+\004.*?</w:p>"
+  pattern <- "<w:p>(?:(?!</w:p>).)*?(?:\003[0-9]+\004|\020).*?</w:p>"
   matches <- gregexpr(pattern, xml, perl = TRUE)
   paragraphs <- regmatches(xml, matches)[[1]]
-  regmatches(xml, matches) <- list(vapply(paragraphs, image_paragraph, character(1)))
+  regmatches(xml, matches) <- list(vapply(paragraphs, pandoc_paragraph, character(1)))
   knitr_fence(xml, "openxml")
 }
