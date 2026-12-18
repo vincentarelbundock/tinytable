@@ -47,6 +47,12 @@ expect_true(grepl('"labelRanks":[1]', html, fixed = TRUE))
 expect_false(grepl("0.049", html, fixed = TRUE))
 expect_false(grepl("<noscript>", save_tt(interactive_tt(tt(large)), "html"), fixed = TRUE))
 
+# Quarto passes the fallback through Pandoc's HTML reader.
+old <- options(knitr.in.progress = TRUE)
+knitted <- save_tt(paged, "html")
+options(old)
+expect_true(grepl("<tr><td>1</td><td>0.05</td></tr>", knitted, fixed = TRUE))
+
 # Distinct values with the same displayed label must retain separate ranks.
 ties <- tt(data.frame(p = rep(c(0.051, 0.049), 100))) |>
   format_tt(j = 1, digits = 2, num_fmt = "decimal", num_zero = TRUE) |>
@@ -122,4 +128,24 @@ if (requireNamespace("xfun", quietly = TRUE) && capabilities("png")) {
       interactive_tt()
     expect_true(grepl('"ranks":[2,1,3]', save_tt(plotted, "html"), fixed = TRUE))
   }
+}
+
+# A grouping dot in a displayed integer must not become a decimal point.
+pop <- tt(data.frame(pop = c(999, 1234, 56789, 250))) |>
+  format_tt(j = "pop", fn = function(x) c("999", "1.234", "56.789", "250"))
+expect_true(grepl('"filter":"text"', save_tt(interactive_tt(pop, filter = TRUE), "html"), fixed = TRUE))
+expect_error(save_tt(interactive_tt(pop, filter = list(pop = "range")), "html"), "Ambiguous")
+expect_true(grepl('"filter":"range"', save_tt(interactive_tt(pop, filter = list(pop = "range"), raw = TRUE), "html"), fixed = TRUE))
+lists <- data.frame(id = 1:2, values = I(list(3:4, 1:2)))
+expect_true(grepl("tt-interactive", save_tt(interactive_tt(tt(lists)), "html")))
+
+# Compare the actual PNGs when a local headless browser is configured.
+if (nzchar(Sys.getenv("CHROMOTE_CHROME")) && requireNamespace("webshot2", quietly = TRUE)) {
+  static <- theme_html(tt(head(iris, 15)), portable = TRUE)
+  files <- c(tempfile(fileext = ".png"), tempfile(fileext = ".png"))
+  save_tt(static, files[1])
+  save_tt(interactive_tt(static, pagination = 3), files[2])
+  expect_true(file.size(files[1]) > 0 && identical(readBin(files[1], "raw", file.size(files[1])),
+                                                readBin(files[2], "raw", file.size(files[2]))))
+  unlink(files)
 }

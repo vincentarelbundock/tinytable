@@ -11,11 +11,17 @@
     const source = table.previousElementSibling.textContent;
     const data = source.slice(source.lastIndexOf("<tbody>"));
     for (const col of cols) col.display = [];
+    // Quarto may re-encode plain text (for example > becomes &gt;) inside
+    // noscript. Decode only text captured between tags, never markup.
+    const decoder = document.createElement("textarea");
     let index = 0;
     for (const [, cls, value] of data.matchAll(/<td(?: class="([^"]*)")?>([^<]*)/g)) {
       const col = cols[index++ % cols.length];
       if (cls) (col.classes ??= [])[col.display.length] = cls;
-      col.display.push(value);
+      if (value.includes("&")) {
+        decoder.innerHTML = value;
+        col.display.push(decoder.textContent);
+      } else col.display.push(value);
     }
     for (const col of cols) {
       if (!col.labelRanks) continue;
@@ -97,6 +103,21 @@
   if (options.height) frame.style.maxHeight = options.height;
   if (options.sticky) {
     table.tHead.classList.add("tt-sticky");
+    function matchSurface() {
+      for (let node = table; node; node = node.parentElement) {
+        const bg = getComputedStyle(node).backgroundColor;
+        if (bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
+          table.tHead.style.backgroundColor = bg;
+          return;
+        }
+      }
+      table.tHead.style.removeProperty("background-color");
+    }
+    matchSurface();
+    const observer = new MutationObserver(matchSurface);
+    for (let node = table; node; node = node.parentElement) {
+      observer.observe(node, {attributes: true, attributeFilter: ["class", "style", "data-bs-theme"]});
+    }
     if (!options.height) frame.classList.add("tt-page-scroll");
   }
   const footer = el("div", root, null, "tt-bar");
@@ -129,7 +150,7 @@
   const scope = options.persist === true ?
     document.querySelectorAll("table[data-interactive]").length : options.persist;
   const key = "tinytable:" + location.pathname + ":" + scope;
-  const schema = JSON.stringify([labels, options.sizes, cols.map(c =>
+  const schema = JSON.stringify([1, labels, options.sizes, cols.map(c =>
     [c.type, c.sort, c.filter, c.resize, c.reorder, c.hide, c.search, !!c.raw])]);
   function restore() {
     if (options.persist) {
@@ -137,11 +158,15 @@
         const saved = JSON.parse(localStorage.getItem(key));
         if (saved?.schema === schema) {
           const s = saved.state;
-          if (s.order.length === cols.length && indices.every(j => s.order.includes(j) &&
+          const record = obj => obj && typeof obj === "object" && !Array.isArray(obj);
+          if (record(s.filters) && record(s.widths) &&
+              Object.entries(s.filters).every(([j, f]) => cols[j]?.filter && record(f)) &&
+              Object.entries(s.widths).every(([j, w]) => cols[j]?.resize && Number.isFinite(w) && w > 0) &&
+              Array.isArray(s.order) && s.order.length === cols.length && indices.every(j => s.order.includes(j) &&
               (s.order[j] === j || canMove(j, s.order[j]))) &&
               s.hidden.every(j => cols[j].hide) && s.hidden.length < cols.length &&
-              s.sort.every(k => cols[k.j].sort) && typeof s.search === "string" &&
-              (!s.size || options.sizes.includes(s.size))) return s;
+              s.sort.every(k => cols[k.j].sort && [1, -1].includes(k.dir)) && typeof s.search === "string" &&
+              (options.sizes.length ? options.sizes.includes(s.size) : s.size === 0)) return s;
         }
       } catch (_) { /* Ignore unavailable or obsolete preferences. */ }
     }
@@ -159,7 +184,8 @@
     panel.setAttribute("popover", "auto");
     panel.setAttribute("role", "group");
     panel.setAttribute("aria-label", title);
-    const trigger = button(parent, label, () => {
+    const trigger = button(parent, label, event => {
+      event.preventDefault();
       if (panel.matches(":popover-open")) return panel.hidePopover();
       if (build) {
         build(panel, heading);
@@ -171,6 +197,8 @@
       panel.style.top = Math.max(4, Math.min(box.bottom + 4, innerHeight - panel.offsetHeight - 8)) + "px";
       panel.querySelector("input,select")?.focus();
     }, title);
+    // Treat the trigger as part of the popover during pointer light dismiss.
+    trigger.popoverTargetElement = panel;
     trigger.setAttribute("aria-expanded", "false");
     panel.addEventListener("toggle", e => trigger.setAttribute("aria-expanded", String(e.newState === "open")));
     panel.addEventListener("keydown", e => {
@@ -242,6 +270,12 @@
   }
   function checkboxList(panel, values, change) {
     const virtual = values.length > 100;
+    const allValues = values;
+    const find = virtual ? input(panel, "search", "Find values", () => {
+      const query = lower(find.value);
+      values = allValues.filter(v => lower(v).includes(query));
+      populate();
+    }) : null;
     const list = virtual ? el("div", panel, null, "tt-options") : panel;
     const content = virtual ? el("div", list) : list;
     let selected = new Set();
@@ -261,25 +295,43 @@
         label.style.top = (2 * i) + "em";
         label.title = v;
         box.dataset.index = i;
+        box.setAttribute("aria-posinset", i + 1);
+        box.setAttribute("aria-setsize", values.length);
+        box.tabIndex = -1;
         const next = boxes.get(i + 1);
         if (next) content.insertBefore(label, next.parentElement);
       }
     }
-    if (virtual) {
-      // Keep a few rows above and below the viewport for keyboard navigation.
+    function populate() {
+      content.replaceChildren();
+      boxes.clear();
+      list.scrollTop = 0;
+      list.setAttribute("aria-label", values.length + " values");
       content.style.height = (2 * values.length) + "em";
+      for (let i = 0; i < Math.min(values.length, 12); i++) add(i);
+      if (boxes.size) boxes.get(0).tabIndex = 0;
+    }
+    if (virtual) {
+      find.placeholder = "Find values";
+      list.setAttribute("role", "group");
+      list.addEventListener("focusin", e => {
+        for (const box of boxes.values()) box.tabIndex = box === e.target ? 0 : -1;
+      });
+      // Keep a few rows above and below the viewport for keyboard navigation.
       function draw() {
+        if (!values.length) return;
         const step = content.getBoundingClientRect().height / values.length;
         if (!step) return;
-        const start = Math.max(0, Math.floor(list.scrollTop / step) - 3);
+        const start = Math.min(values.length - 1, Math.max(0, Math.floor(list.scrollTop / step) - 3));
         const end = Math.min(values.length, Math.ceil((list.scrollTop + list.clientHeight) / step) + 3);
         for (const [i, box] of boxes) {
-          if (i < start || i >= end) {
+          if ((i < start || i >= end) && box !== document.activeElement) {
             box.parentElement.remove();
             boxes.delete(i);
           }
         }
         for (let i = end - 1; i >= start; i--) if (!boxes.has(i)) add(i);
+        if (![...boxes.values()].some(box => box.tabIndex === 0)) boxes.get(start).tabIndex = 0;
       }
       list.addEventListener("scroll", draw);
       list.addEventListener("keydown", e => {
@@ -296,12 +348,17 @@
         }
         boxes.get(next).focus();
       });
-      for (let i = 0; i < 12; i++) add(i);
+      populate();
     } else {
       values.forEach((_, i) => add(i));
     }
     return f => {
       selected = new Set(f.values);
+      if (find?.value) {
+        find.value = "";
+        values = allValues;
+        populate();
+      }
       for (const [i, box] of boxes) box.checked = selected.has(values[i]);
     };
   }
@@ -347,7 +404,9 @@
       if (Object.keys(f).length) state.filters[j] = f;
       else delete state.filters[j];
       reset.disabled = !state.filters[j];
-      update();
+      // A comparator alone is a preference. Keep the page and missing rows.
+      if (name.endsWith(" comparison") && !f[name.split(" ")[0]]) save();
+      else update();
     }
     function clear() {
       delete state.filters[j];
@@ -374,9 +433,13 @@
         fields.push(f => { box.value = f[name] || ""; });
       }
       if (type === "select") {
-        const values = new Set(keys);
-        values.delete(null);
-        fields.push(checkboxList(panel, Array.from(values), change));
+        const ranks = new Map();
+        keys.forEach((key, i) => {
+          if (key !== null && !ranks.has(key)) ranks.set(key, col.ranks?.[i]);
+        });
+        const values = Array.from(ranks.keys());
+        if (col.ranks) values.sort((a, b) => ranks.get(a) - ranks.get(b));
+        fields.push(checkboxList(panel, values, change));
       } else if (type === "boolean") {
         choices("Value", [["", "All"], ["true", "True"], ["false", "False"]]);
       } else {
@@ -447,13 +510,16 @@
   function update() {
     page = 0;
     const query = lower(state.search.trim());
-    const active = indices.filter(j => filterFields[j] && state.filters[j]);
+    const active = indices.filter(j => filterFields[j] && state.filters[j] &&
+      Object.keys(state.filters[j]).some(name => !name.endsWith(" comparison")));
     tags.replaceChildren();
-    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", !!state.filters[j]));
+    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", active.includes(j)));
     const predicates = active.map(j => filterFields[j].predicate());
     function removeFilters(columns) {
       columns.forEach(j => filterFields[j].clear());
       update();
+      const target = filterFields[columns[0]].trigger;
+      (target.closest("th").hidden ? toolbar.querySelector("button") : target)?.focus();
     }
     active.forEach(j => button(tags, labels[j] + " ×", () => removeFilters([j]), "Clear filter " + labels[j]));
     if (active.length > 1) button(tags, "Clear filters", () => removeFilters(active));
@@ -776,7 +842,7 @@
     return data.map(row => shown.map(j => quote(row[j])).join(sep)).join("\r\n");
   }
   if (options.csv) button(toolbar, "CSV", () => {
-    const url = URL.createObjectURL(new Blob([exportText(",")], {type: "text/csv;charset=utf-8"}));
+    const url = URL.createObjectURL(new Blob(["\ufeff", exportText(",")], {type: "text/csv;charset=utf-8"}));
     const link = el("a");
     link.href = url;
     link.download = "table.csv";
@@ -803,7 +869,20 @@
   window.addEventListener("beforeprint", () => { printing = true; render(); });
   window.addEventListener("afterprint", () => { printing = false; render(); });
   if (options.sizes.length && table.style.width === "auto") {
+    // Measure one representative row without constructing every lazy row.
+    if (lazy) {
+      const sample = body.insertRow();
+      if (options.select) sample.insertCell().className = "tt-check";
+      for (const col of cols) {
+        let longest = 0;
+        col.display.forEach((s, i) => {
+          if (s.length > col.display[longest].length) longest = i;
+        });
+        el("td", sample, col.display[longest], col.classes?.[longest]);
+      }
+    }
     initialWidths = headers.map(h => h.getBoundingClientRect().width);
+    if (lazy) body.replaceChildren();
     headers.forEach(h => { h.style.boxSizing = "border-box"; });
   }
   layout();

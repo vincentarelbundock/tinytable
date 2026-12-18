@@ -211,16 +211,22 @@ setMethod(
       x@html_interactive$lazy <- TRUE
       # Plain text and generated classes are the only fields read by table.js.
       # HTML permits omitting td and tr end tags before the next cell or row.
+      # Pandoc parses tables even when Quarto processing is disabled. Its
+      # HTML reader needs explicit end tags in knitted documents.
+      knit <- isTRUE(getOption("knitr.in.progress"))
+      td <- if (knit) "</td>" else ""
+      tr <- if (knit) "</tr>" else ""
       if (!any(nzchar(attrs))) {
         # Join columns directly, without allocating one string per cell.
         columns <- unname(as.list(x@data_body))
-        body <- do.call(paste, c(list("<tr>"), columns, list(sep = "<td>", collapse = "")))
+        body <- do.call(paste, c(columns, list(sep = paste0(td, "<td>"))))
+        body <- paste0("<tr><td>", body, td, tr, collapse = "")
       } else {
-        cells <- paste0("<td", attrs, ">", as.vector(t(x@data_body)))
+        cells <- paste0("<td", attrs, ">", as.vector(t(x@data_body)), td)
         cells <- matrix(cells, ncol = ncol(x), byrow = TRUE)
-        body <- paste0("<tr>", do.call(paste0, unname(as.data.frame(cells))), collapse = "")
+        body <- paste0("<tr>", do.call(paste0, unname(as.data.frame(cells))), tr, collapse = "")
       }
-      template[idx] <- paste0(body, "</tr>")
+      template[idx] <- if (knit) body else paste0(body, "</tr>")
     } else {
       cells <- sprintf(
         '<td data-row="%d" data-col="%d"%s>%s</td>',

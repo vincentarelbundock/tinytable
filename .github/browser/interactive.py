@@ -22,6 +22,19 @@ def check_interactive(page, case, scripts):
             parseFloat(getComputedStyle(cell, '::after').borderBottomWidth) > 0
         ).map(cell => cell.textContent.trim())""") == (["B"] if case == "display" else [])
 
+    if case == "encoded":
+        assert page.locator("table[data-lazy] tbody tr").count() == 10
+        label = page.locator('tbody td[data-col="2"]').first
+        assert label.inner_text() == "a > b"
+        width = page.locator("table").bounding_box()["width"]
+        click("Next page")
+        assert label.text_content() == "longer\u00a0label"
+        assert abs(page.locator("table").bounding_box()["width"] - width) < 1
+        field("Search table").fill(">")
+        click("Last page")
+        assert label.inner_text() == "a > b"
+        return
+
     if case == "blocked":
         assert page.locator("tbody tr:visible").count() == 250
         assert page.get_by_role("searchbox").count() == 0
@@ -48,6 +61,12 @@ def check_interactive(page, case, scripts):
         click("Filter label")
         options = page.locator(".tt-options")
         assert 0 < options.locator("input").count() < 30
+        assert field("Car 001").get_attribute("aria-setsize") == "250"
+        field("Find values").fill("250")
+        assert options.locator("input").count() == 1
+        field("Find values").fill("")
+        field("Find values").press("Tab")
+        assert field("Car 001").evaluate("c => c === document.activeElement")
         field("Car 001").check()
         field("Car 001").press("End")
         field("Car 250").press("Space")
@@ -57,6 +76,7 @@ def check_interactive(page, case, scripts):
         options.evaluate("list => list.scrollTop = list.scrollHeight")
         field("Car 250").wait_for(state="visible")
         assert field("Car 250").is_checked()
+        assert field("Car 001").evaluate("c => c === document.activeElement")
         assert options.locator("input").count() < 30
         click("Clear filter")
         assert rows.count() == 10
@@ -69,7 +89,7 @@ def check_interactive(page, case, scripts):
         field("Select row 250").click()
         with page.expect_download() as download:
             click("Download CSV")
-        assert download.value.path().read_text().splitlines() == [
+        assert download.value.path().read_text(encoding="utf-8-sig").splitlines() == [
             "label,id,price,category", "Car 001,1,0.10,A", "Car 250,250,25.00,A"]
         click("First page")
         assert field("Select row 1").is_checked()
@@ -140,6 +160,9 @@ def check_interactive(page, case, scripts):
 
     if case == "grouped":
         assert ids() == "FirstAB"
+        field("Select row 1").click()
+        field("Select row 2").click()
+        assert field("Select row 2").is_checked() and not field("Select row 1").is_checked()
         assert page.locator("tbody [rowspan='2']").count() == 1
         click("Sort by p")
         assert ids() == "FirstBA"
@@ -157,6 +180,9 @@ def check_interactive(page, case, scripts):
         return
 
     assert case == "full"
+    page.evaluate("document.body.style.cssText = 'background: #222; color: #eee'")
+    page.wait_for_function("getComputedStyle(document.querySelector('thead')).backgroundColor === 'rgb(34, 34, 34)'")
+    page.evaluate("document.body.style.cssText = ''")
     reset = page.get_by_role("button", name="Reset", exact=True)
     assert reset.inner_text() == "↺" and reset.get_attribute("title") == "Reset"
     assert ids() == "AB"
@@ -171,6 +197,14 @@ def check_interactive(page, case, scripts):
     page.reload()
     assert ids() == "BA"
     click("Reset")
+    page.evaluate("""() => {
+        const key = 'tinytable:' + location.pathname + ':results';
+        const saved = JSON.parse(localStorage.getItem(key));
+        delete saved.state.filters;
+        localStorage.setItem(key, JSON.stringify(saved));
+    }""")
+    page.reload()
+    assert ids() == "AB"
     # A move takes the hovered column's slot. Preview its far edge in each direction.
     def drag_preview(source, target, edge):
         return page.evaluate("""([source, target, edge]) => {
@@ -201,6 +235,12 @@ def check_interactive(page, case, scripts):
     click("Clear search")
     panel = page.locator(".tt-panel:popover-open")
     click("Filter p")
+    click("Filter p")
+    assert not panel.count()
+    click("Filter p")
+    panel.get_by_label("Minimum comparison").select_option("strict")
+    assert page.get_by_role("button", name="Clear filter p", exact=True).count() == 0
+    panel.get_by_label("Minimum comparison").select_option(value="")
     clear_filter = panel.get_by_label("Clear filter", exact=True)
     assert clear_filter.is_hidden()
     assert panel.get_by_placeholder("Min").count() == 1
@@ -217,6 +257,7 @@ def check_interactive(page, case, scripts):
     field("Maximum p").fill("0.05")
     escape()
     click("Clear filter p")
+    assert page.get_by_role("button", name="Filter p", exact=True).evaluate("b => document.activeElement === b")
     click("Filter day")
     field("Minimum day").fill("2026-01-01")
     assert ids() == "DE"
@@ -231,6 +272,7 @@ def check_interactive(page, case, scripts):
     escape()
     click("Reset")
     click("Filter team")
+    assert panel.locator("label").all_text_contents() == ["Y", "X"]
     panel.get_by_text("X", exact=True).click()
     escape()
     click("Last page")
@@ -264,7 +306,7 @@ def check_interactive(page, case, scripts):
     assert copied.splitlines() == ["p\tid\tteam\tflag", "0.05\tB\tX\tFALSE", "0.20\tC\tY\tTRUE"]
     with page.expect_download() as download:
         click("Download CSV")
-    assert download.value.path().read_bytes().decode() == copied.replace("\t", ",")
+    assert download.value.path().read_bytes().decode() == "\ufeff" + copied.replace("\t", ",")
     page.reload()
     assert page.locator("thead tr:last-child th").first.get_attribute("data-col") == "2"
     assert page.locator('thead [data-row="0"][data-col="2"]').evaluate("h => !!h.style.width")

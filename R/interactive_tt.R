@@ -200,6 +200,9 @@ interactive_config <- function(x) {
     if (col$sort) {
       scores <- opt$plots[[as.character(j)]]
       if (is.null(scores)) scores <- v
+      if (is.list(scores) && !inherits(scores, "POSIXlt")) {
+        scores <- as.character(x@data_body[[j]][x@index_body])
+      }
       # Dense ranks retain ties without converting integer64 values to doubles.
       ordered <- sort(unique(scores[!is.na(scores)]))
       if (inherits(scores, "integer64")) {
@@ -222,6 +225,19 @@ interactive_config <- function(x) {
     }
     if (!is.na(col$filter)) {
       col$missing <- interactive_array(which(is.na(v)))
+      # A thousands separator can look like a decimal point (1.234).
+      # Compare only ambiguous labels, preserving ordinary rounded values.
+      if (!opt$raw[j] && col$type == "range" && col$filter %in% c("auto", "range")) {
+        shown <- trimws(x@data_body[[j]][x@index_body])
+        dots <- which(!is.na(v) & grepl("^[+-]?[0-9]{1,3}[.][0-9]{3}$", shown))
+        if (length(dots) && any(abs(as.numeric(shown[dots]) - v[dots]) > 0.0005 + 1e-10)) {
+          if (col$filter == "range") {
+            stop("Ambiguous decimal or grouping mark in column ", j,
+                 ". Use a text filter or select this column with `raw`.", call. = FALSE)
+          }
+          col$filter <- "text"
+        }
+      }
       if (col$filter %in% c("range", "date", "datetime", "boolean")) {
         shown <- if (opt$raw[j]) interactive_raw(v) else trimws(x@data_body[[j]][x@index_body])
         valid <- switch(col$filter,

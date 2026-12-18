@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 from interactive import check_interactive
 
-interactive = ("display", "grouped", "full", "both", "paged", "inserted", "blocked")
+interactive = ("display", "grouped", "full", "both", "paged", "inserted", "blocked", "encoded")
 
 pages = Path(sys.argv[1]).resolve()
 engine = sys.argv[2]

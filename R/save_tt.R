@@ -90,6 +90,9 @@ save_tt <- function(
     )
   )
 
+  # PNG uses a browser to capture the complete static table.
+  if (file_ext == "png") x@html_interactive <- list()
+
   # evaluate styles at the very end of the pipeline, just before writing
   x <- build_tt(x, output = output_format)
 
