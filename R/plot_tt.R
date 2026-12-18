@@ -434,14 +434,15 @@ plot_tt_lazy <- function(
   if (isTRUE(x@html_engine == "tabulator")) {
     i_body <- resolve_i_body(i)
 
+    fields <- tabulator_clean_column_name(names(x@data))
     for (col_idx in j) {
-      col_name <- x@names[col_idx]
+      col_name <- fields[col_idx]
       if (!is.null(col_name) && !(col_name %in% names(x@tabulator_column_formatters))) {
         x@tabulator_column_formatters[[col_name]] <- list(formatter = "html")
 
         # Add rank fields for sorting (custom functions use PNG, but still need sorting)
         if (!is.null(data)) {
-          x <- tabulator_add_rank_fields(x, col_name, col_idx, j, i_body, data)
+          x <- tabulator_add_rank_fields(x, fields, col_idx, j, i_body, data)
         }
       }
     }
@@ -472,8 +473,11 @@ resolve_i_body <- function(i) {
 #' it to `X_rank_`) used by the custom `tinytable_rank_sorter`.
 #' @keywords internal
 #' @noRd
-tabulator_add_rank_fields <- function(x, col_name, col_idx, j, i_body, data) {
-  rank_col_name <- paste0("rank_", col_name)
+tabulator_add_rank_fields <- function(x, fields, col_idx, j, i_body, data) {
+  col_name <- fields[col_idx]
+  # Allocate rank fields after all data fields to avoid overwriting user columns.
+  keys <- make.unique(c(fields, paste0("rank_", fields)), sep = "_")
+  rank_col_name <- keys[length(fields) + col_idx]
 
   # Get data for this column
   col_data_idx <- 1
@@ -634,8 +638,9 @@ plot_tt_tabulator <- function(
   needs_sparkline <- FALSE
 
   # Process each column
+  fields <- tabulator_clean_column_name(names(x@data))
   for (col_idx in j) {
-    col_name <- x@names[col_idx]
+    col_name <- fields[col_idx]
 
     # Get data for this column
     col_data_idx <- 1
@@ -683,7 +688,7 @@ plot_tt_tabulator <- function(
     }
 
     # Hidden rank fields + sorter configuration for this column
-    x <- tabulator_add_rank_fields(x, col_name, col_idx, j, i_body, data)
+    x <- tabulator_add_rank_fields(x, fields, col_idx, j, i_body, data)
   }
 
   # Add markers for needed custom JS (once total)

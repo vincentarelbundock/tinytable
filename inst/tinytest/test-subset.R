@@ -45,7 +45,7 @@ x <- format_tt(tt(mtcars[1:3, 1:3]), j = 1, digits = 0)
 y <- subset(x, select = "mpg")
 expect_equal(y@lazy_format[[1]][["j"]], 1L)
 out <- build_tt(y, "markdown")
-expect_true(grepl("21.0", out@table_string, fixed = TRUE))
+expect_equal(trimws(out@data_body[[1]]), c("mpg", "21", "21", "23"))
 
 # character select leaves in-range indices alone
 x <- format_tt(tt(mtcars[1:3, 1:3]), j = 2, digits = 0)

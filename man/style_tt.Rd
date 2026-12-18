@@ -110,7 +110,11 @@ tt_style(
 
 \item{colspan}{Number of columns a cell should span. \code{i} and \code{j} must be of length 1.}
 
-\item{rowspan}{Number of rows a cell should span. \code{i} and \code{j} must be of length 1.}
+\item{rowspan}{Number of rows a cell should span, or \code{"auto"} to merge
+consecutive identical non-missing values in each selected column.
+Comparisons use the original data in table order. Group headings and gaps
+in the selection break a run. Automatic spans cannot be combined with
+\code{colspan} in the same call.}
 
 \item{indent}{Text indentation in em units. Positive values only.}
 
@@ -149,6 +153,15 @@ Alias for \code{style_tt()}
 This function applies styling to a table created by \code{tt()}. It allows customization of text style (bold, italic, monospace), text and background colors, font size, cell width, text alignment, column span, and indentation. The function also supports passing native instructions to LaTeX (tabularray) and HTML (bootstrap) formats.
 
 Vector values for style arguments (e.g., \code{color}, \code{background}, \code{fontsize}) are recycled over the selected cells in the order specified by the user in \code{i} and \code{j}, with \code{i} varying fastest. For example, \code{style_tt(x, j = c(3, 1), background = c("red", "blue"))} colors column 3 red and column 1 blue. When \code{i} is a logical matrix, values are recycled over the \code{TRUE} cells in column-major order.
+
+The vectorized arguments \code{bold}, \code{italic}, \code{monospace}, \code{smallcap},
+\code{underline}, \code{strikeout}, \code{color}, \code{background}, and \code{fontsize} also accept
+functions. At render time each function receives the original, unformatted
+values of the selected body rows in selection order, once per selected
+column. Headers, group labels, captions, notes, and empty selections are
+skipped. Return one style value or one per selected value. Use \code{NA} to
+preserve an existing style. For example, \code{style_tt(x, j = "p", bold = function(p) p < .05)}
+tests the original values even after rounding with \code{format_tt()}.
 }
 \section{Markdown limitations}{
 

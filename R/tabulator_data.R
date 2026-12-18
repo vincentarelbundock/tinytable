@@ -9,7 +9,10 @@
 #' @keywords internal
 #' @noRd
 tabulator_clean_column_name <- function(name) {
-    make.unique(gsub("[^A-Za-z0-9_]", "_", name), sep = "_")
+    fields <- gsub("[^A-Za-z0-9_]", "_", name)
+    fields[is.na(fields) | !nzchar(fields)] <- "column"
+    # Reserve the hidden row key used by the style lookup.
+    make.unique(c("_tinytable_row_index", fields), sep = "_")[-1L]
 }
 
 
@@ -20,14 +23,22 @@ tabulator_clean_column_name <- function(name) {
 #' @noRd
 tabulator_clean_data <- function(x) {
     # Process data based on column types
+    fields <- tabulator_clean_column_name(names(x@data))
     data_clean <- list()
+    raw_formatters <- c("tinytable_sparkline", "tinytable_histogram")
 
     for (i in seq_along(x@data)) {
-        col_name <- names(x@data)[i]
+        col_name <- fields[i]
         original_col <- x@data[[i]]
         col_type <- class(original_col)[1]
 
-        if (col_type %in% TAB_NUM) {
+        fmt <- x@tabulator_column_formatters[[col_name]]$formatter
+        if (!is.null(fmt) && fmt %in% raw_formatters) {
+            # Emit pre-serialized plot arrays unquoted, even for numeric sources.
+            data_clean[[col_name]] <- I(lapply(x@data_body[[i]], function(v) {
+                if (is.character(v) && grepl("^\\[.*\\]$", v)) json_raw(v) else v
+            }))
+        } else if (col_type %in% TAB_NUM) {
             # Use raw data for numeric columns (Tabulator formatters will handle display)
             data_clean[[col_name]] <- original_col
         } else if (col_type == "Date") {
@@ -63,11 +74,8 @@ tabulator_clean_data <- function(x) {
 
     # Add any additional columns from data_body that aren't in data (e.g., rank columns)
     if (nrow(x@data_body) == nrow(x@data)) {
-        body_cols <- names(x@data_body)
-        data_cols <- names(x@data)
-        extra_cols <- setdiff(body_cols, data_cols)
-        for (col_name in extra_cols) {
-            data_clean[[col_name]] <- x@data_body[[col_name]]
+        for (i in setdiff(seq_along(x@data_body), seq_along(x@data))) {
+            data_clean[[names(x@data_body)[i]]] <- x@data_body[[i]]
         }
     }
 
@@ -80,32 +88,6 @@ tabulator_clean_data <- function(x) {
 
     # Add stable row index for styling (1-based, matching R's row numbering)
     data_clean$`_tinytable_row_index` <- seq_len(nrow(data_clean))
-
-    # Mark plot_tt() cells holding pre-serialized JSON arrays (sparkline,
-    # histogram) as raw JSON so df_to_json() emits them unquoted
-    raw_formatters <- c("tinytable_sparkline", "tinytable_histogram")
-    for (col_name in names(x@tabulator_column_formatters)) {
-        fmt <- x@tabulator_column_formatters[[col_name]]
-        if (
-            !is.null(fmt$formatter) &&
-                fmt$formatter %in% raw_formatters &&
-                col_name %in% names(data_clean)
-        ) {
-            data_clean[[col_name]] <- I(lapply(
-                data_clean[[col_name]],
-                function(v) {
-                    if (is.character(v) && grepl("^\\[.*\\]$", v)) {
-                        json_raw(v)
-                    } else {
-                        v
-                    }
-                }
-            ))
-        }
-    }
-
-    # Clean column names (sanitize to [A-Za-z0-9_] and de-duplicate)
-    names(data_clean) <- tabulator_clean_column_name(names(data_clean))
 
     return(data_clean)
 }

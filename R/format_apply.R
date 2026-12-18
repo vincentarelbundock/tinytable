@@ -76,7 +76,7 @@ apply_group_j <- function(x, i, j, format_fn, components, ...) {
 apply_colnames <- function(x, i, j, format_fn, components, ...) {
   if ("colnames" %in% components) {
     colnames(x) <- format_fn(colnames(x), ...)
-  } else if (0 %in% i) {
+  } else if (!is.matrix(i) && 0 %in% i) {
     formatted <- format_fn(colnames(x)[j], ...)
     if (length(formatted) == length(j)) {
       colnames(x)[j] <- formatted
@@ -159,12 +159,17 @@ apply_format <- function(
       j_filtered <- j[sapply(j, function(col) inherit_class(classref[[col]]))]
     }
 
-    i <- sort(unique(i))
+    if (!is.matrix(i)) i <- sort(unique(i))
 
     # group i
-    if (inherits(x, "tinytable") && length(x@group_index_i) > 0) {
-      idx_group <- x@group_index_i %in% i
+    if (inherits(x, "tinytable") && length(x@group_index_i)) {
       for (col in j_filtered) {
+        idx_group <- if (is.matrix(i)) {
+          which(i[x@group_index_i, col])
+        } else {
+          which(x@group_index_i %in% i)
+        }
+        if (!length(idx_group)) next
         tmp <- tryCatch(
           format_fn(x@group_data_i[idx_group, col], ...),
           error = function(e) NULL
@@ -175,28 +180,28 @@ apply_format <- function(
       }
     }
 
-    # body
-    # index: we are only formatting the body rows
-    # ori & out currently have the same dimensions
-    if (inherits(x, "tinytable")) {
-      idx <- x@index_body %in% i
-    } else {
-      idx <- seq_len(nrow(out)) %in% i
-    }
-    for (col in j_filtered) {
-      vec_original <- ori[idx, col, drop = TRUE]
-      vec <- if (original_data) vec_original else out[idx, col, drop = TRUE]
+    format_column <- function(vec, rows, col, original, idx) {
       formatted <- tryCatch(
-        format_fn(
-          vec = vec,
-          vec_original = vec_original,
-          ...
-        ),
+        format_fn(vec = vec, vec_original = original, ...),
         error = function(e) NULL
       )
-      if (length(formatted) > 0) {
-        out[idx, col] <- formatted
+      if (length(formatted)) {
+        list(col = col, idx = idx, values = formatted)
       }
+    }
+    columns <- evaluate_selection(
+      x, i, unique(j_filtered), format_column,
+      working = if (!original_data) out,
+      source = ori
+    )
+    for (result in columns) {
+      if (is.null(result)) next
+      col <- result$col
+      # [<-.integer64 would coerce formatted strings back to integer64.
+      if (inherits(out[[col]], "integer64") && is.character(result$values)) {
+        out[[col]] <- as.character(out[[col]])
+      }
+      out[result$idx, col] <- result$values
     }
 
     if (inherits(x, "tinytable")) {

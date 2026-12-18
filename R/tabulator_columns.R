@@ -192,15 +192,13 @@ tabulator_apply_columns <- function(x) {
 
         col_def
     })
-    names(columns) <- vapply(columns, `[[`, character(1), "title")
+    names(columns) <- fields
 
     # 2) lazy-format to per-column overrides (digits/date/marks/etc.)
     if (length(x@lazy_format) > 0) {
-        # build a map: title -> merged formatter col_def
         for (l in x@lazy_format) {
             js <- if (is.null(l$j)) seq_along(x@data) else sanitize_j(l$j, x)
             for (j in js) {
-                col_name <- x@names[j]
                 ctype <- class(x@data[[j]])[1]
                 if (!(ctype %in% TAB_FORM)) next
 
@@ -218,7 +216,7 @@ tabulator_apply_columns <- function(x) {
                     date         = l$date_format,
                     bool         = l$bool
                 )
-                columns[[col_name]] <- f(columns[[col_name]], args)
+                columns[[j]] <- f(columns[[j]], args)
             }
         }
     }

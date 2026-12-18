@@ -210,7 +210,7 @@ Here is the original table for comparison:
 tt(x)
 ```
 
-Spanning cells can be particularly useful when we want to suppress redundant labels:
+Use `rowspan = "auto"` to merge adjacent identical labels without counting the rows in each run. A group heading or a gap in the selected rows starts a new run.
 
 ```{r}
 tab <- aggregate(mpg ~ cyl + am, FUN = mean, data = mtcars)
@@ -218,7 +218,7 @@ tab <- tab[order(tab$cyl, tab$am), ]
 tab
 
 tt(tab, digits = 2) |>
-  style_tt(i = c(1, 3, 5), j = 1, rowspan = 2, alignv = "t")
+  style_tt(j = "cyl", rowspan = "auto", alignv = "t")
 ```
 
 The `rowspan` feature is also useful to create multi-row labels. For example, in this table there is a linebreak, but all the text fits in a single cell:

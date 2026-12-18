@@ -59,6 +59,19 @@ define_color_preamble <- function(x, col) {
     return(x)
 }
 
+# A comma can be either decimal or grouping punctuation. Use the last
+# applicable numeric formatter, since siunitx takes one spec per column.
+dcolumn_marks <- function(x, j) {
+    for (fmt in rev(x@lazy_format)) {
+        if (is.null(fmt$digits) || (!is.null(fmt$output) && !"latex" %in% fmt$output)) next
+        if (is.character(fmt$i) && !any(fmt$i %in% c("~groupi", "cells", "all"))) next
+        if (!is.null(fmt$j) && !j %in% sanitize_j(fmt$j, x)) next
+        if (!is.numeric(x@data[[j]]) || !fmt$num_mark_dec %in% c(".", ",")) break
+        return(list(decimal = fmt$num_mark_dec, grouping = fmt$num_mark_big))
+    }
+    list(decimal = ".", grouping = "")
+}
+
 #' Calculate d-column specification for tabularray
 #' @keywords internal
 #' @noRd
@@ -76,6 +89,22 @@ calculate_dcolumn_spec <- function(j, x) {
         regmatches(num, exponent) <- ""
     }
 
+    marks <- dcolumn_marks(x, j)
+    decimal <- marks$decimal
+    grouping <- marks$grouping
+    symbols <- "input-symbols={-,\\*+()}"
+    if (decimal == "," || grouping == ",") {
+        symbols <- paste0(
+            "input-symbols={-\\*+()},input-decimal-markers={", decimal,
+            "},output-decimal-marker={", decimal, "}"
+        )
+        if (grouping %in% c(".", ",")) {
+            symbols <- paste0(
+                symbols, ",input-ignore={", grouping, "},group-separator={",
+                grouping, "},group-digits=integer,group-minimum-digits=4"
+            )
+        }
+    }
     siunitx <- get_option(
         "tinytable_siunitx_table_format",
         # `table-align-text-before` must stay at its default (true), otherwise
@@ -84,11 +113,11 @@ calculate_dcolumn_spec <- function(j, x) {
         # still needed to avoid reserving width for significance stars.
         default = paste0(
             "table-format=-%s.%s", suffix,
-            ",table-align-text-after=false,input-symbols={-,\\*+()}"
+            ",table-align-text-after=false,", symbols
         )
     )
 
-    num <- strsplit(num, "\\.")
+    num <- strsplit(num, decimal, fixed = TRUE)
     num <- lapply(num, function(k) if (length(k) == 1) c(k, " ") else k)
 
     left <- sapply(num, function(k) k[[1]])

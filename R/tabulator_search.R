@@ -73,13 +73,11 @@ tabulator_apply_column_search <- function(x) {
 
   # Add headerFilter to each column definition based on data type
   if (length(x@tabulator_columns) > 0) {
+    fields <- tabulator_clean_column_name(names(x@data))
     for (i in seq_along(x@tabulator_columns)) {
-      col_title <- x@tabulator_columns[[i]][["title"]]
-
-      # Find the column in the original data to check its type
-      col_idx <- which(x@names == col_title)
-
-      if (length(col_idx) == 1 && col_idx <= ncol(x@data)) {
+      field <- x@tabulator_columns[[i]][["field"]]
+      col_idx <- match(field, fields)
+      if (length(col_idx) == 1 && !is.na(col_idx)) {
         col_data <- x@data[[col_idx]]
 
         # Determine appropriate filter type based on column data type

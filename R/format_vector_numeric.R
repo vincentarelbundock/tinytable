@@ -15,6 +15,25 @@ format_vector_numeric <- function(
     return(NULL)
   }
 
+  # integer64 stores integer bits in doubles. formatC() reads the payload
+  # directly and format.integer64() ignores big.mark. Group the exact text
+  # and only use doubles for values we can safely scale.
+  if (inherits(vec, "integer64")) {
+    values <- format(vec)
+    exact <- trimws(prettyNum(values, big.mark = num_mark_big, decimal.mark = num_mark_dec))
+    if (!isTRUE(num_suffix) && !num_fmt %in% c("scientific", "engineering")) {
+      return(exact)
+    }
+    safe <- !is.na(vec) & abs(vec) <= 2^53
+    if (any(safe)) {
+      exact[safe] <- format_vector_numeric(
+        as.numeric(values[safe]), num_suffix, digits,
+        num_mark_big, num_mark_dec, num_zero, num_fmt
+      )
+    }
+    return(exact)
+  }
+
   # numeric suffix
   if (isTRUE(num_suffix)) {
     out <- format_num_suffix(
@@ -69,6 +88,10 @@ format_vector_numeric <- function(
 # when vapply()ed element by element. Shared by the "significant",
 # "significant_cell", and num_suffix paths.
 format_significant <- function(x, digits, num_zero, num_mark_big, num_mark_dec) {
+  # format() requires at least one significant digit.
+  if (digits == 0) {
+    return(format_decimal(x, digits, num_zero, num_mark_big, num_mark_dec))
+  }
   format(
     x,
     digits = digits,
@@ -77,6 +100,22 @@ format_significant <- function(x, digits, num_zero, num_mark_big, num_mark_dec) 
     decimal.mark = num_mark_dec,
     scientific = FALSE
   )
+}
+
+format_decimal <- function(vec, digits, num_zero, num_mark_big, num_mark_dec) {
+  out <- formatC(
+    vec,
+    digits = digits,
+    format = "f",
+    drop0trailing = !num_zero,
+    big.mark = num_mark_big,
+    decimal.mark = num_mark_dec
+  )
+  # no signed zero: -0.0001 with digits = 2 must print "0.00"/"0", not "-0"
+  dec <- gsub("(\\W)", "\\\\\\1", num_mark_dec)
+  neg_zero <- grepl(paste0("^-0(", dec, "0*)?$"), out)
+  out[neg_zero] <- sub("-", "", out[neg_zero], fixed = TRUE)
+  return(out)
 }
 
 format_scientific <- function(vec, digits, num_zero, num_mark_big, num_mark_dec) {
@@ -182,19 +221,7 @@ format_non_integer_numeric <- function(
       num_mark_dec = num_mark_dec
     ))
   } else if (num_fmt == "decimal") {
-    out <- formatC(
-      vec,
-      digits = digits,
-      format = "f",
-      drop0trailing = !num_zero,
-      big.mark = num_mark_big,
-      decimal.mark = num_mark_dec
-    )
-    # no signed zero: -0.0001 with digits = 2 must print "0.00"/"0", not "-0"
-    dec <- gsub("(\\W)", "\\\\\\1", num_mark_dec)
-    neg_zero <- grepl(paste0("^-0(", dec, "0*)?$"), out)
-    out[neg_zero] <- sub("-", "", out[neg_zero], fixed = TRUE)
-    return(out)
+    return(format_decimal(vec, digits, num_zero, num_mark_big, num_mark_dec))
   } else if (num_fmt == "scientific") {
     return(format_scientific(
       vec,

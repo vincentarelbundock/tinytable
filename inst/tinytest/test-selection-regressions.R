@@ -132,3 +132,23 @@ expect_identical(
   format_vector(c("x", NA_character_), replace = FALSE, output = "markdown"),
   c("x", NA_character_)
 )
+
+# #719. Formatting uses sorted unique rows, while callbacks receive typed
+# values in selection order, including repeated rows and columns.
+seen <- new.env()
+tab <- tt(data.frame(a = c(2L, 2L, 3L), b = 4:6)) |>
+  group_tt(i = list(Section = 1)) |>
+  format_tt(i = c(4, 2, 4), j = 1, fn = function(x) {
+    seen$formatted <- x
+    paste0("x", x)
+  }) |>
+  style_tt(i = c(4, 2, 4), j = c(2, 1, 2), bold = function(x) {
+    seen$styled <- c(seen$styled, list(x))
+    x > 2
+  }) |>
+  style_tt(j = 1, rowspan = "auto", italic = function(x) x == 2)
+built <- build_tt(tab, "html")
+expect_identical(seen$formatted, c(2L, 3L))
+expect_identical(seen$styled, list(rep(c(6L, 4L, 6L), 2), c(3L, 2L, 3L)))
+expect_equal(unname(built@style$i[which(built@style$rowspan == 2)]), 2)
+expect_equal(unname(built@style$i[which(built@style$italic)]), 2:3)

@@ -12,8 +12,9 @@
 #' @param i Numeric vector or string.
 #'   - Numeric vector: Row indices where the styling should be applied. Can be a single value or a vector.
 #'   - String: Table components to format "caption", "colnames", "groupi" (row group labels), "~groupi" (non-group rows), "groupj" (column group labels), "notes".
-#'   - If both the `i` and `j` are omitted (default: NULL), formatting is applied to all table elements, including caption, notes, and group labels.
+#'   - If both `i` and `j` are omitted, formatting applies to all table elements, including caption, notes, and group labels, except that `fn` applies only to body cells.
 #' @param digits Number of significant digits or decimal places, depending on the `num_fmt` argument.
+#'   In both significant digit formats, `digits = 0` rounds to zero decimal places.
 #'   - `num_fmt = "significant"` (default): `digits` is the minimum number of significant digits. Formatting is applied column-wise, so the smallest value in the column determines the decimal representation for the whole column.
 #'   - `num_fmt = "significant_cell"`: same as `"significant"`, but formatting is applied cell-by-cell. Each cell displays exactly `digits` significant figures, regardless of other values in the column.
 #'   - `num_fmt = "decimal"`: `digits` is the number of decimal places (digits after the decimal point) for all values.
@@ -22,6 +23,9 @@
 #'     The exponent is a multiple of three, so with `digits = 2`, `12000` prints
 #'     as `12e+03` by default or `12.00e+03` with `num_zero = TRUE`.
 #' @param num_fmt The format for numeric values; one of 'significant', 'significant_cell', 'decimal', 'scientific', or 'engineering'. See the `digits` argument for details on how each format interprets the `digits` value.
+#'   To preserve precision, `bit64::integer64` values with magnitude above
+#'   \eqn{2^{53}} always display as full integers, even with scientific or
+#'   engineering notation or `num_suffix = TRUE`.
 #' @param num_zero Logical. Set to `TRUE` to keep trailing zeros in `"decimal"` and
 #'   `"engineering"` formats. The default is `FALSE`.
 #' @param num_zero_leading Logical. When `digits` is set, use `FALSE` to display
@@ -48,6 +52,7 @@
 #' - If `i` and `j` are both `NULL`, escape all cells, column names, caption, notes, and spanning labels created by `group_tt()`.
 #' @param markdown Logical; if TRUE, render markdown syntax in cells. Ex: `_italicized text_` is properly italicized in HTML and LaTeX.
 #' @param fn Function for custom formatting. Accepts a vector and returns a character vector of the same length.
+#'   By default, `fn` applies only to body cells. Use `i` to target other components explicitly, e.g., `i = "colnames"` or `i = "caption"`.
 #' @param quarto Logical. Enable Quarto data processing and wrap cell content in a `data-qmd` span (HTML) or `\QuartoMarkdownBase64{}` macro (LaTeX). Do not combine with `markdown=TRUE`: Quarto hands the cell content to Pandoc, which renders the markdown itself, so pre-rendering it in `tinytable` feeds HTML back to Pandoc and inserts spurious line breaks. See warnings in the Global Options section below.
 #' @param sprintf Pattern passed to `sprintf()`. Numeric conversions such as `"%.3f"` use the original numbers. String conversions such as `"[%s]"` wrap the current formatted values.
 #' @param linebreak NULL or a single string. If it is a string, replaces that string with appropriate line break sequences depending on the output format (HTML: `<br>`, LaTeX: `\\\\`, Typst: `\\ `). Markdown output is excluded from line break replacement.
@@ -366,12 +371,13 @@ format_tt_lazy <- function(
   # Custom functions overwrite all the other formatting, but is before markdown
   # before escaping
   if (is.function(fn)) {
+    body_only <- identical(components, "all")
     x <- apply_format(
       x = x,
-      i = i,
+      i = if (body_only && inherits(x, "tinytable")) x@index_body else i,
       j = j,
       format_fn = format_vector_custom,
-      components = components,
+      components = if (body_only) "cells" else components,
       fn = fn
     )
   }

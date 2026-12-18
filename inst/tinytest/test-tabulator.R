@@ -23,6 +23,39 @@ out <- tt(data.frame(mean_age = 42), colnames = toupper) |> save_tt("html")
 expect_true(grepl('"title":"MEAN_AGE","field":"mean_age"', out, fixed = TRUE))
 expect_true(grepl('"mean_age":42', out, fixed = TRUE))
 
+# #730: display labels never identify data, formatting, alignment, or search types.
+duplicates <- data.frame(est = 1.25, est = 2.75, flag = TRUE, check.names = FALSE)
+for (labels in list(names(duplicates), rep("", 3), rep("Estimate", 3))) {
+  out <- tt(duplicates, colnames = function(x) labels) |>
+    format_tt(j = 2, digits = 4) |>
+    style_tt(j = 2, align = "r") |>
+    theme_html(engine = "tabulator", tabulator_search = "column") |>
+    save_tt("html")
+  expect_true(grepl('"est":1.25,"est_1":2.75', out, fixed = TRUE))
+  expect_true(grepl('"field":"est".*"precision":2,.*"field":"est_1".*"precision":4,.*"hozAlign":"right"', out))
+  expect_true(grepl('"field":"est_1".*"headerFilter":"number".*"field":"flag".*"headerFilter":"tickCross"', out))
+  expect_equal(length(gregexpr('"field":', out, fixed = TRUE)[[1]]), 3L)
+  expect_equal(length(gregexpr('"hozAlign":', out, fixed = TRUE)[[1]]), 1L)
+}
+
+empty <- data.frame(a = "x", column = "y", check.names = FALSE)
+names(empty)[1] <- ""
+out <- tt(empty) |> save_tt("html")
+expect_true(grepl('"column":"x","column_1":"y"', out, fixed = TRUE))
+expect_true(grepl('"title":"","field":"column"', out, fixed = TRUE))
+
+# Hidden plot ranks share the field namespace with user data.
+plots <- data.frame(`Trend Line` = "", rank_Trend_Line = 42, check.names = FALSE)
+for (kind in c("line", "density", "histogram")) {
+  values <- if (kind == "line") data.frame(x = 1:3, y = c(1, 3, 2)) else 1:10
+  out <- tt(plots, colnames = toupper) |>
+    plot_tt(j = 1, fun = kind, data = list(values)) |>
+    save_tt("html")
+  expect_true(grepl('"Trend_Line":[', out, fixed = TRUE))
+  expect_true(grepl('"rank_Trend_Line":42,"rank_Trend_Line_1":', out, fixed = TRUE))
+  expect_true(grepl('"rankField":"rank_Trend_Line_1"', out, fixed = TRUE))
+}
+
 # Data with multiple types
 dat <- data.frame(
   city = c("Montréal", "Toronto", "Vancouver"),

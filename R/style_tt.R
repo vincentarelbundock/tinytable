@@ -206,20 +206,29 @@ style_tt_lazy <- function(
   # this must be handled here rather than theme_html() because it is a cell-level issue
   html_css <- ...get("html_css")
 
+  # Keep callbacks out of the literal settings, which may also target headers,
+  # group labels, and entire columns.
+  recycled_props <- list(
+    color = color,
+    background = background,
+    fontsize = fontsize,
+    bold = bold,
+    italic = italic,
+    monospace = monospace,
+    smallcap = smallcap,
+    underline = underline,
+    strikeout = strikeout
+  )
+  callbacks <- Filter(is.function, recycled_props)
+  if (length(callbacks)) recycled_props[names(callbacks)] <- list(NULL)
+
   # Handle special cases first (before validation)
   if (isTRUE(i %in% c("notes", "caption"))) {
-    return(apply_notes_caption_styling(
-      out,
-      i,
-      color,
-      fontsize,
-      bold,
-      italic,
-      monospace,
-      smallcap,
-      strikeout,
-      underline
-    ))
+    if (length(callbacks) && all(vapply(recycled_props, is.null, logical(1)))) {
+      return(out)
+    }
+    recycled_props$background <- NULL
+    return(do.call(apply_notes_caption_styling, c(list(x = out, i = i), recycled_props)))
   }
 
   # Validate inputs (after special cases)
@@ -227,15 +236,7 @@ style_tt_lazy <- function(
     x = out,
     i = i,
     j = j,
-    bold = bold,
-    italic = italic,
-    monospace = monospace,
-    smallcap = smallcap,
-    underline = underline,
-    strikeout = strikeout,
-    color = color,
-    background = background,
-    fontsize = fontsize,
+    recycled_props = recycled_props,
     align = align,
     alignv = alignv,
     colspan = colspan,
@@ -271,6 +272,9 @@ style_tt_lazy <- function(
 
   sanity_align(align, i)
 
+  auto_rowspan <- identical(rowspan, "auto")
+  if (auto_rowspan) rowspan <- NULL
+
   # Process inputs and create settings.
   # Logical-matrix `i` dimensions were validated in assert_style_tt().
   if (is.matrix(i) && is.logical(i)) {
@@ -285,7 +289,11 @@ style_tt_lazy <- function(
     # the settings rows. STYLE_PROPS is the canonical property vector defined
     # in style_maps.R; align, alignv, and html_css need special handling below.
     for (prop in setdiff(STYLE_PROPS, c("align", "alignv", "html_css"))) {
-      value <- get(prop, inherits = FALSE)
+      value <- if (prop %in% names(recycled_props)) {
+        recycled_props[[prop]]
+      } else {
+        get(prop, inherits = FALSE)
+      }
       settings[[prop]] <- if (is.null(value)) NA else as.vector(value)
     }
     settings[["alignv"]] <- if (is.null(alignv)) NA else alignv
@@ -369,6 +377,14 @@ style_tt_lazy <- function(
     }
   }
 
+  if (auto_rowspan && nrow(settings)) {
+    settings <- append_auto_rowspans(x, selection, settings)
+  }
+
+  if (length(callbacks) && nrow(settings)) {
+    settings <- append_style_callbacks(x, settings, selection, callbacks)
+  }
+
   # sort column: important for bind
   cols <- unique(c("i", "j", sort(colnames(settings))))
   settings <- settings[, cols, drop = FALSE]
@@ -389,17 +405,9 @@ style_tt_lazy <- function(
 
 assert_style_tt <- function(
   x,
+  recycled_props,
   i,
   j,
-  bold,
-  italic,
-  monospace,
-  smallcap,
-  underline,
-  strikeout,
-  color,
-  background,
-  fontsize,
   align,
   alignv,
   colspan,
@@ -426,17 +434,14 @@ assert_style_tt <- function(
   }
 
   assert_integerish(colspan, len = 1, lower = 2, null.ok = TRUE)
-  assert_integerish(rowspan, len = 1, lower = 2, null.ok = TRUE)
+  if (identical(rowspan, "auto")) {
+    if (!is.null(colspan)) {
+      stop('Cannot combine `rowspan = "auto"` and `colspan`.', call. = FALSE)
+    }
+  } else {
+    assert_integerish(rowspan, len = 1, lower = 2, null.ok = TRUE)
+  }
   assert_numeric(indent, len = 1, lower = 0, null.ok = TRUE)
-  assert_character(background, null.ok = TRUE)
-  assert_character(color, null.ok = TRUE)
-  assert_numeric(fontsize, null.ok = TRUE)
-  assert_logical(bold, null.ok = TRUE)
-  assert_logical(italic, null.ok = TRUE)
-  assert_logical(monospace, null.ok = TRUE)
-  assert_logical(smallcap, null.ok = TRUE)
-  assert_logical(underline, null.ok = TRUE)
-  assert_logical(strikeout, null.ok = TRUE)
   assert_string(line, null.ok = TRUE)
   assert_string(line_color, null.ok = TRUE) # default determined by output format
   assert_numeric(line_width, len = 1, lower = 0, null.ok = FALSE) # 0.1 default
@@ -495,19 +500,9 @@ assert_style_tt <- function(
     len <- c(1, length(ival) * length(jval))
   }
 
-  recycled_props <- list(
-    color = color,
-    background = background,
-    fontsize = fontsize,
-    bold = bold,
-    italic = italic,
-    monospace = monospace,
-    smallcap = smallcap,
-    underline = underline,
-    strikeout = strikeout
-  )
   for (nm in names(recycled_props)) {
-    assert_length(recycled_props[[nm]], len = len, null.ok = TRUE, name = nm)
+    value <- recycled_props[[nm]]
+    if (!is.null(value)) assert_style_vector(value, nm, len)
   }
   selection
 }
@@ -521,6 +516,15 @@ assert_style_tt <- function(
 #' This function applies styling to a table created by `tt()`. It allows customization of text style (bold, italic, monospace), text and background colors, font size, cell width, text alignment, column span, and indentation. The function also supports passing native instructions to LaTeX (tabularray) and HTML (bootstrap) formats.
 #'
 #' Vector values for style arguments (e.g., `color`, `background`, `fontsize`) are recycled over the selected cells in the order specified by the user in `i` and `j`, with `i` varying fastest. For example, `style_tt(x, j = c(3, 1), background = c("red", "blue"))` colors column 3 red and column 1 blue. When `i` is a logical matrix, values are recycled over the `TRUE` cells in column-major order.
+#'
+#' The vectorized arguments `bold`, `italic`, `monospace`, `smallcap`,
+#' `underline`, `strikeout`, `color`, `background`, and `fontsize` also accept
+#' functions. At render time each function receives the original, unformatted
+#' values of the selected body rows in selection order, once per selected
+#' column. Headers, group labels, captions, notes, and empty selections are
+#' skipped. Return one style value or one per selected value. Use `NA` to
+#' preserve an existing style. For example, `style_tt(x, j = "p", bold = function(p) p < .05)`
+#' tests the original values even after rounding with `format_tt()`.
 #'
 #' @param x A table object created by `tt()`.
 #' @param i Numeric vector, logical matrix, string, or unquoted expression.
@@ -549,7 +553,11 @@ assert_style_tt <- function(
 #' @param align A single character or a string with a number of characters equal to the number of columns in `j`. Valid characters include 'c' (center), 'l' (left), 'r' (right), 'd' (decimal). Decimal alignment is only available in LaTeX via the `siunitx` package. The width of columns is determined by the maximum number of digits to the left and to the right in all cells specified by `i` and `j`.
 #' @param alignv A single character specifying vertical alignment. Valid characters include 't' (top), 'm' (middle), 'b' (bottom).
 #' @param colspan Number of columns a cell should span. `i` and `j` must be of length 1.
-#' @param rowspan Number of rows a cell should span. `i` and `j` must be of length 1.
+#' @param rowspan Number of rows a cell should span, or `"auto"` to merge
+#'   consecutive identical non-missing values in each selected column.
+#'   Comparisons use the original data in table order. Group headings and gaps
+#'   in the selection break a run. Automatic spans cannot be combined with
+#'   `colspan` in the same call.
 #' @param indent Text indentation in em units. Positive values only.
 #' @param line String determines if lines (rules or borders) should be drawn around the cell, row, or column. See `line_type` to draw dashed or dotted lines.
 #' + "t": top

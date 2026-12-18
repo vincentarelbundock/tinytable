@@ -2,6 +2,12 @@
 
 ## Development
 
+* `style_tt()` accepts functions for vectorized styles such as `bold`, `color`, and `background`. Each function receives the selected original values once per column (#705, #719).
+* `style_tt(rowspan = "auto")` merges adjacent equal values within selected columns. Missing values, row groups, and gaps in the selection break runs (#708).
+* When both selectors are omitted, `format_tt(fn = ...)` now applies the function only to body cells. Use an explicit selector such as `i = "colnames"` to format other components (#721).
+* In both significant digit modes, `digits = 0` now rounds to whole numbers (#722). Numeric formatting preserves `bit64::integer64` values and displays integers above 2^53 in magnitude in full (#732).
+* LaTeX decimal alignment respects comma decimal and grouping marks (#726). Tabulator handles duplicate and empty column names and sorts plot columns with special characters in their names (#730).
+
 * Standard HTML tables now include cell styles and merged cells directly in the markup and display without JavaScript. Table generation is faster across HTML, Markdown, LaTeX, Typst and Word. Repeated styling calls and sparse Typst tables use fewer resources (#719).
 * Unquoted column selectors follow original data names after relabeling (#727). Styling with a vector of labels includes duplicate matches in selection order (#729). Single-column logical masks retain their dimensions.
 * Numeric `sprintf` patterns use the original numbers (#725). Markdown `format_vector()` returns one value per input without layout padding (#735).

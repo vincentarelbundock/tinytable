@@ -48,7 +48,7 @@ tabulator_apply_styles <- function(x) {
   for (idx in seq_len(nrow(x@style))) {
     orig_style <- x@style[idx, ]
     if (tabulator_is_column_alignment(orig_style)) {
-      x <- tabulator_apply_column_alignment(x, orig_style)
+      x <- tabulator_apply_column_alignment(x, orig_style, field_names)
     }
   }
 
@@ -263,11 +263,11 @@ tabulator_is_column_alignment <- function(style_row) {
 #' Apply column-wide alignment
 #' @keywords internal
 #' @noRd
-tabulator_apply_column_alignment <- function(x, style_row) {
+tabulator_apply_column_alignment <- function(x, style_row, field_names) {
   j_indices <- style_row$j[[1]]
 
   for (j in j_indices) {
-    col_name <- x@names[j]
+    col_name <- field_names[j]
 
     # Initialize column styling if needed
     if (is.null(x@tabulator_column_styles)) {

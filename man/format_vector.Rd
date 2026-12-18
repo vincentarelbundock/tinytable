@@ -33,6 +33,7 @@ format_vector(
 \item{output}{Output format. One of "html", "latex", "typst", "docx", "markdown", etc.}
 
 \item{digits}{Number of significant digits or decimal places, depending on the \code{num_fmt} argument.
+In both significant digit formats, \code{digits = 0} rounds to zero decimal places.
 \itemize{
 \item \code{num_fmt = "significant"} (default): \code{digits} is the minimum number of significant digits. Formatting is applied column-wise, so the smallest value in the column determines the decimal representation for the whole column.
 \item \code{num_fmt = "significant_cell"}: same as \code{"significant"}, but formatting is applied cell-by-cell. Each cell displays exactly \code{digits} significant figures, regardless of other values in the column.
@@ -43,7 +44,10 @@ The exponent is a multiple of three, so with \code{digits = 2}, \code{12000} pri
 as \code{12e+03} by default or \code{12.00e+03} with \code{num_zero = TRUE}.
 }}
 
-\item{num_fmt}{The format for numeric values; one of 'significant', 'significant_cell', 'decimal', 'scientific', or 'engineering'. See the \code{digits} argument for details on how each format interprets the \code{digits} value.}
+\item{num_fmt}{The format for numeric values; one of 'significant', 'significant_cell', 'decimal', 'scientific', or 'engineering'. See the \code{digits} argument for details on how each format interprets the \code{digits} value.
+To preserve precision, \code{bit64::integer64} values with magnitude above
+\eqn{2^{53}} always display as full integers, even with scientific or
+engineering notation or \code{num_suffix = TRUE}.}
 
 \item{num_zero}{Logical. Set to \code{TRUE} to keep trailing zeros in \code{"decimal"} and
 \code{"engineering"} formats. The default is \code{FALSE}.}
@@ -82,7 +86,8 @@ as \code{12e+03} by default or \code{12.00e+03} with \code{num_zero = TRUE}.
 
 \item{quarto}{Logical. Enable Quarto data processing and wrap cell content in a \code{data-qmd} span (HTML) or \verb{\\QuartoMarkdownBase64\{\}} macro (LaTeX). Do not combine with \code{markdown=TRUE}: Quarto hands the cell content to Pandoc, which renders the markdown itself, so pre-rendering it in \code{tinytable} feeds HTML back to Pandoc and inserts spurious line breaks. See warnings in the Global Options section below.}
 
-\item{fn}{Function for custom formatting. Accepts a vector and returns a character vector of the same length.}
+\item{fn}{Function for custom formatting. Accepts a vector and returns a character vector of the same length.
+By default, \code{fn} applies only to body cells. Use \code{i} to target other components explicitly, e.g., \code{i = "colnames"} or \code{i = "caption"}.}
 
 \item{sprintf}{Pattern passed to \code{sprintf()}. Numeric conversions such as \code{"\%.3f"} use the original numbers. String conversions such as \code{"[\%s]"} wrap the current formatted values.}
 
