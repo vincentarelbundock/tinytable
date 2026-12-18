@@ -44,10 +44,10 @@ tt_plot(
 \arguments{
 \item{x}{A tinytable object.}
 
-\item{i}{Integer vector, the row indices where images are to be inserted. If \code{NULL},
+\item{i}{Row indices or a function such as \code{complete.cases} that selects rows as in \code{style_tt()}. If \code{NULL},
 images will be inserted in all rows.}
 
-\item{j}{Column indices, unquoted data names, or quoted display labels as in \code{style_tt()}. If \code{NULL},
+\item{j}{Column indices, unquoted data names, quoted display labels, or a function such as \code{is.numeric} as in \code{style_tt()}. If \code{NULL},
 images will be inserted in all columns.}
 
 \item{fun}{String or function to generate inline plots.

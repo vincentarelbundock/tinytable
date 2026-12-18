@@ -64,20 +64,22 @@ tt_style(
 \arguments{
 \item{x}{A table object created by \code{tt()}.}
 
-\item{i}{Numeric vector, logical matrix, string, or unquoted expression.
+\item{i}{Numeric vector, logical matrix, string, unquoted expression, or function.
 \itemize{
 \item Numeric vector: Row indices where the styling should be applied. Can be a single value or a vector.
 \item Logical matrix: A matrix with the same number of rows and columns as \code{x}. \code{i=0} is the header, and negative values are higher level headers. Row indices refer to rows \emph{after} the insertion of row labels by \code{group_tt()}, when applicable.
 \item String: Table components "caption", "colnames", "groupi" (row group labels), "~groupi" (non-group rows), "groupj" (column group labels), "notes".
 \item Unquoted expression: When supplying an unquoted expression, it is first evaluated in the calling environment, then in the data frame passed to \code{tt()}.
+\item A function such as \code{complete.cases} receives the original data frame and returns one logical value per row. Only \code{TRUE} selects a row. Group headings are excluded. If the function name is also a column name, qualify it, e.g., \code{stats::complete.cases}.
 }}
 
-\item{j}{Column indices where the styling should be applied. Can be:
+\item{j}{Column selectors can be:
 \itemize{
 \item Integer vectors indicating column positions.
 \item Character vector of exact display labels. Each label selects all matching columns.
 \item A single string specifying a Perl-style regular expression matched against display labels.
-\item Unquoted names such as \code{mpg} or \code{c(mpg, cyl)} refer to original data columns even when their display labels change. Objects in the calling environment take precedence.
+\item Unquoted names such as \code{mpg} or \code{c(mpg, cyl)} refer to original data columns even when their display labels change. Non-function objects in the calling environment take precedence.
+\item A function such as \code{is.numeric} receives each original column once and must return one non-missing logical value. A bare name that matches both a function and a source column selects the column. Use \code{base::is.numeric} to select numeric columns in that case.
 }}
 
 \item{bold}{Logical; if \code{TRUE}, text is styled in bold.}

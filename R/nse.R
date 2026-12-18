@@ -1,9 +1,15 @@
-nse_i_j <- function(x, i_expr, j_expr, pf) {
+nse_i_j <- function(x, i_expr, j_expr, pf, predicates = TRUE) {
   if (!inherits(x, "tinytable")) {
     # `pf` is the frame of the user's call (e.g., format_tt() on a plain data
     # frame). Evaluating in parent.frame() here would look up variables in
     # nse_i_j()'s caller instead, where user-defined objects do not exist.
-    return(list(i = eval(i_expr, pf), j = eval(j_expr, pf)))
+    i <- eval(i_expr, pf)
+    j <- eval(j_expr, pf)
+    if (is.data.frame(x)) {
+      if (is.function(i)) i <- which(predicate_rows(i, x, i_expr))
+      if (is.function(j)) j <- predicate_columns(j, x, j_expr)
+    }
+    return(list(i = i, j = j))
   }
 
   # Build a data mask only for predicates the caller could not resolve.
@@ -19,6 +25,9 @@ nse_i_j <- function(x, i_expr, j_expr, pf) {
     eval(i_expr, values[names(values) != ""], enclos = pf)
   })
 
+  if (predicates && is.function(i)) {
+    i <- predicate_rows(i, x@data, i_expr)
+  }
   if (is.logical(i) && !is.matrix(i) && length(i) == nrow(x@data_body)) {
     i <- which(i)
     # A logical predicate is evaluated against the data rows of @data_body,
@@ -35,8 +44,13 @@ nse_i_j <- function(x, i_expr, j_expr, pf) {
 
   # Bare symbols refer to source columns, even after display labels change.
   # Quoted selectors are resolved against the labels in sanitize_j().
-  if (is.null(j) && !is.null(j_expr)) {
-    syms <- if (is.call(j_expr) && identical(j_expr[[1L]], as.name("c"))) {
+  if (predicates && is.function(j)) {
+    j <- predicate_columns(j, x@data, j_expr)
+  }
+  # c(mean, sum) evaluates to a list of functions if both names exist.
+  combine <- is.call(j_expr) && identical(j_expr[[1L]], as.name("c"))
+  if (!is.null(j_expr) && (is.null(j) || (predicates && combine && is.list(j)))) {
+    syms <- if (combine) {
       as.list(j_expr[-1L])
     } else {
       list(j_expr)
@@ -46,7 +60,7 @@ nse_i_j <- function(x, i_expr, j_expr, pf) {
       is.symbol(s) && as.character(s) %in% data_names
     }, logical(1)))) {
       j <- column_positions(vapply(syms, as.character, character(1)), data_names)
-    } else {
+    } else if (is.null(j)) {
       j <- eval(j_expr, pf)
     }
   }
@@ -54,6 +68,32 @@ nse_i_j <- function(x, i_expr, j_expr, pf) {
   return(list(i = i, j = j))
 }
 
+
+# Row predicates follow existing logical NSE semantics: NA rows are skipped.
+predicate_rows <- function(fn, data, expr) {
+  if (is.symbol(expr) && as.character(expr) %in% names(data)) {
+    stop("Ambiguous `i` function and column name. Qualify or wrap the function.", call. = FALSE)
+  }
+  keep <- fn(data)
+  if (!is.logical(keep) || !is.null(dim(keep)) || length(keep) != nrow(data)) {
+    stop("An `i` function must return one logical value per row.", call. = FALSE)
+  }
+  keep
+}
+
+predicate_columns <- function(fn, data, expr) {
+  # Qualify a same-named function (e.g. base::is.numeric) to disambiguate.
+  if (is.symbol(expr) && as.character(expr) %in% names(data)) {
+    return(column_positions(as.character(expr), names(data)))
+  }
+  which(vapply(data, function(column) {
+    keep <- fn(column)
+    if (!is.logical(keep) || !is.null(dim(keep)) || length(keep) != 1L || is.na(keep)) {
+      stop("A `j` function must return one non-missing logical value per column.", call. = FALSE)
+    }
+    keep
+  }, logical(1), USE.NAMES = FALSE))
+}
 
 # Remap row indices produced by an NSE predicate in nse_i_j() from data-row
 # coordinates (rows of the pre-group @data_body) to final-table coordinates,

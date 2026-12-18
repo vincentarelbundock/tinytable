@@ -9,8 +9,9 @@
 #' Chain multiple calls when you need finer control (e.g., `format_tt(escape = TRUE) |> format_tt(linebreak = "<br>")`), keeping in mind that the second call will see the already-escaped text.
 #'
 #' @param x A data frame or a vector to be formatted.
-#' @param i Numeric vector or string.
-#'   - Numeric vector: Row indices where the styling should be applied. Can be a single value or a vector.
+#' @param i Numeric vector, string, or function.
+#'   - A function such as `complete.cases` receives the original data frame and returns one logical value per row. Only `TRUE` selects a row. Group headings are excluded. If the function name is also a column name, qualify it, e.g., `stats::complete.cases`.
+#'   - Numeric vector: Row indices to format.
 #'   - String: Table components to format "caption", "colnames", "groupi" (row group labels), "~groupi" (non-group rows), "groupj" (column group labels), "notes".
 #'   - If both `i` and `j` are omitted, formatting applies to all table elements, including caption, notes, and group labels, except that `fn` applies only to body cells.
 #' @param digits Number of significant digits or decimal places, depending on the `num_fmt` argument.

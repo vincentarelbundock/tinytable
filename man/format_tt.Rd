@@ -60,19 +60,21 @@ tt_format(
 \arguments{
 \item{x}{A data frame or a vector to be formatted.}
 
-\item{i}{Numeric vector or string.
+\item{i}{Numeric vector, string, or function.
 \itemize{
-\item Numeric vector: Row indices where the styling should be applied. Can be a single value or a vector.
+\item A function such as \code{complete.cases} receives the original data frame and returns one logical value per row. Only \code{TRUE} selects a row. Group headings are excluded. If the function name is also a column name, qualify it, e.g., \code{stats::complete.cases}.
+\item Numeric vector: Row indices to format.
 \item String: Table components to format "caption", "colnames", "groupi" (row group labels), "~groupi" (non-group rows), "groupj" (column group labels), "notes".
 \item If both \code{i} and \code{j} are omitted, formatting applies to all table elements, including caption, notes, and group labels, except that \code{fn} applies only to body cells.
 }}
 
-\item{j}{Column indices where the styling should be applied. Can be:
+\item{j}{Column selectors can be:
 \itemize{
 \item Integer vectors indicating column positions.
 \item Character vector of exact display labels. Each label selects all matching columns.
 \item A single string specifying a Perl-style regular expression matched against display labels.
-\item Unquoted names such as \code{mpg} or \code{c(mpg, cyl)} refer to original data columns even when their display labels change. Objects in the calling environment take precedence.
+\item Unquoted names such as \code{mpg} or \code{c(mpg, cyl)} refer to original data columns even when their display labels change. Non-function objects in the calling environment take precedence.
+\item A function such as \code{is.numeric} receives each original column once and must return one non-missing logical value. A bare name that matches both a function and a source column selects the column. Use \code{base::is.numeric} to select numeric columns in that case.
 }}
 
 \item{digits}{Number of significant digits or decimal places, depending on the \code{num_fmt} argument.
