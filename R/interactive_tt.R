@@ -225,12 +225,17 @@ interactive_config <- function(x) {
     }
     if (!is.na(col$filter)) {
       col$missing <- interactive_array(which(is.na(v)))
-      # A thousands separator can look like a decimal point (1.234).
-      # Compare only ambiguous labels, preserving ordinary rounded values.
-      if (!opt$raw[j] && col$type == "range" && col$filter %in% c("auto", "range")) {
-        shown <- trimws(x@data_body[[j]][x@index_body])
-        dots <- which(!is.na(v) & grepl("^[+-]?[0-9]{1,3}[.][0-9]{3}$", shown))
-        if (length(dots) && any(abs(as.numeric(shown[dots]) - v[dots]) > 0.0005 + 1e-10)) {
+      if (!opt$raw[j] && col$type %in% c("range", "integer64") &&
+          col$filter %in% c("auto", "range")) {
+        # Custom formatters can change units. Only infer grouping when
+        # removing the separator recovers the original integer exactly.
+        grouped <- isTRUE(opt$grouped[j])
+        if (!grouped && col$type == "range") {
+          shown <- trimws(x@data_body[[j]][x@index_body])
+          dots <- which(!is.na(v) & grepl("^[+-]?[1-9][0-9]{0,2}[.][0-9]{3}$", shown))
+          grouped <- any(as.numeric(sub(".", "", shown[dots], fixed = TRUE)) == v[dots])
+        }
+        if (grouped) {
           if (col$filter == "range") {
             stop("Ambiguous decimal or grouping mark in column ", j,
                  ". Use a text filter or select this column with `raw`.", call. = FALSE)

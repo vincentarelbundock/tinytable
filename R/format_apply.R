@@ -196,6 +196,13 @@ apply_format <- function(
       if (is.character(result$values) && is.object(out[[col]])) {
         out[[col]] <- as.character(out[[col]])
       }
+      # Preserve grouping information while the numeric formatter and its
+      # selected cells are known. Only interactive HTML needs this hint.
+      if (identical(format_fn, format_vector_numeric) && inherits(x, "tinytable") &&
+          length(x@html_interactive) && identical(list(...)$num_mark_big, ".") &&
+          any(grepl(".", result$values, fixed = TRUE))) {
+        x@html_interactive$grouped[col] <- TRUE
+      }
       out[result$idx, col] <- result$values
     }
 

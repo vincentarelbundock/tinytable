@@ -882,7 +882,10 @@
       }
     }
     initialWidths = headers.map(h => h.getBoundingClientRect().width);
-    if (lazy) body.replaceChildren();
+    if (lazy) {
+      body.replaceChildren();
+      table.classList.add("tt-measured");
+    }
     headers.forEach(h => { h.style.boxSizing = "border-box"; });
   }
   layout();

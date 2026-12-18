@@ -136,6 +136,16 @@ pop <- tt(data.frame(pop = c(999, 1234, 56789, 250))) |>
 expect_true(grepl('"filter":"text"', save_tt(interactive_tt(pop, filter = TRUE), "html"), fixed = TRUE))
 expect_error(save_tt(interactive_tt(pop, filter = list(pop = "range")), "html"), "Ambiguous")
 expect_true(grepl('"filter":"range"', save_tt(interactive_tt(pop, filter = list(pop = "range"), raw = TRUE), "html"), fixed = TRUE))
+# A custom change of units is valid at any display precision.
+for (precision in 2:4) {
+  scaled <- tt(data.frame(rate = c(.01234, .05678))) |>
+    format_tt(j = 1, fn = function(x) sprintf("%.*f", precision, x * 100)) |>
+    interactive_tt(filter = list(rate = "range"))
+  expect_true(grepl('"filter":"range"', save_tt(scaled, "html"), fixed = TRUE))
+}
+rounded <- tt(data.frame(pop = c(1234.2, 5678.9))) |>
+  format_tt(digits = 0, num_fmt = "decimal", num_mark_big = ".", num_mark_dec = ",")
+expect_error(save_tt(interactive_tt(rounded, filter = list(pop = "range")), "html"), "Ambiguous")
 lists <- data.frame(id = 1:2, values = I(list(3:4, 1:2)))
 expect_true(grepl("tt-interactive", save_tt(interactive_tt(tt(lists)), "html")))
 

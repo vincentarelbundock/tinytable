@@ -33,6 +33,10 @@ def check_interactive(page, case, scripts):
         field("Search table").fill(">")
         click("Last page")
         assert label.inner_text() == "a > b"
+        # A shorter label in a wider font must wrap without shifting columns.
+        label.evaluate("cell => { cell.textContent = 'WWWWWWWWWW'; cell.style.fontSize = '2em' }")
+        assert abs(page.locator("table").bounding_box()["width"] - width) < 1
+        assert label.evaluate("cell => cell.scrollWidth <= cell.clientWidth + 1")
         return
 
     if case == "blocked":
