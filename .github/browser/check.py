@@ -18,6 +18,7 @@ cdn = "https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@"
 
 def check(page, case, mode):
     # Older documents load frozen paths. New ones must use the exact revision.
+    portable = case in ("portable", "bootstrap", "tabulator")
     legacy = case == "legacy"
     quarto = case in ("flatly", "darkly")
     prefix = "main/inst/" if legacy else f"{revision}/inst/assets/"
@@ -33,7 +34,7 @@ def check(page, case, mode):
         # Quarto Bootswatch themes import Lato. Use system fonts offline.
         if quarto and url.startswith("https://fonts.googleapis.com/css"):
             return route.fulfill(content_type="text/css", body="/* offline */")
-        if url in assets and case != "portable":
+        if url in assets and not portable:
             seen.add(url)
             return route.fulfill(path=assets[url])
         if url.startswith(site):
@@ -47,10 +48,18 @@ def check(page, case, mode):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(f"{site}{case}.html")
     assert not errors, errors
-    assert seen == (set() if case == "portable" else set(assets)), seen
+    assert seen == (set() if portable else set(assets)), seen
     assert page.evaluate('matchMedia("(prefers-color-scheme: dark)").matches') == (
         mode == "dark"
     )
+    if case == "tabulator":
+        rows = page.locator(".tabulator-row")
+        rows.first.wait_for(state="visible")
+        assert rows.count() == 2
+        assert rows.locator("svg").count() == 2
+        assert rows.first.locator(".tabulator-cell").last.inner_text() == "1/2/2025"
+        assert not errors, errors
+        return
     tables = page.locator("table.tinytable")
     assert tables.count() == (2 if quarto else 1)
     assert all(t.is_visible() for t in tables.all())
@@ -75,6 +84,14 @@ def check(page, case, mode):
     }""")
     assert rule[0] == "rgb(34, 85, 187)" and rule[1] > 0, rule
 
+    if case == "bootstrap":
+        assert page.evaluate("bootstrap.Tooltip.VERSION") == "5.3.8"
+        assert table.evaluate(
+            "e => getComputedStyle(e).getPropertyValue('--bs-table-bg')"
+        )
+        assert not errors, errors
+        return
+
     # A transparent table must follow the document, including after a theme switch.
     def check_color():
         host = page.locator("body").evaluate("e => getComputedStyle(e).color")
@@ -98,7 +115,15 @@ def check(page, case, mode):
 with sync_playwright() as pw:
     browser = getattr(pw, engine).launch(executable_path=os.getenv("BROWSER_PATH"))
     print(engine, browser.version)
-    for case in ("linked", "portable", "flatly", "darkly", "legacy"):
+    for case in (
+        "linked",
+        "portable",
+        "bootstrap",
+        "tabulator",
+        "flatly",
+        "darkly",
+        "legacy",
+    ):
         for mode in ("light", "dark"):
             print(case, mode, flush=True)
             page = browser.new_page(color_scheme=mode)

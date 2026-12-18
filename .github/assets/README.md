@@ -32,3 +32,24 @@ fetch main and repin to the published commit before releasing.
 The maintenance targets use Git, R, curl and shasum. The network check runs
 outside package tests. If the bundle gains a new file, add it to the list in
 `check.R` and exercise both delivery modes in `inst/tinytest/test-assets.R`.
+
+## Updating third-party dependencies
+
+Keep the npm versions in `R/html_dependencies.R` exact. Review the upstream
+licenses and update `inst/templates/html-dependencies.txt` and the checksums
+for each affected file. Check that the new scripts and styles can be inlined
+without fetching fonts or other files. Verify every download in a fresh
+R session from the repository root.
+
+```r
+pkgload::load_all()
+for (file in names(html_dependency_md5)) {
+  url <- html_dependency_url(file)
+  stopifnot(nzchar(html_dependency_text(file, url)))
+}
+```
+
+Run the [browser checks](../browser/README.md) before release. Update the
+expected versions in the tests alongside the pins. MathJax is linked
+separately in `inst/templates/html.html` because it loads additional files
+at runtime.

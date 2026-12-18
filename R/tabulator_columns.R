@@ -66,9 +66,7 @@ strptime_to_luxon <- function(fmt) {
 tabulator_tickcross_params <- function() {
     list(
         allowEmpty = TRUE,
-        allowTruthy = TRUE,
-        tickElement = "<i class='fa-solid fa-check'></i>",
-        crossElement = "<i class='fa-solid fa-xmark'></i>"
+        allowTruthy = TRUE
     )
 }
 

@@ -2,6 +2,8 @@
 
 ## Development
 
+* Standalone Bootstrap and Tabulator tables now embed their built-in dependencies with `portable = TRUE`. Downloads are cached for the R session, with a warning if a link is needed instead. Linked tables use exact library versions. Bootstrap loads once, and Tabulator uses its own SVG checkmarks and crosses instead of Font Awesome.
+
 * HTML tables now link to a fixed revision of tinytable’s CSS and JavaScript so future updates do not change previously published tables. With `portable = TRUE`, the built-in `"tinytable"` and `"dark"` stylesheets are embedded locally.
 * Styled tables in pkgdown reference examples now render as HTML automatically. Thanks to @friendly for Issue #624.
 * LaTeX and PDF output now includes all notes when a table has three or more unlabelled notes. Thanks to @retodomax for Issue #692.

@@ -48,10 +48,6 @@ setMethod(
       css_include <- sprintf('<link rel="stylesheet" href="%s">', css$content)
     } else {
       css_include <- paste0("<style>\n", css$content, "\n</style>")
-      if (isTRUE(x@html_portable) && identical(x@html_engine, "bootstrap")) {
-        bootstrap_css_link <- '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">'
-        css_include <- paste(bootstrap_css_link, css_include, sep = "\n")
-      }
     }
 
     out <- sub(
@@ -62,11 +58,6 @@ setMethod(
     )
 
     js_include <- html_asset_script(x@html_portable)
-    if (identical(x@html_engine, "bootstrap")) {
-      bootstrap_include <- '   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>'
-      js_include <- paste(js_include, bootstrap_include, sep = "\n")
-    }
-
     out <- sub(
       "$tinytable_JS_INCLUDE",
       js_include,
@@ -99,6 +90,17 @@ setMethod(
 
     if (isTRUE(getOption("knitr.in.progress"))) {
       out <- html_fragment(out)
+    } else {
+      bootstrap <- ""
+      if (identical(x@html_engine, "bootstrap")) {
+        bootstrap <- paste(
+          html_dependency_notice(x@html_portable),
+          html_dependency("bootstrap.min.css", x@html_portable),
+          html_dependency("bootstrap.bundle.min.js", x@html_portable),
+          sep = "\n"
+        )
+      }
+      out <- sub("$tinytable_BOOTSTRAP_CDN", bootstrap, out, fixed = TRUE)
     }
 
     x@table_string <- out
@@ -112,7 +114,6 @@ html_fragment <- function(out) {
   if (!grepl("<!-- preamble start -->", out, fixed = TRUE)) {
     return(out)
   }
-  out <- lines_drop(out, "jsdelivr.*bootstrap", unique = FALSE)
   out <- lines_drop_between(
     out,
     regex_start = "<!-- preamble start -->",

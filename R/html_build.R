@@ -14,6 +14,8 @@ setMethod(
       end <- "    <!-- tinytable mathjax end -->"
       template <- lines_drop_between(template, sta, end, fixed = TRUE)
       template <- strsplit(template, "\n")[[1]]
+    } else if (isTRUE(x@html_portable)) {
+      warning("MathJax requires network access even in portable HTML.", call. = FALSE)
     }
 
     quartoprocessing <- get_option(
@@ -28,16 +30,6 @@ setMethod(
         template,
         fixed = TRUE
       )
-    }
-
-    if (identical(x@html_engine, "bootstrap")) {
-      template <- sub(
-        "$tinytable_BOOTSTRAP_CDN",
-        '<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">',
-        template,
-        fixed = TRUE)
-    } else {
-      template <- sub("$tinytable_BOOTSTRAP_CDN", "", template, fixed = TRUE)
     }
 
     # caption
