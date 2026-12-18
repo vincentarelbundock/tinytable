@@ -87,7 +87,10 @@ format_vector(
 \item{num_zero_leading}{Logical. When \code{digits} is set, use \code{FALSE} to display
 fractions such as \code{0.35} and \code{-0.35} as \code{.35} and \code{-.35}. Values rounded to
 zero keep their leading zero. Scientific notation and the Tabulator HTML
-engine are unaffected.}
+engine are unaffected.
+In LaTeX, \code{style_tt(align = "d")} uses siunitx, which restores the leading
+zero by default. Add \code{print-zero-integer=false} to the format string in
+\code{options(tinytable_siunitx_table_format = ...)} to omit it even for zero.}
 }
 \value{
 A character vector with formatted values.

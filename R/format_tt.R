@@ -24,6 +24,9 @@
 #'   fractions such as `0.35` and `-0.35` as `.35` and `-.35`. Values rounded to
 #'   zero keep their leading zero. Scientific notation and the Tabulator HTML
 #'   engine are unaffected.
+#'   In LaTeX, `style_tt(align = "d")` uses siunitx, which restores the leading
+#'   zero by default. Add `print-zero-integer=false` to the format string in
+#'   `options(tinytable_siunitx_table_format = ...)` to omit it even for zero.
 #' @param num_mark_big Character to use as a thousands separator.
 #' @param num_mark_dec Decimal mark character. Default is the global option 'OutDec'.
 #' @param num_suffix Logical; if TRUE display short numbers with `digits` significant digits and K (thousands), M (millions), B (billions), or T (trillions) suffixes.
@@ -314,6 +317,7 @@ format_tt_lazy <- function(
     j = j,
     components = components_cells,
     format_fn = format_vector_numeric,
+    output_format = output_format,
     num_suffix = num_suffix,
     digits = digits,
     num_mark_big = num_mark_big,

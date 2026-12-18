@@ -9,6 +9,7 @@ format_vector_numeric <- function(
     num_zero,
     num_fmt,
     num_zero_leading = TRUE,
+    output_format = NULL,
     ...) {
   if (!is.numeric(vec) || is.null(digits)) {
     return(NULL)
@@ -54,6 +55,9 @@ format_vector_numeric <- function(
         startsWith(out, paste0("-0", num_mark_dec))
       drop <- fraction & grepl("[1-9]", out)
       out[drop] <- sub("^(-?)0", "\\1", out[drop])
+      if (identical(output_format, "typst")) {
+        out[drop] <- sub("^-", "\u2212", out[drop])
+      }
     }
   }
   return(out)

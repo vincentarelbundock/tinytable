@@ -53,3 +53,9 @@ tab <- tt(dat) |>
   save_tt("dataframe")
 expect_identical(tab[[1]], c("a", ".25", "0.99"))
 expect_identical(tab[[2]], c("b", "0.25", "0.75"))
+
+# Typst only converts a hyphen automatically when a digit follows it.
+out <- tt(data.frame(a = c(-0.35, -1.25))) |>
+  format_tt(digits = 2, num_fmt = "decimal", num_zero_leading = FALSE) |>
+  save_tt("typst")
+expect_true(grepl("[\u2212.35]", out, fixed = TRUE))
