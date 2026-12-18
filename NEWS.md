@@ -2,6 +2,8 @@
 
 ## Development
 
+* `format_tt()` and `format_vector()` gain `num_zero_leading = FALSE` to display fractions such as `-0.35` as `-.35` when `digits` is set. Issue #706.
+
 * Typst: `style_tt(alignv = )` now keeps cells left-aligned inside figures unless `align` specifies another horizontal alignment. Thanks to @elipousson for Issue #700.
 * Standalone Bootstrap and Tabulator tables now embed their built-in dependencies with `portable = TRUE`. Downloads are cached for the R session, with a warning if a link is needed instead. Linked tables use exact library versions. Bootstrap loads once, and Tabulator uses its own SVG checkmarks and crosses instead of Font Awesome.
 

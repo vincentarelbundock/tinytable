@@ -20,6 +20,13 @@
 #'   - `num_fmt = "scientific"`: `digits` is the number of decimal places in the mantissa of scientific notation (e.g., `digits = 2` gives `1.23e+04`).
 #' @param num_fmt The format for numeric values; one of 'significant', 'significant_cell', 'decimal', or 'scientific'. See the `digits` argument for details on how each format interprets the `digits` value.
 #' @param num_zero Logical; if TRUE, trailing zeros are kept in "decimal" format (but not in "significant" format).
+#' @param num_zero_leading Logical. When `digits` is set, use `FALSE` to display
+#'   fractions such as `0.35` and `-0.35` as `.35` and `-.35`. Values rounded to
+#'   zero keep their leading zero. Scientific notation and the Tabulator HTML
+#'   engine are unaffected.
+#'   In LaTeX, `style_tt(align = "d")` uses siunitx, which restores the leading
+#'   zero by default. Add `print-zero-integer=false` to the format string in
+#'   `options(tinytable_siunitx_table_format = ...)` to omit it even for zero.
 #' @param num_mark_big Character to use as a thousands separator.
 #' @param num_mark_dec Decimal mark character. Default is the global option 'OutDec'.
 #' @param num_suffix Logical; if TRUE display short numbers with `digits` significant digits and K (thousands), M (millions), B (billions), or T (trillions) suffixes.
@@ -125,13 +132,15 @@ format_tt <- function(
     fn = get_option("tinytable_format_fn", default = NULL),
     sprintf = get_option("tinytable_format_sprintf", default = NULL),
     linebreak = get_option("tinytable_format_linebreak", default = NULL),
-    output = get_option("tinytable_format_output", default = NULL)) {
+    output = get_option("tinytable_format_output", default = NULL),
+    num_zero_leading = get_option("tinytable_format_num_zero_leading", default = TRUE)) {
   assert_integerish(digits, len = 1, null.ok = TRUE)
   assert_choice(
     num_fmt,
     c("significant", "significant_cell", "decimal", "scientific")
   )
   assert_flag(num_zero)
+  assert_flag(num_zero_leading)
   assert_flag(num_suffix)
   assert_string(num_mark_big)
   assert_string(num_mark_dec)
@@ -161,6 +170,7 @@ format_tt <- function(
     digits = digits,
     num_fmt = num_fmt,
     num_zero = num_zero,
+    num_zero_leading = num_zero_leading,
     num_suffix = num_suffix,
     num_mark_big = num_mark_big,
     num_mark_dec = num_mark_dec,
@@ -211,7 +221,8 @@ format_tt_lazy <- function(
     quarto,
     other,
     linebreak,
-    output) {
+    output,
+    num_zero_leading = TRUE) {
   # Row indices derived from an NSE predicate were computed eagerly in
   # format_tt() against the pre-group data rows. Although the @lazy_format
   # loop runs before rbind_body_groupi(), apply_format() interprets numeric
@@ -303,11 +314,13 @@ format_tt_lazy <- function(
     j = j,
     components = components_cells,
     format_fn = format_vector_numeric,
+    output_format = output_format,
     num_suffix = num_suffix,
     digits = digits,
     num_mark_big = num_mark_big,
     num_mark_dec = num_mark_dec,
     num_zero = num_zero,
+    num_zero_leading = num_zero_leading,
     num_fmt = num_fmt,
     inherit_class = is.numeric
   )
