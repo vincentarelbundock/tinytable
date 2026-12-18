@@ -18,7 +18,7 @@
 #' @param caption A string that will be used as the caption of the table. This argument should *not* be used in Quarto or Rmarkdown documents. In that context, please use the appropriate chunk options.
 #' @param width Table or column width.
 #' - Single numeric value smaller than or equal to 1 determines the full table width, in proportion of line width.
-#' - Numeric vector of length equal to the number of columns in `x` determines the width of each column, in proportion of line width. If the sum of `width` exceeds 1, each element is divided by `sum(width)`. This makes the table full-width with relative column sizes. With `rownames = TRUE`, the row names receive an average share and the total width is preserved.
+#' - Numeric vector of length equal to the number of columns in `x` determines the width of each column, in proportion of line width. If the sum of `width` exceeds 1, each element is divided by `sum(width)`. This makes the table full-width with relative column sizes. With `rownames = TRUE`, supply either one width per data column (the row names then receive an average share and the total width is preserved) or one width per displayed column, the first of which applies to the row names.
 #' @param height Row height in em units. Single numeric value greater than zero that determines the row height spacing.
 #' @param theme Function or string.
 #' - String: `r paste(setdiff(names(theme_dictionary), "default"), collapse = ", ")`
@@ -147,9 +147,24 @@ tt.default <- function(
     stop("The `colnames` argument must be TRUE, FALSE, 'label', or a function.", call. = FALSE)
   }
 
+  # bind the row names if the user explicitly asks for it in global option.
+  # Same name as tibble::rownames_to_column()
+  assert_flag(rownames)
+  add_rownames <- isTRUE(rownames) && !is.null(row.names(x))
+
+  # With row names, accept one width per data column (row names receive an
+  # average share) or one width per displayed column.
   assert_numeric(width, lower = 0, null.ok = TRUE)
-  if (!length(width) %in% c(0, 1, ncol(x))) {
-    msg <- sprintf("The `width` argument must have length 1 or %s.", ncol(x))
+  ok_len <- unique(c(1, ncol(x), ncol(x) + add_rownames))
+  if (length(width) > 0 && !length(width) %in% ok_len) {
+    msg <- if (add_rownames) {
+      sprintf(
+        "The `width` argument must have length 1, %s (one per data column), or %s (one per displayed column, including row names).",
+        ncol(x), ncol(x) + 1L
+      )
+    } else {
+      sprintf("The `width` argument must have length 1 or %s.", ncol(x))
+    }
     stop(msg, call. = FALSE)
   }
   if (sum(width) > 1) {
@@ -159,15 +174,12 @@ tt.default <- function(
 
   assert_numeric(height, lower = 0, len = 1, null.ok = TRUE)
 
-  # bind the row names if the user explicitly asks for it in global option.
-  # Same name as tibble::rownames_to_column()
-  assert_flag(rownames)
-  if (isTRUE(rownames) && !is.null(row.names(x))) {
+  if (add_rownames) {
     nocol <- is.null(colnames(x))
     rn <- data.frame(format(row.names(x)))
     rn <- stats::setNames(rn, "rowname")
     x <- cbind(rn, x)
-    if (length(width) > 1L) {
+    if (length(width) > 1L && length(width) < ncol(x)) {
       # Allocate an average share to row names, preserving total width.
       width <- c(mean(width), width) * length(width) / ncol(x)
     }

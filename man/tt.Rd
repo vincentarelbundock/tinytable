@@ -42,7 +42,7 @@ tt(x, ...)
 \item{width}{Table or column width.
 \itemize{
 \item Single numeric value smaller than or equal to 1 determines the full table width, in proportion of line width.
-\item Numeric vector of length equal to the number of columns in \code{x} determines the width of each column, in proportion of line width. If the sum of \code{width} exceeds 1, each element is divided by \code{sum(width)}. This makes the table full-width with relative column sizes. With \code{rownames = TRUE}, the row names receive an average share and the total width is preserved.
+\item Numeric vector of length equal to the number of columns in \code{x} determines the width of each column, in proportion of line width. If the sum of \code{width} exceeds 1, each element is divided by \code{sum(width)}. This makes the table full-width with relative column sizes. With \code{rownames = TRUE}, supply either one width per data column (the row names then receive an average share and the total width is preserved) or one width per displayed column, the first of which applies to the row names.
 }}
 
 \item{height}{Row height in em units. Single numeric value greater than zero that determines the row height spacing.}

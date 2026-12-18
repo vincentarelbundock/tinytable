@@ -28,6 +28,21 @@ names(labelled) <- c("same", "same")
 expect_identical(names(tt(labelled, colnames = "label")), c("One", "Two"))
 expect_equal(tt(d, width = c(.3, .7), rownames = TRUE)@width, c(1/3, .2, .7*2/3))
 
+# With row names, one width per displayed column is accepted as-is, the first
+# applying to the row names, and reaches every backend.
+dm <- head(mtcars[, 1:6])
+w7 <- c(.22, .12, .14, .12, .12, .16, .12)
+x <- tt(dm, rownames = TRUE, width = w7)
+expect_equal(x@width, w7)
+expect_true(grepl("X[0.22]X[0.12]X[0.14]", paste(capture.output(print(x, "latex")), collapse = "\n"), fixed = TRUE))
+expect_true(grepl("columns: (22.00%, 12.00%, 14.00%", paste(capture.output(print(x, "typst")), collapse = "\n"), fixed = TRUE))
+expect_error(tt(dm, rownames = TRUE, width = rep(.1, 5)), pattern = "length 1, 6.*or 7")
+expect_error(tt(dm, width = w7), pattern = "length 1 or 6")
+expect_identical(
+  names(tt(dm, rownames = TRUE, width = w7, colnames = toupper)),
+  toupper(c("rowname", names(dm)))
+)
+
 # A rectangular marker preserves each value, and removing a column never
 # causes data.frame replacement to silently add a new column.
 n <- list(s = list(i = 0:2, j = 1:2, text = "note"))
