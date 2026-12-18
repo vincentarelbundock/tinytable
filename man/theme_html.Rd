@@ -48,7 +48,13 @@ theme_html(
 
 \item{script}{String. Custom JavaScript code or script tags to inject into the HTML output. Useful for loading external JavaScript libraries like Plotly, D3, etc.}
 
-\item{portable}{Logical. Sets whether to create portable HTML output with embedded Javascript, CSS, and base64-encoded images.}
+\item{portable}{Logical. By default, HTML tables link to a fixed revision of tinytable's CSS and JavaScript on jsDelivr.
+Set to \code{TRUE} to embed the installed copies and encode local images as base64.
+For standalone Bootstrap and Tabulator tables, this also downloads and embeds the required
+third-party styles and scripts from jsDelivr. Downloads are reused within the R session.
+If a download fails, a warning identifies the external link used instead.
+Optional MathJax and custom external resources still require network access when viewing the table.
+For documents with many tables, the default linked output keeps file sizes smaller.}
 
 \item{tabulator_columns}{Custom column definitions.}
 
@@ -77,7 +83,7 @@ Default is "fitDataTable". Available options: "fitDataTable", "fitData", "fitDat
 }}
 
 \item{tabulator_stylesheet}{Character string. CSS stylesheet theme for Tabulator.js tables.
-Default is "bootstrap5". Available options: "default", "simple", "midnight", "modern",
+Default is "tinytable" (alias "default"). Other options include "tabulator", "simple", "midnight", "modern",
 "site", "site_dark", "bootstrap3", "bootstrap4", "bootstrap5", "semanticui", "bulma",
 "materialize", or a custom HTTP URL starting with "http".}
 

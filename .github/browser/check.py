@@ -1,0 +1,137 @@
+"""Render installed-package fixtures. Only local files can satisfy requests."""
+
+import os
+import re
+import sys
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+pages = Path(sys.argv[1]).resolve()
+engine = sys.argv[2]
+revision = (pages / "revision").read_text().strip()
+assert re.fullmatch("[a-f0-9]{40}", revision)
+site = "https://fixture.test/"
+cdn = "https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@"
+
+
+def check(page, case, mode):
+    # Older documents load frozen paths. New ones must use the exact revision.
+    portable = case in ("portable", "bootstrap", "tabulator")
+    legacy = case == "legacy"
+    quarto = case in ("flatly", "darkly")
+    prefix = "main/inst/" if legacy else f"{revision}/inst/assets/"
+    folder = Path("inst") if legacy else Path("inst/assets")
+    assets = {
+        cdn + prefix + file: folder / file for file in ("tinytable.js", "tinytable.css")
+    }
+    seen = set()
+    errors = []
+
+    def serve(route):
+        url = route.request.url
+        # Quarto Bootswatch themes import Lato. Use system fonts offline.
+        if quarto and url.startswith("https://fonts.googleapis.com/css"):
+            return route.fulfill(content_type="text/css", body="/* offline */")
+        if url in assets and not portable:
+            seen.add(url)
+            return route.fulfill(path=assets[url])
+        if url.startswith(site):
+            path = (pages / urlsplit(url).path.lstrip("/")).resolve()
+            if path.is_relative_to(pages) and path.is_file():
+                return route.fulfill(path=path)
+        errors.append(f"Unexpected request: {url}")
+        route.abort()
+
+    page.route("**/*", serve)
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(f"{site}{case}.html")
+    assert not errors, errors
+    assert seen == (set() if portable else set(assets)), seen
+    assert page.evaluate('matchMedia("(prefers-color-scheme: dark)").matches') == (
+        mode == "dark"
+    )
+    if case == "tabulator":
+        rows = page.locator(".tabulator-row")
+        rows.first.wait_for(state="visible")
+        assert rows.count() == 2
+        assert rows.locator("svg").count() == 2
+        assert rows.first.locator(".tabulator-cell").last.inner_text() == "1/2/2025"
+        assert not errors, errors
+        return
+    tables = page.locator("table.tinytable")
+    assert tables.count() == (2 if quarto else 1)
+    assert all(t.is_visible() for t in tables.all())
+    table = tables.first
+    first = table.locator("tbody td").first
+    if legacy:
+        assert (
+            first.evaluate("e => getComputedStyle(e).backgroundColor")
+            == "rgb(237, 237, 237)"
+        )
+        return
+
+    assert first.get_attribute("rowspan") == "2"
+    assert table.locator("tbody tr").nth(1).locator("td").all_text_contents() == ["2"]
+    assert first.evaluate("""e => {
+        const s = getComputedStyle(e);
+        return [s.color, s.backgroundColor, s.fontWeight];
+    }""") == ["rgb(255, 255, 255)", "rgb(18, 52, 86)", "700"]
+    rule = table.locator("tbody td").last.evaluate("""e => {
+        const s = getComputedStyle(e, "::after");
+        return [s.borderBottomColor, parseFloat(s.borderBottomWidth)];
+    }""")
+    assert rule[0] == "rgb(34, 85, 187)" and rule[1] > 0, rule
+
+    if case == "bootstrap":
+        assert page.evaluate("bootstrap.Tooltip.VERSION") == "5.3.8"
+        assert table.evaluate(
+            "e => getComputedStyle(e).getPropertyValue('--bs-table-bg')"
+        )
+        assert not errors, errors
+        return
+
+    # A transparent table must follow the document, including after a theme switch.
+    def check_color():
+        host = page.locator("body").evaluate("e => getComputedStyle(e).color")
+        for t in tables.all():
+            cell = t.locator("tbody td").last
+            actual = cell.evaluate("e => getComputedStyle(e).color")
+            assert actual == host, f"Cell color {actual} differs from host {host}"
+
+    if quarto:
+        assert tables.last.locator("td").inner_text() == "Second table"
+        check_color()
+    for fg, bg in [("#eeeeee", "#222222"), ("#212529", "#ffffff")]:
+        page.evaluate(
+            "([fg,bg]) => Object.assign(document.body.style,{color:fg,backgroundColor:bg})",
+            [fg, bg],
+        )
+        check_color()
+    assert not errors, errors
+
+
+with sync_playwright() as pw:
+    browser = getattr(pw, engine).launch(executable_path=os.getenv("BROWSER_PATH"))
+    print(engine, browser.version)
+    for case in (
+        "linked",
+        "portable",
+        "bootstrap",
+        "tabulator",
+        "flatly",
+        "darkly",
+        "legacy",
+    ):
+        for mode in ("light", "dark"):
+            print(case, mode, flush=True)
+            page = browser.new_page(color_scheme=mode)
+            try:
+                check(page, case, mode)
+            except Exception:
+                page.screenshot(path=f"failure-{case}-{mode}.png", full_page=True)
+                raise
+            finally:
+                page.close()
+    browser.close()

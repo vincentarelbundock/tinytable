@@ -21,6 +21,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check legacy HTML assets
+        if: runner.os == 'Linux'
+        run: make assets-legacy
+
       - uses: vincentarelbundock/scrutin/.github/actions/install_r@main
         with:
           r-version: ${{ matrix.config.r }}

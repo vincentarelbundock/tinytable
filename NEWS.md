@@ -3,6 +3,9 @@
 ## Development
 
 * Typst: `style_tt(alignv = )` now keeps cells left-aligned inside figures unless `align` specifies another horizontal alignment. Thanks to @elipousson for Issue #700.
+* Standalone Bootstrap and Tabulator tables now embed their built-in dependencies with `portable = TRUE`. Downloads are cached for the R session, with a warning if a link is needed instead. Linked tables use exact library versions. Bootstrap loads once, and Tabulator uses its own SVG checkmarks and crosses instead of Font Awesome.
+
+* HTML tables now link to a fixed revision of tinytable’s CSS and JavaScript so future updates do not change previously published tables. With `portable = TRUE`, the built-in `"tinytable"` and `"dark"` stylesheets are embedded locally.
 * Styled tables in pkgdown reference examples now render as HTML automatically. Thanks to @friendly for Issue #624.
 * LaTeX and PDF output now includes all notes when a table has three or more unlabelled notes. Thanks to @retodomax for Issue #692.
 * `theme_typst(repeat_footer = TRUE)`: new argument to repeat the footer holding table `notes` on every page of a multipage Typst table, paralleling `theme_latex(rowfoot)`. By default, the footer appears only once, as before. Thanks to @elipousson for Issue #698 and PR #699.
