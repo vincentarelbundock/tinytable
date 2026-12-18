@@ -268,7 +268,7 @@ format_tt_lazy <- function(
 
   # format_tt() supports vectors
   if (isTRUE(check_atomic_vector(x))) {
-    if (identical(j, integer(0))) return(x)
+    if (identical(i, integer(0)) || identical(j, integer(0))) return(x)
     atomic_vector <- TRUE
     if (is.factor(x)) {
       x <- as.character(x)

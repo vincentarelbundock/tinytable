@@ -4,12 +4,16 @@ nse_i_j <- function(x, i_expr, j_expr, pf, predicates = TRUE) {
     # frame). Evaluating in parent.frame() here would look up variables in
     # nse_i_j()'s caller instead, where user-defined objects do not exist.
     i <- eval(i_expr, pf)
-    j <- eval(j_expr, pf)
-    if (predicates && (is.function(i) || is.function(j))) {
-      if (isTRUE(check_atomic_vector(x))) x <- data.frame(tinytable = x)
-      if (is.function(i)) i <- which(predicate_rows(i, x, i_expr))
-      if (is.function(j)) j <- predicate_columns(j, x, j_expr)
+    if (is.data.frame(x)) {
+      j <- nse_j(x, j_expr, pf, predicates)
+    } else {
+      j <- eval(j_expr, pf)
+      if (isTRUE(check_atomic_vector(x)) && (is.function(i) || is.function(j))) {
+        x <- data.frame(tinytable = x)
+        if (is.function(j)) j <- predicate_columns(j, x, j_expr)
+      }
     }
+    if (predicates && is.function(i)) i <- which(predicate_rows(i, x, i_expr))
     return(list(i = i, j = j))
   }
 
@@ -41,12 +45,16 @@ nse_i_j <- function(x, i_expr, j_expr, pf, predicates = TRUE) {
     attr(i, "tt_nse_data_rows") <- TRUE
   }
 
+  list(i = i, j = nse_j(x@data, j_expr, pf, predicates))
+}
+
+nse_j <- function(data, j_expr, pf, predicates) {
   j <- tryCatch(eval(j_expr, pf), error = function(e) NULL)
 
   # Bare symbols refer to source columns, even after display labels change.
   # Quoted selectors are resolved against the labels in sanitize_j().
   if (predicates && is.function(j)) {
-    j <- predicate_columns(j, x@data, j_expr)
+    return(predicate_columns(j, data, j_expr))
   }
   # c(mean, sum) evaluates to a list of functions if both names exist.
   combine <- is.call(j_expr) && identical(j_expr[[1L]], as.name("c"))
@@ -57,7 +65,7 @@ nse_i_j <- function(x, i_expr, j_expr, pf, predicates = TRUE) {
     } else {
       list(j_expr)
     }
-    data_names <- colnames(x@data)
+    data_names <- colnames(data)
     if (length(syms) && all(vapply(syms, function(s) {
       is.symbol(s) && as.character(s) %in% data_names
     }, logical(1)))) {
@@ -67,7 +75,7 @@ nse_i_j <- function(x, i_expr, j_expr, pf, predicates = TRUE) {
     }
   }
 
-  return(list(i = i, j = j))
+  j
 }
 
 
@@ -80,7 +88,7 @@ predicate_rows <- function(fn, data, expr) {
   if (!is.logical(keep) || !is.null(dim(keep)) || length(keep) != nrow(data)) {
     stop("An `i` function must return one logical value per row.", call. = FALSE)
   }
-  keep
+  unname(keep)
 }
 
 predicate_columns <- function(fn, data, expr) {

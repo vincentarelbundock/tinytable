@@ -49,34 +49,20 @@ apply_group_j <- function(x, i, j, format_fn, components, ...) {
 
   data_slot <- x@group_data_j
 
-  if ("groupj" %in% components) {
-    data_slot <- update_group_data_cells(
-      data_slot,
-      rows = seq_len(nrow(data_slot)),
-      cols = seq_len(ncol(data_slot)),
-      format_fn = format_fn,
-      ...
-    )
+  rows <- if ("groupj" %in% components) {
+    seq_len(nrow(data_slot))
   } else {
-    i_idx <- i[i < 0 & !is.na(i)]
-    i_idx <- i_idx - min(i_idx) + 1
-    data_slot <- update_group_data_cells(
-      data_slot,
-      rows = i_idx,
-      cols = j,
-      format_fn = format_fn,
-      ...
-    )
+    indices <- i[i < 0 & !is.na(i)]
+    indices - min(indices) + 1
   }
-
-  x@group_data_j <- data_slot
+  x@group_data_j <- update_group_data_cells(data_slot, rows, j, format_fn, ...)
   return(x)
 }
 
 apply_colnames <- function(x, i, j, format_fn, components, ...) {
-  if ("colnames" %in% components) {
-    colnames(x) <- format_fn(colnames(x), ...)
-  } else if (!is.matrix(i) && 0 %in% i) {
+  if (!length(j)) return(x)
+  if ("colnames" %in% components || (!is.matrix(i) && 0 %in% i)) {
+    if (!length(colnames(x))) return(x)
     formatted <- format_fn(colnames(x)[j], ...)
     if (length(formatted) == length(j)) {
       colnames(x)[j] <- formatted

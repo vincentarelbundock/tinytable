@@ -80,3 +80,22 @@ local({
 })
 expect_identical(format_tt(mixed, j = is.factor, fn = toupper)$f, c("A", "B"))
 expect_identical(format_tt(mixed, j = is.factor, replace = list(A = "a"))$f, c("A", "b"))
+
+# Function names are resolved the same way for plain and wrapped data.
+conflict <- data.frame(mean = 1, sum = 2, other = 3)
+named <- format_tt(conflict, j = c(mean, sum), sprintf = "[%s]")
+expect_equal(named$mean, "[1]")
+expect_equal(named$sum, "[2]")
+expect_identical(named$other, 3)
+expect_identical(format_tt(mixed$f, i = \(d) rep(FALSE, nrow(d)), fn = toupper), mixed$f)
+
+# A partial or empty column selector also limits header formatting.
+tab <- tt(data.frame(a = 1, b = "x")) |> group_tt(j = list(num = 1, txt = 2))
+headers <- function(select) {
+  built <- tab |>
+    format_tt(i = c("colnames", "groupj"), j = select, fn = toupper) |>
+    build_tt("html")
+  c(colnames(built), unname(unlist(built@group_data_j)))
+}
+expect_equal(headers(is.numeric), c("A", "b", "NUM", "txt"))
+expect_equal(headers(is.factor), c("a", "b", "num", "txt"))
