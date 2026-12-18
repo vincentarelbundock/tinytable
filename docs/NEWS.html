@@ -650,13 +650,19 @@ window.Quarto = {
 <li>Scientific notation with <code>num_zero = FALSE</code> keeps the exponent (<a href="https://github.com/vincentarelbundock/tinytable/issues/724">#724</a>).</li>
 <li><code>bit64::integer64</code> and integers above 2^53 display in full (<a href="https://github.com/vincentarelbundock/tinytable/issues/732">#732</a>).</li>
 <li><code>sprintf</code> patterns use the original numbers (<a href="https://github.com/vincentarelbundock/tinytable/issues/725">#725</a>).</li>
+<li><code>format_tt(math = TRUE)</code> leaves empty cells empty instead of writing <code>$$</code>.</li>
 </ul></li>
 <li>Selection and structure:
 <ul>
 <li>Unquoted column selectors use the original names after relabeling (<a href="https://github.com/vincentarelbundock/tinytable/issues/727">#727</a>, <a href="https://github.com/vincentarelbundock/tinytable/issues/729">#729</a>).</li>
 <li>Row groups work in one-column tables (<a href="https://github.com/vincentarelbundock/tinytable/issues/737">#737</a>); column groups keep spans and rules when column names are hidden (<a href="https://github.com/vincentarelbundock/tinytable/issues/736">#736</a>).</li>
+<li><code>tt(rownames = TRUE)</code> accepts one <code>width</code> per displayed column, including the row names.</li>
 <li><code>rbind2()</code> keeps display labels and footnote markers (<a href="https://github.com/vincentarelbundock/tinytable/issues/728">#728</a>). <code>subset()</code> keeps column widths aligned.</li>
 <li><code>format_tt()</code> on headers applies <code>j</code> only to the selected headers. Markdown <code>format_vector()</code> returns one value per input (<a href="https://github.com/vincentarelbundock/tinytable/issues/735">#735</a>).</li>
+</ul></li>
+<li>Word:
+<ul>
+<li>Adjacent merged columns keep their shading and bottom rules in tables without explicit column widths.</li>
 </ul></li>
 <li>LaTeX:
 <ul>
