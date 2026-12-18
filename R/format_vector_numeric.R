@@ -80,14 +80,16 @@ format_significant <- function(x, digits, num_zero, num_mark_big, num_mark_dec) 
 }
 
 format_scientific <- function(vec, digits, num_zero, num_mark_big, num_mark_dec) {
-  formatC(
-    vec,
-    digits = digits,
-    format = "e",
-    drop0trailing = !num_zero,
-    big.mark = num_mark_big,
-    decimal.mark = num_mark_dec
-  )
+  # formatC(drop0trailing = TRUE) can strip zeros from the exponent (#724).
+  # The mantissa has one integer digit, so no grouping mark is needed.
+  out <- formatC(vec, digits = digits, format = "e", decimal.mark = ".")
+  if (!num_zero && digits > 0) {
+    out <- sub("\\.?0+e", "e", out)
+  }
+  if (num_mark_dec != ".") {
+    out <- sub(".", num_mark_dec, out, fixed = TRUE)
+  }
+  out
 }
 
 format_engineering <- function(vec, digits, num_zero, num_mark_dec) {
@@ -143,7 +145,14 @@ format_num_suffix <- function(
     num_mark_big = num_mark_big,
     num_mark_dec = num_mark_dec
   )
-  paste0(number, c("", "K", "M", "B", "T")[tier + 1])
+  # Use the actual rounded output: format() can keep more digits than signif().
+  suffix <- c("", "K", "M", "B", "T")
+  thousand <- paste0("1", num_mark_big, "000")
+  promote <- tier < length(suffix) - 1L & abs(scaled) >= 999.5 &
+    number %in% c(thousand, paste0("-", thousand))
+  tier[promote] <- tier[promote] + 1L
+  number[promote] <- ifelse(scaled[promote] < 0, "-1", "1")
+  paste0(number, suffix[tier + 1])
 }
 
 # Format non-integer numeric values

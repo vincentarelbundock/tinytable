@@ -63,19 +63,30 @@ define_color_preamble <- function(x, col) {
 #' @keywords internal
 #' @noRd
 calculate_dcolumn_spec <- function(j, x) {
+    num <- trimws(unlist(x@data_body[, j]))
+    num <- num[!is.na(num) & nzchar(num)]
+
+    # siunitx drops exponents unless table-format reserves space for them.
+    # Count their digits separately from the mantissa, including leading zeros.
+    exponent <- regexpr("(?<=[0-9])[eE][+-]?[0-9]+", num, perl = TRUE)
+    suffix <- ""
+    if (any(exponent > 0L)) {
+        digits <- sub("^[eE][+-]?", "", regmatches(num, exponent))
+        suffix <- paste0("e-", max(nchar(digits)))
+        regmatches(num, exponent) <- ""
+    }
+
     siunitx <- get_option(
         "tinytable_siunitx_table_format",
         # `table-align-text-before` must stay at its default (true), otherwise
         # siunitx reserves no width for comparators and a value like `<0.001`
         # is typeset outside the column. `table-align-text-after=false` is
         # still needed to avoid reserving width for significance stars.
-        default = "table-format=-%s.%s,table-align-text-after=false,input-symbols={-,\\*+()}"
+        default = paste0(
+            "table-format=-%s.%s", suffix,
+            ",table-align-text-after=false,input-symbols={-,\\*+()}"
+        )
     )
-    num <- unlist(x@data_body[, j])
-
-    # empty cells
-    num <- sapply(num, trimws)
-    num <- num[sapply(num, nchar) > 0]
 
     num <- strsplit(num, "\\.")
     num <- lapply(num, function(k) if (length(k) == 1) c(k, " ") else k)

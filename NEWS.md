@@ -2,8 +2,14 @@
 
 ## Development
 
+* LaTeX columns with `align = "d"` now retain scientific exponents. Issue #731.
+* Typst tables with `format_tt(math = TRUE)` now keep missing values outside math mode so the document compiles. Issue #733.
+* Scientific notation with `num_zero = FALSE` now trims trailing zeros from the mantissa and preserves the exponent, including `e+00`. Issue #724.
+* With `num_suffix = TRUE`, values that round to the next unit now use that suffix. For example, 999999 with two significant digits displays as `1M` instead of `1000K`. Issue #723.
+* `rbind2()` now preserves display labels in both the top header and the header inserted between tables. It still matches columns by their underlying names when `use_names = TRUE`. Issue #728.
+
 * HTML and Bootstrap tables now adapt default rules and stripes to the table background. Opaque cell backgrounds get contrasting rules. Default rules print in black. Stripes and hover shading are slightly darker on white, and `theme_striped()` follows the dark stylesheet. Supplying a class such as `tinytable-striped` alone now retains the base table styles.
-* Dashed and dotted rules now remain visible with custom HTML stylesheets, including Reveal.js. Issue #734.
+* Dashed and dotted rules now render even when a custom HTML stylesheet omits the default border styles, including in Reveal.js. Issue #734.
 * `format_tt()` and `format_vector()` gain `num_zero_leading = FALSE` to display fractions such as `-0.35` as `-.35` when `digits` is set. Issue #706.
 
 * Typst: `style_tt(alignv = )` now keeps cells left-aligned inside figures unless `align` specifies another horizontal alignment. Thanks to @elipousson for Issue #700.

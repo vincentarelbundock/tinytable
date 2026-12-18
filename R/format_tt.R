@@ -377,6 +377,7 @@ format_tt_lazy <- function(
       format_fn = format_vector_math,
       components = components,
       original_data = FALSE,
+      output = output_format,
       math = math
     )
   }

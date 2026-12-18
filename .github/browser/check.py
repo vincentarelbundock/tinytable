@@ -73,7 +73,14 @@ def check(page, case, mode):
         return
 
     if case.startswith("custom-"):
-        rule = first.evaluate('e => getComputedStyle(e, "::after").borderBottom')
+        # A computed border alone is insufficient if the stylesheet never
+        # generates the pseudo-element that draws it.
+        rule, content, position = first.evaluate("""e => {
+            const s = getComputedStyle(e, "::after");
+            return [s.borderBottom, s.content, s.position];
+        }""")
+        assert content not in ("none", "normal"), content
+        assert position == "absolute", position
         style = "dotted" if case == "custom-reveal" else "dashed"
         assert rule == f"1px {style} rgb(0, 0, 0)", rule
         return

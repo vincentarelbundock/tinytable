@@ -33,11 +33,18 @@ format_vector_custom <- function(vec, fn = NULL, ...) {
   fn(vec)
 }
 
-format_vector_math <- function(vec, math = FALSE, ...) {
+format_vector_math <- function(vec, math = FALSE, output = NULL, vec_original = vec, ...) {
   if (!isTRUE(math)) {
     return(NULL)
   }
-  sprintf("$%s$", vec)
+  out <- sprintf("$%s$", vec)
+  if (identical(output, "typst")) {
+    # Typst parses $NA$ as a variable. The working column may already
+    # contain display text for missing values, so check the original data.
+    missing <- is.na(vec_original)
+    out[missing] <- as.character(vec[missing])
+  }
+  out
 }
 
 format_vector_linebreak <- function(vec, linebreak = NULL, output = NULL, ...) {

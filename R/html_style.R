@@ -120,12 +120,34 @@ styles_to_css <- function(x) {
 
 # Match inst/assets/tinytable.css even with an older custom stylesheet
 # that draws only solid rules on the ::before and ::after pseudo-elements.
-line_type_css <- function(table_id) {
-  sprintf(
-    '    #%s :is(td, th)[class*="tinytable_css_"]::before { border-top: calc(var(--border-top) * var(--line-width-top)) var(--line-type-top, solid) var(--line-color-top, black); border-right: calc(var(--border-right) * var(--line-width-right)) var(--line-type-right, solid) var(--line-color-right, black); border-left: calc(var(--border-left) * var(--line-width-left)) var(--line-type-left, solid) var(--line-color-left, black); }
-    #%s :is(td, th)[class*="tinytable_css_"]::after { height: 0; background: none; border-bottom: calc(var(--border-bottom) * var(--line-width-bottom)) var(--line-type-bottom, solid) var(--line-color-bottom, black); }',
-    table_id,
-    table_id
+line_type_css <- function(table_id, css_rule = NULL) {
+  # Replacement stylesheets (including RevealJS) may omit both the default
+  # line color and the pseudo-elements that actually draw the borders.
+  custom <- !is.null(css_rule) && !css_rule %in% c("tinytable", "dark")
+  before <- after <- ""
+  fallback <- ", black"
+  if (custom) {
+    fallback <- ", currentColor"
+    base <- 'content: ""; position: absolute; pointer-events: none; '
+    before <- paste0(base,
+      "top: var(--trim-top-left, var(--trim-top-right, 0)); left: var(--trim-left-top, 0); ",
+      "right: var(--trim-right-top, 0); bottom: 0; z-index: 1; "
+    )
+    after <- paste0(base,
+      "left: var(--trim-bottom-left, 0); right: var(--trim-bottom-right, 0); ",
+      "bottom: var(--trim-left-bottom, var(--trim-right-bottom, 0)); z-index: 2; "
+    )
+  }
+  border <- function(side) {
+    sprintf(
+      "border-%1$s: calc(var(--border-%1$s) * var(--line-width-%1$s)) var(--line-type-%1$s, solid) var(--line-color-%1$s%2$s);",
+      side, fallback
+    )
+  }
+  selector <- sprintf('    #%s :is(td, th)[class*="tinytable_css_"]', table_id)
+  paste0(
+    selector, "::before { ", before, paste(border(c("top", "right", "left")), collapse = " "), " }\n",
+    selector, "::after { ", after, "height: 0; background: none; ", border("bottom"), " }"
   )
 }
 
@@ -633,7 +655,7 @@ setMethod(
     }
 
     if (needs_line_type_css) {
-      css_entries <- c(line_type_css(paste0("tinytable_", x@id)), css_entries)
+      css_entries <- c(line_type_css(paste0("tinytable_", x@id), x@html_css_rule), css_entries)
     }
 
     if (length(style_arrays) > 0) {

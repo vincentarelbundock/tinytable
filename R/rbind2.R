@@ -19,8 +19,10 @@
 #'
 #' @param x `tinytable` object
 #' @param y `tinytable` object
-#' @param use_names `TRUE` binds by matching column name, `FALSE` by position
-#' @param headers Logical. TRUE inserts the colnames of `y` as an extra row between the two tables.
+#' @param use_names `TRUE` binds by matching underlying data names, `FALSE` by position.
+#'   The top header retains the display labels of `x`, extended with labels from
+#'   `y` for new columns. A hidden top header stays hidden.
+#' @param headers Logical. TRUE inserts the visible display labels of `y` as an extra row between the two tables.
 #' @param ... Additional arguments are ignored.
 #' @aliases rbind2
 #' @examples
@@ -63,19 +65,33 @@ setMethod(
     x_df <- x@data_body
     y_df <- y@data_body
 
-    # colnames() on a tinytable returns character(0) (never NULL) when the
-    # table was created with `colnames = FALSE`, so check the length
-    if (isTRUE(headers) && length(colnames(y)) > 0) {
-      y_df <- base::rbind(colnames(y_df), y_df)
-    }
+    # Keep the data names as binding keys and the display labels as values.
+    x_labels <- colnames(x)
+    y_labels <- colnames(y)
+    y_header <- if (length(y_labels)) stats::setNames(as.list(y_labels), names(y_df))
 
     out <- data.table::rbindlist(
-      list(x_df, y_df),
+      list(x_df, if (headers) y_header, y_df),
       fill = TRUE,
       use.names = use_names
     )
 
-    out <- tt(out)
+    out <- tt(out, colnames = length(x_labels) > 0)
+    if (length(x_labels)) {
+      if (ncol(out) > ncol(x)) {
+        # Let rbindlist align even repeated names when y adds columns.
+        extra <- seq.int(ncol(x) + 1L, ncol(out))
+        labels <- rep("", length(extra))
+        if (length(y_labels)) {
+          aligned <- data.table::rbindlist(
+            list(x_df[0, , drop = FALSE], y_header), fill = TRUE, use.names = use_names
+          )
+          labels <- unlist(aligned, use.names = FALSE)[extra]
+        }
+        x_labels <- c(x_labels, labels)
+      }
+      colnames(out) <- x_labels
+    }
 
     out@output <- x@output
     out@notes <- c(x@notes, y@notes)
