@@ -11,8 +11,7 @@ Breaking changes:
 New:
 
 * `interactive_tt()` adds sorting, search, column filters, pagination, export, row selection, sticky headers and column controls to standard HTML tables. R formatting and styling are preserved (#713).
-* Word export creates native, editable tables with colors, text styles, borders, merged cells, widths and images, in standalone `.docx` files, Quarto and R Markdown. See `theme_docx()` for pagination and caption numbering.
-* Word: with `format_tt(markdown = TRUE)`, citations such as `[@smith2020]` and Quarto cross-references such as `@tbl-cars` in cells, captions and notes are resolved by Pandoc when knitting with Quarto or R Markdown.
+* Word export creates native, editable tables with colors, text styles, borders, merged cells, widths and images, in standalone `.docx` files, Quarto and R Markdown. When knitting, `format_tt(markdown = TRUE)` resolves citations such as `[@smith2020]` and cross-references such as `@tbl-cars` in cells, captions and notes. See `theme_docx()` for pagination and caption numbering.
 * `style_tt()`, `format_tt()` and `plot_tt()` accept functions to select rows and columns: `style_tt(x, i = complete.cases, j = is.numeric, bold = TRUE)`.
 * `style_tt()` accepts functions for vectorized styles such as `bold`, `color` and `background`. Each function receives the selected values of a column (#705, #719).
 * `style_tt(rowspan = "auto")` merges adjacent cells with equal values (#708).
