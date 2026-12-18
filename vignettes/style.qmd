@@ -128,6 +128,17 @@ tt(head(mtcars, 10)) |>
     style_tt(groupi + 1, color = "white", background = "teal")
 ```
 
+### Select rows and columns with functions
+
+In `style_tt()`, `format_tt()`, and `plot_tt()`, a function in `i` receives the original data frame and returns one logical value per row. A function in `j` receives each column in turn and returns `TRUE` or `FALSE`.
+
+Here we bold the numeric cells in rows where the sepal length exceeds 5.
+
+```{r}
+tt(head(iris)) |>
+  style_tt(i = \(x) x$Sepal.Length > 5, j = is.numeric, bold = TRUE)
+```
+
 ## Colors
 
 The `color` and `background` arguments in the `style_tt()` function are used for specifying the text color and the background color for cells of a table created by the `tt()` function. This argument plays a crucial role in enhancing the visual appeal and readability of the table, whether it's rendered in LaTeX or HTML format. The way we specify colors differs slightly between the two formats:

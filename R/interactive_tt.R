@@ -34,6 +34,8 @@
 #'   sorting reveals relative order and ties, filters identify missing values,
 #'   and automatic spans identify equal values. Hidden rows and columns are
 #'   still part of the document.
+#' @param lazy Build only the visible page of large plain-text tables.
+#'   Set to `FALSE` to keep a visible static table if inline scripts are blocked.
 #' @details
 #' `sort`, `search`, `filter`, `resize`, `reorder`, `hide`, and `raw` accept
 #' logical flags or column selectors as in [style_tt()] (positions, a regular
@@ -53,8 +55,9 @@ interactive_tt <- function(x, sort = TRUE, search = TRUE, filter = FALSE,
                            pagination = FALSE, export = FALSE, reset = TRUE,
                            resize = FALSE, reorder = FALSE, hide = FALSE,
                            select = FALSE, sticky = FALSE, height = NULL,
-                           persist = FALSE, raw = FALSE) {
+                           persist = FALSE, raw = FALSE, lazy = TRUE) {
   assert_class(x, "tinytable")
+  assert_flag(lazy)
   assert_flag(reset)
   assert_flag(sticky)
   if (is.numeric(height)) {
@@ -95,7 +98,8 @@ interactive_tt <- function(x, sort = TRUE, search = TRUE, filter = FALSE,
     sort = sort, search = search, filter = filter, pagination = pagination,
     csv = "csv" %in% export, clipboard = "clipboard" %in% export,
     reset = reset, resize = resize, reorder = reorder, hide = hide,
-    select = select, sticky = sticky, height = height, persist = persist, raw = raw
+    select = select, sticky = sticky, height = height, persist = persist, raw = raw,
+    allow_lazy = lazy
   )
 
   # Resolve selectors now so renaming or subsetting cannot silently transfer
@@ -191,9 +195,6 @@ interactive_config <- function(x) {
   cfg$groups <- interactive_array(x@group_index_i)
   cols <- lapply(seq_len(ncol(x)), function(j) {
     v <- x@data[[j]]
-    if (length(x@factor_levels) && !is.null(x@factor_levels[[j]])) {
-      v <- factor(v, levels = x@factor_levels[[j]])
-    }
     col <- lapply(opt[c("sort", "search", "resize", "hide", "reorder", "filter")], `[[`, j)
     col$type <- interactive_type(v)
     if (col$sort) {
@@ -226,7 +227,7 @@ interactive_config <- function(x) {
         valid <- switch(col$filter,
           range = grepl("^[+-]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][+-]?[0-9]+)?$", shown),
           date = grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", shown),
-          datetime = grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9:]+([.][0-9]+)?$", shown),
+          datetime = grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}(:[0-9]{2})?([.][0-9]+)?$", shown),
           boolean = tolower(shown) %in% c("true", "false")
         )
         if (!all(valid | is.na(v))) {

@@ -152,3 +152,16 @@ expect_identical(seen$formatted, c(2L, 3L))
 expect_identical(seen$styled, list(rep(c(6L, 4L, 6L), 2), c(3L, 2L, 3L)))
 expect_equal(unname(built@style$i[which(built@style$rowspan == 2)]), 2)
 expect_equal(unname(built@style$i[which(built@style$italic)]), 2:3)
+
+# Omitted rows expand once for plots. Character vectors select in table order.
+tab <- tt(data.frame(a = 1:2, b = 3:4))
+images <- c("a1.png", "a2.png", "b1.png", "b2.png")
+plotted <- plot_tt(tab, j = c("b", "a"), images = images)
+body <- build_tt(plotted, "html")@data_body
+expect_true(all(mapply(grepl, images, unlist(body), fixed = TRUE)))
+expect_error(plot_tt(tab, j = "b", images = images[1]), "images")
+
+# Formatting an absent group is a no-op, whereas styling requires a group.
+unchanged <- format_tt(tab, i = "groupi", fn = function(x) paste0("x", x))
+expect_identical(build_tt(unchanged, "html")@data_body, build_tt(tab, "html")@data_body)
+expect_error(build_tt(style_tt(tab, i = "groupi", bold = TRUE), "html"), "No grouping")

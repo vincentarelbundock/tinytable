@@ -39,6 +39,10 @@ write_table(tt(large) |>
   style_tt(i = 250, j = "label", bold = TRUE) |>
   interactive_tt(pagination = 10, filter = list(id = "range", label = "select"), select = TRUE,
     reorder = TRUE, hide = TRUE, export = "csv"), "paged")
+write_table(tt(large) |> interactive_tt(pagination = 10, lazy = FALSE), "blocked")
+write_table(tt(dat[1:3, 1:2]) |>
+  group_tt(i = c(1, 1, 4), j = cbind(c("First", "Second", "Total"), c("", "", "3"))) |>
+  interactive_tt(pagination = 2), "inserted")
 options(knitr.in.progress = TRUE)
 writeLines(c("<!doctype html>",
   save_tt(theme_html(full, portable = TRUE), "html"),

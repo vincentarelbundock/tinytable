@@ -58,3 +58,1149 @@ Now let's consider alternatives one by one.
 At this point, it's useful to point out that there are also many packages to compute statistics and build tables (ex: `modelsummary`, `gtsummary`, `table1`). Many of those packages delegate the actual drawing of the tables (ie: lines and colors) to one of the table-drawing packages listed above. In that sense, `tinytable` should be seen as more of a complement than an alternative to data summary packages. The goal of `tinytable` is to help users and developers convert data frames into beautiful tables easily. What people put in those tables is outside the scope of `tinytable`. If you are interested in a package to create data summaries and regression tables/plots, please check out my `modelsummary` package: <https://modelsummary.com>
 
 Did I miss your favorite package? Drop me a note and I'll add it to the list.
+
+## gt vs. tinytable {#translating-between-gt-and-tinytable}
+
+Use these examples to translate one operation at a time. Each cell starts from the same data or a fresh table, so you can copy the code without running the previous row. R’s native pipe (`|>`) passes each result to the next function as its first argument.
+
+The examples use [gt 1.4.0](https://gt.rstudio.com/news/index.html) and tinytable `r as.character(packageVersion("tinytable"))`. The [gt reference](https://gt.rstudio.com/reference/index.html) also documents development features. Both packages are needed to run the full comparison.
+
+```r
+library(gt)
+library(tinytable)
+
+d <- data.frame(
+  team = c("A", "A", "B", "B"),
+  item = c("Oak", "Ash", "Elm", "Fir"),
+  n = c(1200, 0, 875, 1400),
+  rate = c(.125, .25, .5, .75),
+  ok = c(TRUE, FALSE, NA, TRUE),
+  day = as.Date("2026-01-01") + 0:3
+)
+g <- gt(d)
+z <- tt(d)
+b <- cell_text(weight = "bold")
+```
+
+For example, highlight a subset of rows and show a percentage with one decimal place.
+
+```r
+g |>
+  fmt_percent(columns = rate, decimals = 1) |>
+  tab_style(
+    style = cell_text(weight = "bold"),
+    locations = cells_body(columns = item, rows = n > 1000)
+  )
+
+z |>
+  format_tt(j = rate, fn = \(x) sprintf("%.1f%%", 100 * x)) |>
+  style_tt(i = n > 1000, j = item, bold = TRUE)
+```
+
+```{=html}
+<style>
+#translating-between-gt-and-tinytable {
+  container-type: inline-size;
+  table {
+    table-layout: fixed;
+    width: 100%;
+  }
+  td {
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  td:has(pre) { padding-inline: .25rem; }
+  td div.sourceCode {
+    margin: 0;
+  }
+  td pre.sourceCode {
+    font-size: 0.82rem;
+    padding: .45rem;
+  }
+  td pre.sourceCode code,
+  td pre.sourceCode code > span {
+    max-width: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  td pre.sourceCode code > span:first-child {
+    max-width: calc(100% - 1.35rem);
+  }
+  @container (max-width: 300px) {
+    td pre.sourceCode { font-size: .76rem; }
+  }
+  @container (max-width: 730px) {
+    thead, colgroup { display: none; }
+    tbody, tr, td { display: block; }
+    td, td:has(pre) { border: 0; padding: .2rem 0; }
+
+    td:first-child {
+      border-top: 1px solid var(--bs-border-color);
+      margin-top: 1rem;
+      padding-top: .7rem;
+      font-weight: bold;
+    }
+    td:nth-child(2)::before { content: "gt"; }
+    td:nth-child(3)::before { content: "tinytable"; }
+    td::before { display: block; font-weight: 600; }
+  }
+}
+</style>
+```
+
+### Basics {#creating-a-table}
+
+See [gt table creation](https://gt.rstudio.com/reference/gt.html) and [Tiny tables](tinytable.qmd). A gt stub holds row labels in a special part of the table. In tinytable, use the data frame’s row names for unique labels or style a regular first column separately.
+
+`gt` lets you set a title and subtitle separately. In `tinytable`, combine them in one caption, such as “January sales”.
+
++--------------------+------------------------------------------+------------------------------------------+
+| Task               | gt                                       | tinytable                                |
++====================+==========================================+==========================================+
+| Start a table      | ~~~r                                     | ~~~r                                     |
+|                    | gt(d)                                    | tt(d)                                    |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Preview three rows | ~~~r                                     | ~~~r                                     |
+|                    | head(d, 3) |> gt()                       | head(d, 3) |> tt()                       |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Use row names      | ~~~r                                     | ~~~r                                     |
+|                    | gt(                                      | tt(d, rownames = TRUE)                   |
+|                    |   d,                                     | ~~~                                      |
+|                    |   rownames_to_stub = TRUE                |                                          |
+|                    | )                                        |                                          |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Use items as row   | ~~~r                                     | ~~~r                                     |
+| labels             | gt(d, rowname_col = "item")              | d |>                                     |
+|                    | ~~~                                      |   data.frame(                            |
+|                    |                                          |     row.names = "item"                   |
+|                    |                                          |   ) |>                                   |
+|                    |                                          |   tt(rownames = TRUE)                    |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Add a caption      | ~~~r                                     | ~~~r                                     |
+|                    | gt(d, caption = "Sales")                 | tt(d, caption = "Sales")                 |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Title and subtitle | ~~~r                                     | ~~~r                                     |
+|                    | tab_header(                              | tt(                                      |
+|                    |   g,                                     |   d,                                     |
+|                    |   title = "Sales",                       |   caption = "January sales"              |
+|                    |   subtitle = "January"                   | )                                        |
+|                    | )                                        | ~~~                                      |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Add a source       | ~~~r                                     | ~~~r                                     |
+|                    | tab_source_note(                         | tt(d, notes = "Source A")                |
+|                    |   g,                                     | ~~~                                      |
+|                    |   "Source A"                             |                                          |
+|                    | )                                        |                                          |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Two notes          | ~~~r                                     | ~~~r                                     |
+|                    | tab_source_note(g, "A") |>               | tt(d, notes = c("A", "B"))               |
+|                    |   tab_source_note("B")                   | ~~~                                      |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Footnote one value | ~~~r                                     | ~~~r                                     |
+|                    | tab_footnote(                            | tt(                                      |
+|                    |   g,                                     |   d,                                     |
+|                    |   "Estimate",                            |   notes = list(                          |
+|                    |   cells_body(n, 1)                       |     a = list(                            |
+|                    | )                                        |       i = 1,                             |
+|                    | ~~~                                      |       j = 3,                             |
+|                    |                                          |       text = "Estimate"                  |
+|                    |                                          |     )                                    |
+|                    |                                          |   )                                      |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Footnote a heading | ~~~r                                     | ~~~r                                     |
+|                    | tab_footnote(                            | tt(                                      |
+|                    |   g,                                     |   d,                                     |
+|                    |   "Share",                               |   notes = list(                          |
+|                    |   cells_column_labels(rate)              |     a = list(                            |
+|                    | )                                        |       i = 0,                             |
+|                    | ~~~                                      |       j = 4,                             |
+|                    |                                          |       text = "Share"                     |
+|                    |                                          |     )                                    |
+|                    |                                          |   )                                      |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Full width         | ~~~r                                     | ~~~r                                     |
+|                    | tab_options(                             | tt(d, width = 1)                         |
+|                    |   g,                                     | ~~~                                      |
+|                    |   table.width = pct(100)                 |                                          |
+|                    | )                                        |                                          |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Half width         | ~~~r                                     | ~~~r                                     |
+|                    | tab_options(                             | tt(d, width = .5)                        |
+|                    |   g,                                     | ~~~                                      |
+|                    |   table.width = pct(50)                  |                                          |
+|                    | )                                        |                                          |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Column proportions | ~~~r                                     | ~~~r                                     |
+|                    | d[c("team", "item")] |>                  | d[c("team", "item")] |>                  |
+|                    |   gt() |>                                |   tt(width = c(.3, .7))                  |
+|                    |   cols_width(                            | ~~~                                      |
+|                    |     team ~ pct(30),                      |                                          |
+|                    |     item ~ pct(70)                       |                                          |
+|                    |   )                                      |                                          |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+
+### Data and labels {#changing-the-data-and-labels}
+
+In gt, hidden columns can still supply values to other operations. Subsetting a data frame before calling `tt()` removes the omitted columns entirely. See [gt column visibility](https://gt.rstudio.com/reference/cols_hide.html) and [tinytable column selection](tinytable.qmd).
+
++--------------------+------------------------------------------+------------------------------------------+
+| Task               | gt                                       | tinytable                                |
++====================+==========================================+==========================================+
+| Keep two columns   | ~~~r                                     | ~~~r                                     |
+|                    | cols_hide(g, -c(item, n))                | d[c("item", "n")] |>                     |
+|                    | ~~~                                      |   tt()                                   |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Remove one column  | ~~~r                                     | ~~~r                                     |
+|                    | cols_hide(g, team)                       | subset(d, select = -team) |>             |
+|                    | ~~~                                      |   tt()                                   |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Remove one row     | ~~~r                                     | ~~~r                                     |
+|                    | rows_hide(g, rows = 2)                   | tt(d[-2, ])                              |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Exclude zero       | ~~~r                                     | ~~~r                                     |
+| counts             | rows_hide(g, rows = n == 0)              | subset(d, n != 0) |>                     |
+|                    | ~~~                                      |   tt()                                   |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Move item first    | ~~~r                                     | ~~~r                                     |
+|                    | cols_move_to_start(g, item)              | rest <- setdiff(                         |
+|                    | ~~~                                      |   names(d), "item"                       |
+|                    |                                          | )                                        |
+|                    |                                          | d[c("item", rest)] |> tt()               |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Move team last     | ~~~r                                     | ~~~r                                     |
+|                    | cols_move_to_end(g, team)                | rest <- setdiff(                         |
+|                    | ~~~                                      |   names(d), "team"                       |
+|                    |                                          | )                                        |
+|                    |                                          | d[c(rest, "team")] |> tt()               |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Sort by count      | ~~~r                                     | ~~~r                                     |
+|                    | rows <- order(d$n)                       | rows <- order(d$n)                       |
+|                    | d[rows, ] |> gt()                        | d[rows, ] |> tt()                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Calculate a column | ~~~r                                     | ~~~r                                     |
+|                    | cols_add(g, half = n / 2)                | transform(d, half = n / 2) |>            |
+|                    | ~~~                                      |   tt()                                   |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Label two columns  | ~~~r                                     | ~~~r                                     |
+|                    | cols_label(                              | out <- z                                 |
+|                    |   g,                                     | names(out)[3:4] <- c(                    |
+|                    |   n = "Count",                           |   "Count", "Share"                       |
+|                    |   rate = "Share"                         | )                                        |
+|                    | )                                        | out                                      |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Capitalize labels  | ~~~r                                     | ~~~r                                     |
+|                    | cols_label_with(                         | tt(d, colnames = toupper)                |
+|                    |   g,                                     | ~~~                                      |
+|                    |   fn = toupper                           |                                          |
+|                    | )                                        |                                          |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Hide labels        | ~~~r                                     | ~~~r                                     |
+|                    | tab_options(                             | tt(d, colnames = FALSE)                  |
+|                    |   g,                                     | ~~~                                      |
+|                    |   column_labels.hidden = TRUE            |                                          |
+|                    | )                                        |                                          |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Combine two fields | ~~~r                                     | ~~~r                                     |
+|                    | cols_merge(                              | transform(                               |
+|                    |   g,                                     |   d,                                     |
+|                    |   c(team, item),                         |   team = paste0(                         |
+|                    |   pattern = "{1}: {2}"                   |     team, ": ", item                     |
+|                    | )                                        |   ),                                     |
+|                    | ~~~                                      |   item = NULL                            |
+|                    |                                          | ) |>                                     |
+|                    |                                          |   tt()                                   |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+
+### Groups and spans
+
+Compare [gt spanners](https://gt.rstudio.com/reference/tab_spanner.html) with [Groups and labels](group.qmd). Sort the input into contiguous runs before grouping in tinytable. Inserting group headings changes displayed row numbers. A cell span covers adjacent cells and keeps only the anchor value.
+
++--------------------+------------------------------------------+------------------------------------------+
+| Task               | gt                                       | tinytable                                |
++====================+==========================================+==========================================+
+| Group rows by team | ~~~r                                     | ~~~r                                     |
+|                    | gt(                                      | subset(d, select = -team) |>             |
+|                    |   d,                                     |   tt() |>                                |
+|                    |   groupname_col = "team"                 |   group_tt(i = d$team)                   |
+|                    | )                                        | ~~~                                      |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Identify the first | ~~~r                                     | ~~~r                                     |
+| two rows           | tab_row_group(                           | group_tt(                                |
+|                    |   g, "Late", 3:4                         |   z,                                     |
+|                    | ) |>                                     |   i = list(Early = 1, Late = 3)          |
+|                    |   tab_row_group("Early", 1:2)            | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Group by a         | ~~~r                                     | ~~~r                                     |
+| condition          | tab_row_group(                           | group_tt(                                |
+|                    |   g, "Team B", team == "B"               |   z,                                     |
+|                    | ) |>                                     |   i = paste("Team", d$team)              |
+|                    |   tab_row_group(                         | )                                        |
+|                    |     "Team A", team == "A"                | ~~~                                      |
+|                    |   )                                      |                                          |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Span two columns   | ~~~r                                     | ~~~r                                     |
+|                    | tab_spanner(                             | group_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   "Sales",                               |   j = list(Sales = 3:4)                  |
+|                    |   columns = c(n, rate)                   | )                                        |
+|                    | )                                        | ~~~                                      |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Split names at an  | ~~~r                                     | ~~~r                                     |
+| underscore         | data.frame(                              | data.frame(                              |
+|                    |   x_a = 1, x_b = 2                       |   x_a = 1, x_b = 2                       |
+|                    | ) |>                                     | ) |>                                     |
+|                    |   gt() |>                                |   tt() |>                                |
+|                    |   tab_spanner_delim(delim = "_")         |   group_tt(j = "_")                      |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Merge equal team   | Use row groups for a separate heading    | ~~~r                                     |
+| cells              | per team.                                | style_tt(                                |
+|                    |                                          |   z,                                     |
+|                    |                                          |   j = team,                              |
+|                    |                                          |   rowspan = "auto"                       |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Span two body rows | Row groups give a different layout.      | ~~~r                                     |
+|                    |                                          | style_tt(                                |
+|                    |                                          |   z,                                     |
+|                    |                                          |   i = 1,                                 |
+|                    |                                          |   j = 1,                                 |
+|                    |                                          |   rowspan = 2                            |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Span two body      | `cols_merge()` combines values into one  | ~~~r                                     |
+| columns            | column across the table.                 | style_tt(                                |
+|                    |                                          |   z,                                     |
+|                    |                                          |   i = 1,                                 |
+|                    |                                          |   j = 1,                                 |
+|                    |                                          |   colspan = 2                            |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+
+### Numbers
+
+See [gt numeric formatting](https://gt.rstudio.com/reference/fmt_number.html) and [Formatting](format.qmd). Choose decimal places or significant figures explicitly. In tinytable, `digits` alone sets a minimum precision for the whole column. The examples below target similar presentations, and details such as exponent notation, rounding and separators can differ.
+
++--------------------+------------------------------------------+------------------------------------------+
+| Task               | gt                                       | tinytable                                |
++====================+==========================================+==========================================+
+| Integer counts     | ~~~r                                     | ~~~r                                     |
+|                    | fmt_integer(                             | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   n,                                     |   j = n,                                 |
+|                    |   use_seps = FALSE                       |   digits = 0                             |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Two fixed decimals | ~~~r                                     | ~~~r                                     |
+|                    | fmt_number(                              | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   rate,                                  |   j = rate,                              |
+|                    |   decimals = 2                           |   sprintf = "%.2f"                       |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Drop trailing      | ~~~r                                     | ~~~r                                     |
+| zeros              | fmt_number(                              | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   rate,                                  |   j = rate,                              |
+|                    |   decimals = 3,                          |   digits = 3,                            |
+|                    |   drop_trailing_zeros = TRUE             |   num_fmt = "decimal"                    |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Two significant    | ~~~r                                     | ~~~r                                     |
+| figures per cell   | fmt_number(                              | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   rate,                                  |   j = rate,                              |
+|                    |   n_sigfig = 2                           |   digits = 2,                            |
+|                    | )                                        |   num_fmt = "significant_cell",          |
+|                    | ~~~                                      |   num_zero = TRUE                        |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Drop the leading   | ~~~r                                     | ~~~r                                     |
+| zero               | fmt_number(                              | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   rate,                                  |   j = rate,                              |
+|                    |   drop_leading_zero = TRUE               |   digits = 2,                            |
+|                    | )                                        |   num_fmt = "decimal",                   |
+|                    | ~~~                                      |   num_zero_leading = FALSE               |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Group thousands    | ~~~r                                     | ~~~r                                     |
+|                    | fmt_integer(                             | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   n,                                     |   j = n,                                 |
+|                    |   sep_mark = ","                         |   digits = 0,                            |
+|                    | )                                        |   num_mark_big = ","                     |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Decimal comma      | ~~~r                                     | ~~~r                                     |
+|                    | fmt_number(                              | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   rate,                                  |   j = rate,                              |
+|                    |   dec_mark = ",",                        |   digits = 2,                            |
+|                    |   sep_mark = " "                         |   num_fmt = "decimal",                   |
+|                    | )                                        |   num_mark_dec = ","                     |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Shorten thousands  | ~~~r                                     | ~~~r                                     |
+|                    | fmt_number(                              | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   n,                                     |   j = n,                                 |
+|                    |   suffixing = TRUE                       |   digits = 3,                            |
+|                    | )                                        |   num_suffix = TRUE                      |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Scientific         | ~~~r                                     | ~~~r                                     |
+| notation           | fmt_scientific(g, rate)                  | format_tt(                               |
+|                    | ~~~                                      |   z,                                     |
+|                    |                                          |   j = rate,                              |
+|                    |                                          |   digits = 2,                            |
+|                    |                                          |   num_fmt = "scientific"                 |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Engineering        | ~~~r                                     | ~~~r                                     |
+| notation           | fmt_engineering(g, n)                    | format_tt(                               |
+|                    | ~~~                                      |   z,                                     |
+|                    |                                          |   j = n,                                 |
+|                    |                                          |   digits = 2,                            |
+|                    |                                          |   num_fmt = "engineering"                |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Show positive      | ~~~r                                     | ~~~r                                     |
+| signs              | fmt_number(                              | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   rate,                                  |   j = rate,                              |
+|                    |   force_sign = TRUE                      |   sprintf = "%+.2f"                      |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Prefix with USD    | ~~~r                                     | ~~~r                                     |
+| symbol             | fmt_currency(                            | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   n,                                     |   j = n,                                 |
+|                    |   currency = "USD",                      |   sprintf = "$%.2f"                      |
+|                    |   use_seps = FALSE                       | )                                        |
+|                    | )                                        | ~~~                                      |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Show a percentage  | ~~~r                                     | ~~~r                                     |
+|                    | fmt_percent(                             | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   rate,                                  |   j = rate,                              |
+|                    |   decimals = 1                           |   fn = \(x)                              |
+|                    | )                                        |     sprintf("%.1f%%", 100 * x)           |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Show parts per     | ~~~r                                     | ~~~r                                     |
+| million            | fmt_partsper(                            | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   rate,                                  |   j = rate,                              |
+|                    |   to_units = "ppm"                       |   fn = \(x)                              |
+|                    | )                                        |     sprintf("%.0f ppm", 1e6 * x)         |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Scale by 10        | ~~~r                                     | ~~~r                                     |
+|                    | fmt_number(                              | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   rate,                                  |   j = rate,                              |
+|                    |   scale_by = 10                          |   fn = \(x)                              |
+|                    | )                                        |     sprintf("%.2f", 10 * x)              |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Append a unit      | ~~~r                                     | ~~~r                                     |
+|                    | fmt_integer(                             | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   n,                                     |   j = n,                                 |
+|                    |   pattern = "{x} kg",                    |   sprintf = "%.0f kg"                    |
+|                    |   use_seps = FALSE                       | )                                        |
+|                    | )                                        | ~~~                                      |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Wrap in brackets   | ~~~r                                     | ~~~r                                     |
+|                    | fmt_number(                              | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   rate,                                  |   j = rate,                              |
+|                    |   pattern = "[{x}]"                      |   sprintf = "[%.2f]"                     |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Format only row 2  | ~~~r                                     | ~~~r                                     |
+|                    | fmt_number(                              | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   rate,                                  |   i = 2,                                 |
+|                    |   rows = 2,                              |   j = rate,                              |
+|                    |   decimals = 3                           |   sprintf = "%.3f"                       |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Format by          | ~~~r                                     | ~~~r                                     |
+| condition          | fmt_number(                              | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   rate,                                  |   i = n > 1000,                          |
+|                    |   rows = n > 1000,                       |   j = rate,                              |
+|                    |   decimals = 3                           |   sprintf = "%.3f"                       |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Use a custom       | ~~~r                                     | ~~~r                                     |
+| formatter          | fmt(                                     | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   rate,                                  |   j = rate,                              |
+|                    |   fns = \(x) sprintf("%.4f", x)          |   fn = \(x) sprintf("%.4f", x)           |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+
+### Dates, booleans and text {#dates-logical-values-and-text}
+
+Compare [gt substitutions](https://gt.rstudio.com/reference/sub_missing.html) with [tinytable formatting](format.qmd). A tinytable replacement list uses the new text as the name and the old values as the contents. The Markdown example uses Pandoc in tinytable.
+
++--------------------+------------------------------------------+------------------------------------------+
+| Task               | gt                                       | tinytable                                |
++====================+==========================================+==========================================+
+| ISO dates          | ~~~r                                     | ~~~r                                     |
+|                    | fmt_date(                                | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   day,                                   |   j = day,                               |
+|                    |   date_style = "iso"                     |   date = "%Y-%m-%d"                      |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Year only          | ~~~r                                     | ~~~r                                     |
+|                    | fmt_date(                                | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   day,                                   |   j = day,                               |
+|                    |   date_style = "year"                    |   date = "%Y"                            |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Custom date        | ~~~r                                     | ~~~r                                     |
+| pattern            | fmt(                                     | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   day,                                   |   j = day,                               |
+|                    |   fns = \(x) format(x, "%d/%m")          |   date = "%d/%m"                         |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Yes or no          | ~~~r                                     | ~~~r                                     |
+|                    | fmt_tf(                                  | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   ok,                                    |   j = ok,                                |
+|                    |   true_val = "Yes",                      |   bool = \(x)                            |
+|                    |   false_val = "No"                       |     ifelse(x, "Yes", "No")               |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Mark missing       | ~~~r                                     | ~~~r                                     |
+| values             | sub_missing(                             | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   ok,                                    |   j = ok,                                |
+|                    |   missing_text = "?"                     |   replace = "?"                          |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Replace zero       | ~~~r                                     | ~~~r                                     |
+|                    | sub_zero(                                | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   n,                                     |   j = n,                                 |
+|                    |   zero_text = "None"                     |   replace = list(None = "0")             |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Replace a label    | ~~~r                                     | ~~~r                                     |
+|                    | sub_values(                              | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   team,                                  |   j = team,                              |
+|                    |   values = "A",                          |   replace = list(East = "A")             |
+|                    |   replacement = "East"                   | )                                        |
+|                    | )                                        | ~~~                                      |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Uppercase text     | ~~~r                                     | ~~~r                                     |
+|                    | fmt(g, item, fns = toupper)              | format_tt(                               |
+|                    | ~~~                                      |   z,                                     |
+|                    |                                          |   j = item,                              |
+|                    |                                          |   fn = toupper                           |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Prefix text        | ~~~r                                     | ~~~r                                     |
+|                    | fmt(                                     | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   item,                                  |   j = item,                              |
+|                    |   fns = \(x) paste("Tree", x)            |   sprintf = "Tree %s"                    |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Abbreviate text    | ~~~r                                     | ~~~r                                     |
+|                    | fmt(                                     | format_tt(                               |
+|                    |   g,                                     |   z,                                     |
+|                    |   item,                                  |   j = item,                              |
+|                    |   fns = \(x) substr(x, 1, 2)             |   fn = \(x) substr(x, 1, 2)              |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Render Markdown    | ~~~r                                     | ~~~r                                     |
+|                    | fmt_markdown(g, item)                    | format_tt(                               |
+|                    | ~~~                                      |   z,                                     |
+|                    |                                          |   j = item,                              |
+|                    |                                          |   markdown = TRUE                        |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Render links       | ~~~r                                     | ~~~r                                     |
+|                    | data.frame(                              | data.frame(                              |
+|                    |   u = "https://r-project.org"            |   u = "[R](https://r-project.org)"       |
+|                    | ) |>                                     | ) |>                                     |
+|                    |   gt() |>                                |   tt() |>                                |
+|                    |   fmt_url(u)                             |   format_tt(                             |
+|                    | ~~~                                      |     j = u, markdown = TRUE               |
+|                    |                                          |   )                                      |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+
+### Cell selection {#targeting-specific-cells}
+
+In [gt](https://gt.rstudio.com/reference/cells_body.html), a location helper describes a region. In [tinytable](style.qmd), `i` selects rows and `j` selects columns. Bare column names refer to the original data. A single quoted string in `j` is a regular expression on the displayed labels. Use anchors for an exact match. The examples apply boldface to make the selection visible.
+
++--------------------+------------------------------------------+------------------------------------------+
+| Task               | gt                                       | tinytable                                |
++====================+==========================================+==========================================+
+| One cell           | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = 2,                                 |
+|                    |   cells_body(n, 2)                       |   j = n,                                 |
+|                    | )                                        |   bold = TRUE                            |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| One body row       | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = 1,                                 |
+|                    |   cells_body(rows = 1)                   |   bold = TRUE                            |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Two separate rows  | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = c(1, 3),                           |
+|                    |   cells_body(rows = c(1, 3))             |   bold = TRUE                            |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Every second row   | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = seq(2, nrow(d), 2),                |
+|                    |   cells_body(rows = c(2, 4))             |   bold = TRUE                            |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Rows by value      | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = team == "A",                       |
+|                    |   cells_body(rows = team == "A")         |   bold = TRUE                            |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Two conditions     | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = n > 0 & rate < .5,                 |
+|                    |   cells_body(                            |   bold = TRUE                            |
+|                    |     rows = n > 0 & rate < .5             | )                                        |
+|                    |   )                                      | ~~~                                      |
+|                    | )                                        |                                          |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Missing cells      | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = is.na(ok),                         |
+|                    |   cells_body(ok, is.na(ok))              |   j = ok,                                |
+|                    | )                                        |   bold = TRUE                            |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Whole body column  | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = 1:4,                               |
+|                    |   cells_body(n)                          |   j = n,                                 |
+|                    | )                                        |   bold = TRUE                            |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| By position        | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = 1:4,                               |
+|                    |   cells_body(3:4)                        |   j = 3:4,                               |
+|                    | )                                        |   bold = TRUE                            |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| By name            | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = 1:4,                               |
+|                    |   cells_body(c(item, rate))              |   j = c(item, rate),                     |
+|                    | )                                        |   bold = TRUE                            |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| By prefix          | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = 1:4,                               |
+|                    |   cells_body(starts_with("r"))           |   j = "^r",                              |
+|                    | )                                        |   bold = TRUE                            |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Exact name         | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = 1:4,                               |
+|                    |   cells_body("n")                        |   j = "^n$",                             |
+|                    | )                                        |   bold = TRUE                            |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| By type            | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = 1:4,                               |
+|                    |   cells_body(where(is.numeric))          |   j = is.numeric,                        |
+|                    | )                                        |   bold = TRUE                            |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| One heading        | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = 0,                                 |
+|                    |   cells_column_labels(n)                 |   j = n,                                 |
+|                    | )                                        |   bold = TRUE                            |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| All headings       | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   i = "colnames",                        |
+|                    |   cells_column_labels()                  |   bold = TRUE                            |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Row groups         | ~~~r                                     | ~~~r                                     |
+|                    | gt(                                      | group_tt(z, i = d$team) |>               |
+|                    |   d, groupname_col = "team"              |   style_tt(                              |
+|                    | ) |>                                     |     i = "groupi",                        |
+|                    |   tab_style(                             |     bold = TRUE                          |
+|                    |     b, cells_row_groups()                |   )                                      |
+|                    |   )                                      | ~~~                                      |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Column groups      | ~~~r                                     | ~~~r                                     |
+|                    | tab_spanner(                             | group_tt(                                |
+|                    |   g, "Sales", c(n, rate)                 |   z, j = list(Sales = 3:4)               |
+|                    | ) |>                                     | ) |>                                     |
+|                    |   tab_style(                             |   style_tt(                              |
+|                    |     b,                                   |     i = "groupj",                        |
+|                    |     cells_column_spanners()              |     bold = TRUE                          |
+|                    |   )                                      |   )                                      |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+
+### Styling {#text-fills-and-borders}
+
+[gt styling](https://gt.rstudio.com/reference/tab_style.html) focuses on HTML. In tinytable the available styles vary by output format. For the examples in this section, define `p <- cells_body(item)` to target the item column in gt. In tinytable, `i = 1:4` restricts the style to the four body rows. See [Style](style.qmd).
+
++--------------------+------------------------------------------+------------------------------------------+
+| Task               | gt                                       | tinytable                                |
++====================+==========================================+==========================================+
+| Bold               | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(g, b, p)                       | style_tt(                                |
+|                    | ~~~                                      |   z,                                     |
+|                    |                                          |   1:4,                                   |
+|                    |                                          |   item,                                  |
+|                    |                                          |   bold = TRUE                            |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Italic             | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   cell_text(style = "italic"),           |   1:4,                                   |
+|                    |   p                                      |   item,                                  |
+|                    | )                                        |   italic = TRUE                          |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Monospace          | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   cell_text(font = "monospace"),         |   1:4,                                   |
+|                    |   p                                      |   item,                                  |
+|                    | )                                        |   monospace = TRUE                       |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Underline          | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   cell_text(                             |   1:4,                                   |
+|                    |     decorate = "underline"               |   item,                                  |
+|                    |   ),                                     |   underline = TRUE                       |
+|                    |   p                                      | )                                        |
+|                    | )                                        | ~~~                                      |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Strike through     | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   cell_text(                             |   1:4,                                   |
+|                    |     decorate = "line-through"            |   item,                                  |
+|                    |   ),                                     |   strikeout = TRUE                       |
+|                    |   p                                      | )                                        |
+|                    | )                                        | ~~~                                      |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Increase font size | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   cell_text(size = pct(125)),            |   1:4,                                   |
+|                    |   p                                      |   item,                                  |
+|                    | )                                        |   fontsize = 1.25                        |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Indent             | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   cell_text(indent = "1em"),             |   1:4,                                   |
+|                    |   p                                      |   item,                                  |
+|                    | )                                        |   indent = 1                             |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Text color         | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   cell_text(color = "navy"),             |   1:4,                                   |
+|                    |   p                                      |   item,                                  |
+|                    | )                                        |   color = "navy"                         |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Cell fill          | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   cell_fill(color = "gold"),             |   1:4,                                   |
+|                    |   p                                      |   item,                                  |
+|                    | )                                        |   background = "gold"                    |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Combine styles     | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   list(                                  |   1:4,                                   |
+|                    |     b,                                   |   item,                                  |
+|                    |     cell_fill(color = "gold")            |   bold = TRUE,                           |
+|                    |   ),                                     |   background = "gold"                    |
+|                    |   p                                      | )                                        |
+|                    | )                                        | ~~~                                      |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Center a column    | ~~~r                                     | ~~~r                                     |
+|                    | cols_align(                              | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   "center",                              |   j = item,                              |
+|                    |   item                                   |   align = "c"                            |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Left align         | ~~~r                                     | ~~~r                                     |
+|                    | cols_align(g, "left", rate)              | style_tt(                                |
+|                    | ~~~                                      |   z,                                     |
+|                    |                                          |   j = rate,                              |
+|                    |                                          |   align = "l"                            |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Right align        | ~~~r                                     | ~~~r                                     |
+|                    | cols_align(g, "right", item)             | style_tt(                                |
+|                    | ~~~                                      |   z,                                     |
+|                    |                                          |   j = item,                              |
+|                    |                                          |   align = "r"                            |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Align decimals     | ~~~r                                     | LaTeX with siunitx only. Use             |
+|                    | cols_align_decimal(g, rate)              | `style_tt(z, j = rate, align = "d")`.    |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Align at top       | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   cell_text(v_align = "top"),            |   1:4,                                   |
+|                    |   p                                      |   item,                                  |
+|                    | )                                        |   alignv = "t"                           |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Underline a row    | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   cell_borders(                          |   i = 2,                                 |
+|                    |     sides = "bottom"                     |   line = "b"                             |
+|                    |   ),                                     | )                                        |
+|                    |   cells_body(rows = 2)                   | ~~~                                      |
+|                    | )                                        |                                          |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Outline a cell     | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   cell_borders(                          |   1,                                     |
+|                    |     sides = "all",                       |   item,                                  |
+|                    |     color = "blue"                       |   line = "tblr",                         |
+|                    |   ),                                     |   line_color = "blue"                    |
+|                    |   cells_body(item, 1)                    | )                                        |
+|                    | )                                        | ~~~                                      |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Dashed rule        | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   cell_borders(                          |   i = 3,                                 |
+|                    |     sides = "top",                       |   line = "t",                            |
+|                    |     style = "dashed"                     |   line_type = "dashed"                   |
+|                    |   ),                                     | )                                        |
+|                    |   cells_body(rows = 3)                   | ~~~                                      |
+|                    | )                                        |                                          |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| Striped rows       | ~~~r                                     | ~~~r                                     |
+|                    | opt_row_striping(g)                      | theme_striped(z)                         |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Grid lines         | ~~~r                                     | ~~~r                                     |
+|                    | opt_table_lines(g, "all")                | theme_grid(z)                            |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Remove rules       | ~~~r                                     | ~~~r                                     |
+|                    | opt_table_lines(g, "none")               | theme_empty(z)                           |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+
+### Data visuals {#data-driven-visuals}
+
+See [gt data colors](https://gt.rstudio.com/reference/data_color.html), [tinytable styling](style.qmd) and [plots](plot.qmd). The gt color scale can choose a contrasting text color. In tinytable, a style function receives the original selected values of each column. The example below chooses one of four fill colors by rank.
+
++--------------------+------------------------------------------+------------------------------------------+
+| Task               | gt                                       | tinytable                                |
++====================+==========================================+==========================================+
+| Bold large counts  | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   b,                                     |   j = n,                                 |
+|                    |   cells_body(n, n > 1000)                |   bold = \(x) x > 1000                   |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Flag zeros         | ~~~r                                     | ~~~r                                     |
+|                    | tab_style_body(                          | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   cell_text(color = "red"),              |   j = n,                                 |
+|                    |   columns = n,                           |   color = \(x)                           |
+|                    |   values = 0                             |     ifelse(x == 0, "red", NA)            |
+|                    | )                                        | )                                        |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Highlight maximum  | ~~~r                                     | ~~~r                                     |
+|                    | tab_style(                               | style_tt(                                |
+|                    |   g,                                     |   z,                                     |
+|                    |   cell_fill(color = "gold"),             |   j = n,                                 |
+|                    |   cells_body(n, n == max(n))             |   background = \(x)                      |
+|                    | )                                        |     ifelse(                              |
+|                    | ~~~                                      |       x == max(x),                       |
+|                    |                                          |       "gold",                            |
+|                    |                                          |       NA                                 |
+|                    |                                          |     )                                    |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Shade by value     | ~~~r                                     | ~~~r                                     |
+|                    | data_color(                              | shades <- colorRampPalette(              |
+|                    |   g,                                     |   c("white", "skyblue")                  |
+|                    |   columns = rate,                        | )                                        |
+|                    |   palette = c(                           | style_tt(                                |
+|                    |     "white",                             |   z,                                     |
+|                    |     "skyblue"                            |   j = rate,                              |
+|                    |   )                                      |   background = \(x)                      |
+|                    | )                                        |     shades(length(x))[rank(x)]           |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Draw bars for      | ~~~r                                     | ~~~r                                     |
+| counts             | cols_nanoplot(                           | plot_tt(                                 |
+|                    |   g,                                     |   z,                                     |
+|                    |   n,                                     |   j = n,                                 |
+|                    |   plot_type = "bar"                      |   fun = "bar",                           |
+|                    | )                                        |   data = as.list(d$n)                    |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+
+### Interactive HTML
+
+The [gt interactive view](https://gt.rstudio.com/reference/opt_interactive.html) uses reactable. [Interactive tinytable](interactive.qmd) uses Tabulator. The two engines have different defaults, controls and styling support.
+
++--------------------+------------------------------------------+------------------------------------------+
+| Task               | gt                                       | tinytable                                |
++====================+==========================================+==========================================+
+| Enable             | ~~~r                                     | ~~~r                                     |
+| interactivity      | opt_interactive(g)                       | theme_html(                              |
+|                    | ~~~                                      |   z,                                     |
+|                    |                                          |   engine = "tabulator"                   |
+|                    |                                          | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Table search       | ~~~r                                     | ~~~r                                     |
+|                    | opt_interactive(                         | theme_html(                              |
+|                    |   g,                                     |   z,                                     |
+|                    |   use_search = TRUE                      |   engine = "tabulator",                  |
+|                    | )                                        |   tabulator_search = "top"               |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Column filters     | ~~~r                                     | ~~~r                                     |
+|                    | opt_interactive(                         | theme_html(                              |
+|                    |   g,                                     |   z,                                     |
+|                    |   use_filters = TRUE                     |   engine = "tabulator",                  |
+|                    | )                                        |   tabulator_search = "column"            |
+|                    | ~~~                                      | )                                        |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Page size menu     | ~~~r                                     | ~~~r                                     |
+|                    | opt_interactive(                         | theme_html(                              |
+|                    |   g,                                     |   z,                                     |
+|                    |   use_page_size_select = TRUE,           |   engine = "tabulator",                  |
+|                    |   page_size_default = 2,                 |   tabulator_pagination = c(2, 4)         |
+|                    |   page_size_values = c(2, 4)             | )                                        |
+|                    | )                                        | ~~~                                      |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+
+### Export {#saving-and-reusing-output}
+
+See [gtsave](https://gt.rstudio.com/reference/gtsave.html) and [save_tt](https://vincentarelbundock.github.io/tinytable/man/save_tt.html). Each file example assumes a fresh destination. Use `overwrite = TRUE` with `save_tt()` to replace an existing file. Some exports require additional software. In particular, gt uses a browser for PDF output and tinytable uses LaTeX.
+
++--------------------+------------------------------------------+------------------------------------------+
+| Task               | gt                                       | tinytable                                |
++====================+==========================================+==========================================+
+| HTML file          | ~~~r                                     | ~~~r                                     |
+|                    | gtsave(g, "sales.html")                  | save_tt(z, "sales.html")                 |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Word document      | ~~~r                                     | ~~~r                                     |
+|                    | gtsave(g, "sales.docx")                  | save_tt(z, "sales.docx")                 |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| LaTeX file         | ~~~r                                     | ~~~r                                     |
+|                    | gtsave(g, "sales.tex")                   | save_tt(z, "sales.tex")                  |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| PDF file           | ~~~r                                     | ~~~r                                     |
+|                    | gtsave(g, "sales.pdf")                   | save_tt(z, "sales.pdf")                  |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| PNG image          | ~~~r                                     | ~~~r                                     |
+|                    | gtsave(g, "sales.png")                   | save_tt(z, "sales.png")                  |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Typst file         | No Typst extension in `gtsave()`.        | ~~~r                                     |
+|                    |                                          | save_tt(z, "sales.typ")                  |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Markdown file      | No Markdown extension in `gtsave()`.     | ~~~r                                     |
+|                    |                                          | save_tt(z, "sales.md")                   |
+|                    |                                          | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Rich text file     | ~~~r                                     | No RTF extension in `save_tt()`.         |
+|                    | gtsave(g, "sales.rtf")                   |                                          |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| PowerPoint file    | ~~~r                                     | No PPTX extension in `save_tt()`.        |
+|                    | gtsave(g, "sales.pptx")                  |                                          |
+|                    | ~~~                                      |                                          |
++--------------------+------------------------------------------+------------------------------------------+
+| HTML source        | ~~~r                                     | ~~~r                                     |
+|                    | as_raw_html(g)                           | save_tt(z, "html")                       |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| LaTeX source       | ~~~r                                     | ~~~r                                     |
+|                    | as_latex(g)                              | save_tt(z, "latex")                      |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Word XML           | ~~~r                                     | ~~~r                                     |
+|                    | as_word(g)                               | save_tt(z, "docx")                       |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+
+| Formatted values   | ~~~r                                     | ~~~r                                     |
+|                    | extract_body(g)                          | save_tt(z, "dataframe")                  |
+|                    | ~~~                                      | ~~~                                      |
++--------------------+------------------------------------------+------------------------------------------+

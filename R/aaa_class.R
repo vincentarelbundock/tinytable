@@ -18,7 +18,6 @@ setClass(
     body = "character",
     html_class = "character",
     html_css_rule = "NULLorCharacter",
-    factor_levels = "list",
     html_interactive = "list",
     html_script = "NULLorCharacter",
     caption = "NULLorCharacter",

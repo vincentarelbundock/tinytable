@@ -90,3 +90,36 @@ expect_error(save_tt(theme_html(tab, engine = "tabulator"), "html"), "standard")
 expect_error(save_tt(style_tt(tab, i = 1, j = 1, rowspan = 2), "html"), "manual")
 expect_error(save_tt(style_tt(tab, i = 1, j = 1, colspan = 2), "html"), "manual")
 expect_error(save_tt(interactive_tt(base, filter = list(id = "range")), "html"), "interpret")
+
+# Serialized tables created before interactive_tt() lack its slot.
+legacy <- base
+attr(legacy, "html_interactive") <- NULL
+legacy <- unserialize(serialize(legacy, NULL))
+expect_equal(strip_random(save_tt(legacy, "html")), strip_random(save_tt(base, "html")))
+expect_true(grepl("tt-interactive", save_tt(interactive_tt(subset(legacy, select = "p")), "html")))
+
+inserted <- group_tt(tt(head(iris)), i = 2, j = matrix(names(iris), nrow = 1)) |>
+  interactive_tt()
+expect_error(save_tt(style_tt(inserted, i = 2, j = 1, rowspan = 2), "html"), "manual")
+expect_error(save_tt(style_tt(inserted, i = 2, j = 1, colspan = 2), "html"), "manual")
+
+datetime_html <- function(value) {
+  tt(data.frame(time = value)) |>
+    interactive_tt(filter = list(time = "datetime")) |>
+    save_tt("html")
+}
+expect_error(datetime_html("2026-01-01 9:30"), "interpret")
+expect_true(grepl("09:30", datetime_html("2026-01-01 09:30")))
+expect_error(interactive_tt(base, lazy = NA))
+
+if (requireNamespace("xfun", quietly = TRUE) && capabilities("png")) {
+  # A header plot or a custom plot with non-numeric data leaves body ranks intact.
+  draw <- function(d, ...) function() graphics::plot.new()
+  for (rows in list(0, 1:3)) {
+    plotted <- tt(dat) |>
+      plot_tt(i = rows, j = 2, data = as.list(letters[seq_along(rows)]), fun = draw) |>
+      theme_html(portable = TRUE) |>
+      interactive_tt()
+    expect_true(grepl('"ranks":[2,1,3]', save_tt(plotted, "html"), fixed = TRUE))
+  }
+}

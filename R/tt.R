@@ -147,16 +147,6 @@ tt.default <- function(
     stop("The `colnames` argument must be TRUE, FALSE, 'label', or a function.", call. = FALSE)
   }
 
-  # Preserve level order for interactive sorting without changing the
-  # character vectors used by existing formatters and style callbacks.
-  factor_levels <- vector("list", ncol(x))
-  for (i in seq_along(x)) {
-    if (is.factor(x[[i]])) {
-      factor_levels[[i]] <- levels(x[[i]])
-      x[[i]] <- as.character(x[[i]])
-    }
-  }
-
   assert_numeric(width, lower = 0, null.ok = TRUE)
   if (!length(width) %in% c(0, 1, ncol(x))) {
     msg <- sprintf("The `width` argument must have length 1 or %s.", ncol(x))
@@ -177,7 +167,6 @@ tt.default <- function(
     rn <- data.frame(format(row.names(x)))
     rn <- stats::setNames(rn, "rowname")
     x <- cbind(rn, x)
-    factor_levels <- c(list(NULL), factor_levels)
     if (isTRUE(nocol)) {
       colnames(x) <- NULL
     }
@@ -186,6 +175,11 @@ tt.default <- function(
   # formatting options are limited here
   # after creating the table since the new lazy system
   tab <- x
+  # Keep factors in the source data for selectors. Display values can be
+  # replaced freely without adding factor levels.
+  for (i in seq_along(tab)) {
+    if (is.factor(tab[[i]])) tab[[i]] <- as.character(tab[[i]])
+  }
   if (!is.null(digits)) {
     tab <- format_tt(tab, digits = digits)
   }
@@ -215,8 +209,6 @@ tt.default <- function(
     height = height,
     colnames = colnames
   )
-
-  out@factor_levels <- factor_levels
 
   if (!is.null(colnames_fn)) {
     labels <- colnames_fn(names(out))

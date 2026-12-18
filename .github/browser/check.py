@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 from interactive import check_interactive
 
-interactive = ("display", "grouped", "full", "both", "paged")
+interactive = ("display", "grouped", "full", "both", "paged", "inserted", "blocked")
 
 pages = Path(sys.argv[1]).resolve()
 engine = sys.argv[2]
@@ -42,12 +42,18 @@ def check(page, case, mode, scripts=True):
         if url.startswith(site):
             path = (pages / urlsplit(url).path.lstrip("/")).resolve()
             if path.is_relative_to(pages) and path.is_file():
+                if case == "blocked":
+                    return route.fulfill(path=path, headers={"Content-Security-Policy": "script-src 'none'"})
                 return route.fulfill(path=path)
         errors.append(f"Unexpected request: {url}")
         route.abort()
 
     page.route("**/*", serve)
     page.on("pageerror", lambda error: errors.append(str(error)))
+    if case == "inserted":
+        page.add_init_script("""window.MathJax = {typesetPromise: async rows => {
+            rows.forEach(row => row.dataset.typeset = 'yes');
+        }}""")
     page.goto(f"{site}{case}.html")
     assert not errors, errors
     assert seen == (set() if portable else set(assets)), seen

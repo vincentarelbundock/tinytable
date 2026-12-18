@@ -586,17 +586,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_i3scpbn06tz1u52ub5ha");
+        window.TinyTableRules.tables.add("tinytable_1wcgy87smdsh5yzmajhz");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_i3scpbn06tz1u52ub5ha td.tinytable_css_1, #tinytable_i3scpbn06tz1u52ub5ha th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_1wcgy87smdsh5yzmajhz td.tinytable_css_1, #tinytable_1wcgy87smdsh5yzmajhz th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_i3scpbn06tz1u52ub5ha" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_1wcgy87smdsh5yzmajhz" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -619,7 +619,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </table>
     </div>
     <style>
-#tinytable_i3scpbn06tz1u52ub5ha > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_1wcgy87smdsh5yzmajhz > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -783,14 +783,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   const groups = new Set(options.groups);
   const rows = [];
   let group = null;
+  let pending = [];
   const groupRows = new Map();
   const text = cell => cell.textContent.trim();
   const labels = headers.map((h, j) => text(h) || "Column " + (j + 1));
   for (const [i, tr] of Array.from(body.rows).entries()) {
     if (groups.has(i + 1)) {
-      group = tr;
+      pending.push(tr);
       groupRows.set(tr, Array.from(tr.cells));
       continue;
+    }
+    if (pending.length) {
+      group = pending;
+      pending = [];
     }
     const cells = Array.from(tr.cells);
     rows.push({tr, cells, group, id: rows.length, text: cells.map(text)});
@@ -1064,6 +1069,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
         type = "text";
         keys = values;
+      }
+    }
+    // An automatic filter can change type when formatting or cardinality changes.
+    if (state.filters[j]) {
+      prepare();
+      const allowed = type === "select" ? ["values"] : type === "boolean" ? ["Value"] :
+        type === "text" ? ["Contains"] : ["Minimum", "Maximum", "Minimum comparison", "Maximum comparison"];
+      if (col.missing.length) allowed.push("Missing");
+      const saved = state.filters[j];
+      if (Object.keys(saved).some(name => !allowed.includes(name) ||
+          (name === "values" ? !Array.isArray(saved[name]) : typeof saved[name] !== "string"))) {
+        delete state.filters[j];
       }
     }
     const fields = [];
@@ -1435,6 +1452,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   const nextPage = button(pager, "›", () => { page++; render(); }, "Next page");
   const lastPage = button(pager, "»", () => { page = Math.ceil(matching.length / state.size) - 1; render(); }, "Last page");
 
+  // MathJax's initial document scan can miss detached pages. Serialize
+  // typesetting and skip rows that left the page while startup was pending.
+  const typeset = new WeakSet();
+  let mathQueue = Promise.resolve();
+  function typesetPage() {
+    const math = window.MathJax;
+    if (!math?.typesetPromise || lazy) return;
+    mathQueue = mathQueue.then(() => math.startup?.promise).then(async () => {
+      const fresh = Array.from(body.rows).filter(tr => !typeset.has(tr));
+      if (!fresh.length) return;
+      await math.typesetPromise(fresh);
+      fresh.forEach(tr => typeset.add(tr));
+    }).catch(error => console.warn("tinytable: MathJax typesetting failed", error));
+  }
+  if (document.readyState !== "complete") window.addEventListener("load", typesetPage, {once: true});
+
   function render() {
     const count = matching.length;
     const size = printing ? 0 : state.size;
@@ -1454,7 +1487,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (lazy) pageRows = pageRows.map(pageRow);
     for (const row of pageRows) {
       if (options.select && !row.check) addSelection(row);
-      if (row.group && row.group !== previous?.group) fragment.append(row.group);
+      if (row.group && row.group !== previous?.group) fragment.append(...row.group);
       for (const j of spanCols) {
         const cell = row.cells[j], keys = cols[j].span;
         const merge = previous && previous.group === row.group &&
@@ -1467,7 +1500,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       fragment.append(row.tr);
       previous = row;
     }
+    if (end === count && count && pending.length) fragment.append(...pending);
     body.replaceChildren(fragment);
+    typesetPage();
     syncSelection();
     save();
   }
@@ -1519,7 +1554,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_i3scpbn06tz1u52ub5ha'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[4,5,1,2,3,6]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[3,3,5,4,2,1]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,1,2,3,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[3,3,1,3,4,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,3,1,4,5,6]}]});
+(document.getElementById('tinytable_1wcgy87smdsh5yzmajhz'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[4,5,1,2,3,6]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[3,3,5,4,2,1]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,1,2,3,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[3,3,1,3,4,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,3,1,4,5,6]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>
@@ -1537,17 +1572,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_y3tyxzoie3sa7yyrrg6v");
+        window.TinyTableRules.tables.add("tinytable_kgoj580ehos9jcuciyul");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_y3tyxzoie3sa7yyrrg6v td.tinytable_css_1, #tinytable_y3tyxzoie3sa7yyrrg6v th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_kgoj580ehos9jcuciyul td.tinytable_css_1, #tinytable_kgoj580ehos9jcuciyul th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_y3tyxzoie3sa7yyrrg6v" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_kgoj580ehos9jcuciyul" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1596,7 +1631,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </table>
     </div>
     <style>
-#tinytable_y3tyxzoie3sa7yyrrg6v > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_kgoj580ehos9jcuciyul > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -1760,14 +1795,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   const groups = new Set(options.groups);
   const rows = [];
   let group = null;
+  let pending = [];
   const groupRows = new Map();
   const text = cell => cell.textContent.trim();
   const labels = headers.map((h, j) => text(h) || "Column " + (j + 1));
   for (const [i, tr] of Array.from(body.rows).entries()) {
     if (groups.has(i + 1)) {
-      group = tr;
+      pending.push(tr);
       groupRows.set(tr, Array.from(tr.cells));
       continue;
+    }
+    if (pending.length) {
+      group = pending;
+      pending = [];
     }
     const cells = Array.from(tr.cells);
     rows.push({tr, cells, group, id: rows.length, text: cells.map(text)});
@@ -2041,6 +2081,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
         type = "text";
         keys = values;
+      }
+    }
+    // An automatic filter can change type when formatting or cardinality changes.
+    if (state.filters[j]) {
+      prepare();
+      const allowed = type === "select" ? ["values"] : type === "boolean" ? ["Value"] :
+        type === "text" ? ["Contains"] : ["Minimum", "Maximum", "Minimum comparison", "Maximum comparison"];
+      if (col.missing.length) allowed.push("Missing");
+      const saved = state.filters[j];
+      if (Object.keys(saved).some(name => !allowed.includes(name) ||
+          (name === "values" ? !Array.isArray(saved[name]) : typeof saved[name] !== "string"))) {
+        delete state.filters[j];
       }
     }
     const fields = [];
@@ -2412,6 +2464,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   const nextPage = button(pager, "›", () => { page++; render(); }, "Next page");
   const lastPage = button(pager, "»", () => { page = Math.ceil(matching.length / state.size) - 1; render(); }, "Last page");
 
+  // MathJax's initial document scan can miss detached pages. Serialize
+  // typesetting and skip rows that left the page while startup was pending.
+  const typeset = new WeakSet();
+  let mathQueue = Promise.resolve();
+  function typesetPage() {
+    const math = window.MathJax;
+    if (!math?.typesetPromise || lazy) return;
+    mathQueue = mathQueue.then(() => math.startup?.promise).then(async () => {
+      const fresh = Array.from(body.rows).filter(tr => !typeset.has(tr));
+      if (!fresh.length) return;
+      await math.typesetPromise(fresh);
+      fresh.forEach(tr => typeset.add(tr));
+    }).catch(error => console.warn("tinytable: MathJax typesetting failed", error));
+  }
+  if (document.readyState !== "complete") window.addEventListener("load", typesetPage, {once: true});
+
   function render() {
     const count = matching.length;
     const size = printing ? 0 : state.size;
@@ -2431,7 +2499,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (lazy) pageRows = pageRows.map(pageRow);
     for (const row of pageRows) {
       if (options.select && !row.check) addSelection(row);
-      if (row.group && row.group !== previous?.group) fragment.append(row.group);
+      if (row.group && row.group !== previous?.group) fragment.append(...row.group);
       for (const j of spanCols) {
         const cell = row.cells[j], keys = cols[j].span;
         const merge = previous && previous.group === row.group &&
@@ -2444,7 +2512,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       fragment.append(row.tr);
       previous = row;
     }
+    if (end === count && count && pending.length) fragment.append(...pending);
     body.replaceChildren(fragment);
+    typesetPage();
     syncSelection();
     save();
   }
@@ -2496,12 +2566,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_y3tyxzoie3sa7yyrrg6v'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[5,10,20],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
+(document.getElementById('tinytable_kgoj580ehos9jcuciyul'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[5,10,20],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>
 </div>
-<p>Search and sorting apply to all pages.</p>
+<p>Search and sorting apply to all pages. On sites that block inline JavaScript, use <code>lazy = FALSE</code> to keep the full table visible.</p>
 </section>
 <section id="height" class="level2">
 <h2 class="anchored" data-anchor-id="height">Height</h2>
@@ -2513,17 +2583,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_ius2vjj7fho3gxmdcohl");
+        window.TinyTableRules.tables.add("tinytable_0p351kdhjv9hu4zrzsff");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_ius2vjj7fho3gxmdcohl td.tinytable_css_1, #tinytable_ius2vjj7fho3gxmdcohl th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_0p351kdhjv9hu4zrzsff td.tinytable_css_1, #tinytable_0p351kdhjv9hu4zrzsff th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_ius2vjj7fho3gxmdcohl" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_0p351kdhjv9hu4zrzsff" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -2572,7 +2642,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </table>
     </div>
     <style>
-#tinytable_ius2vjj7fho3gxmdcohl > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_0p351kdhjv9hu4zrzsff > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -2736,14 +2806,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   const groups = new Set(options.groups);
   const rows = [];
   let group = null;
+  let pending = [];
   const groupRows = new Map();
   const text = cell => cell.textContent.trim();
   const labels = headers.map((h, j) => text(h) || "Column " + (j + 1));
   for (const [i, tr] of Array.from(body.rows).entries()) {
     if (groups.has(i + 1)) {
-      group = tr;
+      pending.push(tr);
       groupRows.set(tr, Array.from(tr.cells));
       continue;
+    }
+    if (pending.length) {
+      group = pending;
+      pending = [];
     }
     const cells = Array.from(tr.cells);
     rows.push({tr, cells, group, id: rows.length, text: cells.map(text)});
@@ -3017,6 +3092,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
         type = "text";
         keys = values;
+      }
+    }
+    // An automatic filter can change type when formatting or cardinality changes.
+    if (state.filters[j]) {
+      prepare();
+      const allowed = type === "select" ? ["values"] : type === "boolean" ? ["Value"] :
+        type === "text" ? ["Contains"] : ["Minimum", "Maximum", "Minimum comparison", "Maximum comparison"];
+      if (col.missing.length) allowed.push("Missing");
+      const saved = state.filters[j];
+      if (Object.keys(saved).some(name => !allowed.includes(name) ||
+          (name === "values" ? !Array.isArray(saved[name]) : typeof saved[name] !== "string"))) {
+        delete state.filters[j];
       }
     }
     const fields = [];
@@ -3388,6 +3475,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   const nextPage = button(pager, "›", () => { page++; render(); }, "Next page");
   const lastPage = button(pager, "»", () => { page = Math.ceil(matching.length / state.size) - 1; render(); }, "Last page");
 
+  // MathJax's initial document scan can miss detached pages. Serialize
+  // typesetting and skip rows that left the page while startup was pending.
+  const typeset = new WeakSet();
+  let mathQueue = Promise.resolve();
+  function typesetPage() {
+    const math = window.MathJax;
+    if (!math?.typesetPromise || lazy) return;
+    mathQueue = mathQueue.then(() => math.startup?.promise).then(async () => {
+      const fresh = Array.from(body.rows).filter(tr => !typeset.has(tr));
+      if (!fresh.length) return;
+      await math.typesetPromise(fresh);
+      fresh.forEach(tr => typeset.add(tr));
+    }).catch(error => console.warn("tinytable: MathJax typesetting failed", error));
+  }
+  if (document.readyState !== "complete") window.addEventListener("load", typesetPage, {once: true});
+
   function render() {
     const count = matching.length;
     const size = printing ? 0 : state.size;
@@ -3407,7 +3510,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (lazy) pageRows = pageRows.map(pageRow);
     for (const row of pageRows) {
       if (options.select && !row.check) addSelection(row);
-      if (row.group && row.group !== previous?.group) fragment.append(row.group);
+      if (row.group && row.group !== previous?.group) fragment.append(...row.group);
       for (const j of spanCols) {
         const cell = row.cells[j], keys = cols[j].span;
         const merge = previous && previous.group === row.group &&
@@ -3420,7 +3523,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       fragment.append(row.tr);
       previous = row;
     }
+    if (end === count && count && pending.length) fragment.append(...pending);
     body.replaceChildren(fragment);
+    typesetPage();
     syncSelection();
     save();
   }
@@ -3472,7 +3577,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_ius2vjj7fho3gxmdcohl'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":true,"height":"15em","persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
+(document.getElementById('tinytable_0p351kdhjv9hu4zrzsff'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":true,"height":"15em","persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>
@@ -3533,17 +3638,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_t4vwd5okkk6irlvt1yti");
+        window.TinyTableRules.tables.add("tinytable_fc2glzqdh6jl7grs04e7");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_t4vwd5okkk6irlvt1yti td.tinytable_css_1, #tinytable_t4vwd5okkk6irlvt1yti th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_fc2glzqdh6jl7grs04e7 td.tinytable_css_1, #tinytable_fc2glzqdh6jl7grs04e7 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_t4vwd5okkk6irlvt1yti" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_fc2glzqdh6jl7grs04e7" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -3592,7 +3697,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </table>
     </div>
     <style>
-#tinytable_t4vwd5okkk6irlvt1yti > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_fc2glzqdh6jl7grs04e7 > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -3756,14 +3861,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   const groups = new Set(options.groups);
   const rows = [];
   let group = null;
+  let pending = [];
   const groupRows = new Map();
   const text = cell => cell.textContent.trim();
   const labels = headers.map((h, j) => text(h) || "Column " + (j + 1));
   for (const [i, tr] of Array.from(body.rows).entries()) {
     if (groups.has(i + 1)) {
-      group = tr;
+      pending.push(tr);
       groupRows.set(tr, Array.from(tr.cells));
       continue;
+    }
+    if (pending.length) {
+      group = pending;
+      pending = [];
     }
     const cells = Array.from(tr.cells);
     rows.push({tr, cells, group, id: rows.length, text: cells.map(text)});
@@ -4037,6 +4147,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
         type = "text";
         keys = values;
+      }
+    }
+    // An automatic filter can change type when formatting or cardinality changes.
+    if (state.filters[j]) {
+      prepare();
+      const allowed = type === "select" ? ["values"] : type === "boolean" ? ["Value"] :
+        type === "text" ? ["Contains"] : ["Minimum", "Maximum", "Minimum comparison", "Maximum comparison"];
+      if (col.missing.length) allowed.push("Missing");
+      const saved = state.filters[j];
+      if (Object.keys(saved).some(name => !allowed.includes(name) ||
+          (name === "values" ? !Array.isArray(saved[name]) : typeof saved[name] !== "string"))) {
+        delete state.filters[j];
       }
     }
     const fields = [];
@@ -4408,6 +4530,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   const nextPage = button(pager, "›", () => { page++; render(); }, "Next page");
   const lastPage = button(pager, "»", () => { page = Math.ceil(matching.length / state.size) - 1; render(); }, "Last page");
 
+  // MathJax's initial document scan can miss detached pages. Serialize
+  // typesetting and skip rows that left the page while startup was pending.
+  const typeset = new WeakSet();
+  let mathQueue = Promise.resolve();
+  function typesetPage() {
+    const math = window.MathJax;
+    if (!math?.typesetPromise || lazy) return;
+    mathQueue = mathQueue.then(() => math.startup?.promise).then(async () => {
+      const fresh = Array.from(body.rows).filter(tr => !typeset.has(tr));
+      if (!fresh.length) return;
+      await math.typesetPromise(fresh);
+      fresh.forEach(tr => typeset.add(tr));
+    }).catch(error => console.warn("tinytable: MathJax typesetting failed", error));
+  }
+  if (document.readyState !== "complete") window.addEventListener("load", typesetPage, {once: true});
+
   function render() {
     const count = matching.length;
     const size = printing ? 0 : state.size;
@@ -4427,7 +4565,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (lazy) pageRows = pageRows.map(pageRow);
     for (const row of pageRows) {
       if (options.select && !row.check) addSelection(row);
-      if (row.group && row.group !== previous?.group) fragment.append(row.group);
+      if (row.group && row.group !== previous?.group) fragment.append(...row.group);
       for (const j of spanCols) {
         const cell = row.cells[j], keys = cols[j].span;
         const merge = previous && previous.group === row.group &&
@@ -4440,7 +4578,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       fragment.append(row.tr);
       previous = row;
     }
+    if (end === count && count && pending.length) fragment.append(...pending);
     body.replaceChildren(fragment);
+    typesetPage();
     syncSelection();
     save();
   }
@@ -4492,7 +4632,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_t4vwd5okkk6irlvt1yti'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":true,"height":"20em","persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"range","type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"select","type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
+(document.getElementById('tinytable_fc2glzqdh6jl7grs04e7'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":true,"height":"20em","persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"range","type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"select","type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>
@@ -4516,18 +4656,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_3ky4r0wjry7tk7etp8r6");
+        window.TinyTableRules.tables.add("tinytable_6m38e9hgpg5otrou1f35");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_3ky4r0wjry7tk7etp8r6 td.tt-s1, #tinytable_3ky4r0wjry7tk7etp8r6 th.tt-s1 { position: relative; font-weight: bold }
-    #tinytable_3ky4r0wjry7tk7etp8r6 td.tinytable_css_2, #tinytable_3ky4r0wjry7tk7etp8r6 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_6m38e9hgpg5otrou1f35 td.tt-s1, #tinytable_6m38e9hgpg5otrou1f35 th.tt-s1 { position: relative; font-weight: bold }
+    #tinytable_6m38e9hgpg5otrou1f35 td.tinytable_css_2, #tinytable_6m38e9hgpg5otrou1f35 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_3ky4r0wjry7tk7etp8r6" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_6m38e9hgpg5otrou1f35" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -4544,7 +4684,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </table>
     </div>
     <style>
-#tinytable_3ky4r0wjry7tk7etp8r6 > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_6m38e9hgpg5otrou1f35 > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -4708,14 +4848,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   const groups = new Set(options.groups);
   const rows = [];
   let group = null;
+  let pending = [];
   const groupRows = new Map();
   const text = cell => cell.textContent.trim();
   const labels = headers.map((h, j) => text(h) || "Column " + (j + 1));
   for (const [i, tr] of Array.from(body.rows).entries()) {
     if (groups.has(i + 1)) {
-      group = tr;
+      pending.push(tr);
       groupRows.set(tr, Array.from(tr.cells));
       continue;
+    }
+    if (pending.length) {
+      group = pending;
+      pending = [];
     }
     const cells = Array.from(tr.cells);
     rows.push({tr, cells, group, id: rows.length, text: cells.map(text)});
@@ -4989,6 +5134,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
         type = "text";
         keys = values;
+      }
+    }
+    // An automatic filter can change type when formatting or cardinality changes.
+    if (state.filters[j]) {
+      prepare();
+      const allowed = type === "select" ? ["values"] : type === "boolean" ? ["Value"] :
+        type === "text" ? ["Contains"] : ["Minimum", "Maximum", "Minimum comparison", "Maximum comparison"];
+      if (col.missing.length) allowed.push("Missing");
+      const saved = state.filters[j];
+      if (Object.keys(saved).some(name => !allowed.includes(name) ||
+          (name === "values" ? !Array.isArray(saved[name]) : typeof saved[name] !== "string"))) {
+        delete state.filters[j];
       }
     }
     const fields = [];
@@ -5360,6 +5517,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   const nextPage = button(pager, "›", () => { page++; render(); }, "Next page");
   const lastPage = button(pager, "»", () => { page = Math.ceil(matching.length / state.size) - 1; render(); }, "Last page");
 
+  // MathJax's initial document scan can miss detached pages. Serialize
+  // typesetting and skip rows that left the page while startup was pending.
+  const typeset = new WeakSet();
+  let mathQueue = Promise.resolve();
+  function typesetPage() {
+    const math = window.MathJax;
+    if (!math?.typesetPromise || lazy) return;
+    mathQueue = mathQueue.then(() => math.startup?.promise).then(async () => {
+      const fresh = Array.from(body.rows).filter(tr => !typeset.has(tr));
+      if (!fresh.length) return;
+      await math.typesetPromise(fresh);
+      fresh.forEach(tr => typeset.add(tr));
+    }).catch(error => console.warn("tinytable: MathJax typesetting failed", error));
+  }
+  if (document.readyState !== "complete") window.addEventListener("load", typesetPage, {once: true});
+
   function render() {
     const count = matching.length;
     const size = printing ? 0 : state.size;
@@ -5379,7 +5552,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (lazy) pageRows = pageRows.map(pageRow);
     for (const row of pageRows) {
       if (options.select && !row.check) addSelection(row);
-      if (row.group && row.group !== previous?.group) fragment.append(row.group);
+      if (row.group && row.group !== previous?.group) fragment.append(...row.group);
       for (const j of spanCols) {
         const cell = row.cells[j], keys = cols[j].span;
         const merge = previous && previous.group === row.group &&
@@ -5392,7 +5565,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       fragment.append(row.tr);
       previous = row;
     }
+    if (end === count && count && pending.length) fragment.append(...pending);
     body.replaceChildren(fragment);
+    typesetPage();
     syncSelection();
     save();
   }
@@ -5444,7 +5619,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_3ky4r0wjry7tk7etp8r6'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[3,1,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"range","ranks":[2,1,3],"missing":[],"raw":["0.051","0.049","0.2"]}]});
+(document.getElementById('tinytable_6m38e9hgpg5otrou1f35'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[3,1,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"range","ranks":[2,1,3],"missing":[],"raw":["0.051","0.049","0.2"]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>
@@ -5470,18 +5645,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_wfkh5wf3xkyx85su55ef");
+        window.TinyTableRules.tables.add("tinytable_3wewnax5v5djr3z7fswf");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_wfkh5wf3xkyx85su55ef td.tt-s1, #tinytable_wfkh5wf3xkyx85su55ef th.tt-s1 { position: relative; font-weight: bold; color: white; background-color: #008080; --tt-line-color: var(--tt-print-line, white) }
-    #tinytable_wfkh5wf3xkyx85su55ef td.tinytable_css_2, #tinytable_wfkh5wf3xkyx85su55ef th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_3wewnax5v5djr3z7fswf td.tt-s1, #tinytable_3wewnax5v5djr3z7fswf th.tt-s1 { position: relative; font-weight: bold; color: white; background-color: #008080; --tt-line-color: var(--tt-print-line, white) }
+    #tinytable_3wewnax5v5djr3z7fswf td.tinytable_css_2, #tinytable_3wewnax5v5djr3z7fswf th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_wfkh5wf3xkyx85su55ef" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_3wewnax5v5djr3z7fswf" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -5504,7 +5679,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </table>
     </div>
     <style>
-#tinytable_wfkh5wf3xkyx85su55ef > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_3wewnax5v5djr3z7fswf > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -5668,14 +5843,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   const groups = new Set(options.groups);
   const rows = [];
   let group = null;
+  let pending = [];
   const groupRows = new Map();
   const text = cell => cell.textContent.trim();
   const labels = headers.map((h, j) => text(h) || "Column " + (j + 1));
   for (const [i, tr] of Array.from(body.rows).entries()) {
     if (groups.has(i + 1)) {
-      group = tr;
+      pending.push(tr);
       groupRows.set(tr, Array.from(tr.cells));
       continue;
+    }
+    if (pending.length) {
+      group = pending;
+      pending = [];
     }
     const cells = Array.from(tr.cells);
     rows.push({tr, cells, group, id: rows.length, text: cells.map(text)});
@@ -5949,6 +6129,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
         type = "text";
         keys = values;
+      }
+    }
+    // An automatic filter can change type when formatting or cardinality changes.
+    if (state.filters[j]) {
+      prepare();
+      const allowed = type === "select" ? ["values"] : type === "boolean" ? ["Value"] :
+        type === "text" ? ["Contains"] : ["Minimum", "Maximum", "Minimum comparison", "Maximum comparison"];
+      if (col.missing.length) allowed.push("Missing");
+      const saved = state.filters[j];
+      if (Object.keys(saved).some(name => !allowed.includes(name) ||
+          (name === "values" ? !Array.isArray(saved[name]) : typeof saved[name] !== "string"))) {
+        delete state.filters[j];
       }
     }
     const fields = [];
@@ -6320,6 +6512,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   const nextPage = button(pager, "›", () => { page++; render(); }, "Next page");
   const lastPage = button(pager, "»", () => { page = Math.ceil(matching.length / state.size) - 1; render(); }, "Last page");
 
+  // MathJax's initial document scan can miss detached pages. Serialize
+  // typesetting and skip rows that left the page while startup was pending.
+  const typeset = new WeakSet();
+  let mathQueue = Promise.resolve();
+  function typesetPage() {
+    const math = window.MathJax;
+    if (!math?.typesetPromise || lazy) return;
+    mathQueue = mathQueue.then(() => math.startup?.promise).then(async () => {
+      const fresh = Array.from(body.rows).filter(tr => !typeset.has(tr));
+      if (!fresh.length) return;
+      await math.typesetPromise(fresh);
+      fresh.forEach(tr => typeset.add(tr));
+    }).catch(error => console.warn("tinytable: MathJax typesetting failed", error));
+  }
+  if (document.readyState !== "complete") window.addEventListener("load", typesetPage, {once: true});
+
   function render() {
     const count = matching.length;
     const size = printing ? 0 : state.size;
@@ -6339,7 +6547,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (lazy) pageRows = pageRows.map(pageRow);
     for (const row of pageRows) {
       if (options.select && !row.check) addSelection(row);
-      if (row.group && row.group !== previous?.group) fragment.append(row.group);
+      if (row.group && row.group !== previous?.group) fragment.append(...row.group);
       for (const j of spanCols) {
         const cell = row.cells[j], keys = cols[j].span;
         const merge = previous && previous.group === row.group &&
@@ -6352,7 +6560,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       fragment.append(row.tr);
       previous = row;
     }
+    if (end === count && count && pending.length) fragment.append(...pending);
     body.replaceChildren(fragment);
+    typesetPage();
     syncSelection();
     save();
   }
@@ -6404,7 +6614,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_wfkh5wf3xkyx85su55ef'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[4,5,1,2,3,6]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[3,3,5,4,2,1]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,1,2,3,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[3,3,1,3,4,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,3,1,4,5,6]}]});
+(document.getElementById('tinytable_3wewnax5v5djr3z7fswf'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[4,5,1,2,3,6]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[3,3,5,4,2,1]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,1,2,3,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[3,3,1,3,4,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,3,1,4,5,6]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>
@@ -6432,17 +6642,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_bcbzmsd50gn4yqpl34cz");
+        window.TinyTableRules.tables.add("tinytable_3yg8dny3kzvwi8o7yulg");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_bcbzmsd50gn4yqpl34cz td.tinytable_css_1, #tinytable_bcbzmsd50gn4yqpl34cz th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_3yg8dny3kzvwi8o7yulg td.tinytable_css_1, #tinytable_3yg8dny3kzvwi8o7yulg th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_bcbzmsd50gn4yqpl34cz" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_3yg8dny3kzvwi8o7yulg" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -6491,7 +6701,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </table>
     </div>
     <style>
-#tinytable_bcbzmsd50gn4yqpl34cz > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_3yg8dny3kzvwi8o7yulg > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -6655,14 +6865,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   const groups = new Set(options.groups);
   const rows = [];
   let group = null;
+  let pending = [];
   const groupRows = new Map();
   const text = cell => cell.textContent.trim();
   const labels = headers.map((h, j) => text(h) || "Column " + (j + 1));
   for (const [i, tr] of Array.from(body.rows).entries()) {
     if (groups.has(i + 1)) {
-      group = tr;
+      pending.push(tr);
       groupRows.set(tr, Array.from(tr.cells));
       continue;
+    }
+    if (pending.length) {
+      group = pending;
+      pending = [];
     }
     const cells = Array.from(tr.cells);
     rows.push({tr, cells, group, id: rows.length, text: cells.map(text)});
@@ -6936,6 +7151,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
         type = "text";
         keys = values;
+      }
+    }
+    // An automatic filter can change type when formatting or cardinality changes.
+    if (state.filters[j]) {
+      prepare();
+      const allowed = type === "select" ? ["values"] : type === "boolean" ? ["Value"] :
+        type === "text" ? ["Contains"] : ["Minimum", "Maximum", "Minimum comparison", "Maximum comparison"];
+      if (col.missing.length) allowed.push("Missing");
+      const saved = state.filters[j];
+      if (Object.keys(saved).some(name => !allowed.includes(name) ||
+          (name === "values" ? !Array.isArray(saved[name]) : typeof saved[name] !== "string"))) {
+        delete state.filters[j];
       }
     }
     const fields = [];
@@ -7307,6 +7534,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   const nextPage = button(pager, "›", () => { page++; render(); }, "Next page");
   const lastPage = button(pager, "»", () => { page = Math.ceil(matching.length / state.size) - 1; render(); }, "Last page");
 
+  // MathJax's initial document scan can miss detached pages. Serialize
+  // typesetting and skip rows that left the page while startup was pending.
+  const typeset = new WeakSet();
+  let mathQueue = Promise.resolve();
+  function typesetPage() {
+    const math = window.MathJax;
+    if (!math?.typesetPromise || lazy) return;
+    mathQueue = mathQueue.then(() => math.startup?.promise).then(async () => {
+      const fresh = Array.from(body.rows).filter(tr => !typeset.has(tr));
+      if (!fresh.length) return;
+      await math.typesetPromise(fresh);
+      fresh.forEach(tr => typeset.add(tr));
+    }).catch(error => console.warn("tinytable: MathJax typesetting failed", error));
+  }
+  if (document.readyState !== "complete") window.addEventListener("load", typesetPage, {once: true});
+
   function render() {
     const count = matching.length;
     const size = printing ? 0 : state.size;
@@ -7326,7 +7569,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (lazy) pageRows = pageRows.map(pageRow);
     for (const row of pageRows) {
       if (options.select && !row.check) addSelection(row);
-      if (row.group && row.group !== previous?.group) fragment.append(row.group);
+      if (row.group && row.group !== previous?.group) fragment.append(...row.group);
       for (const j of spanCols) {
         const cell = row.cells[j], keys = cols[j].span;
         const merge = previous && previous.group === row.group &&
@@ -7339,7 +7582,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       fragment.append(row.tr);
       previous = row;
     }
+    if (end === count && count && pending.length) fragment.append(...pending);
     body.replaceChildren(fragment);
+    typesetPage();
     syncSelection();
     save();
   }
@@ -7391,7 +7636,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_bcbzmsd50gn4yqpl34cz'),{"csv":true,"clipboard":true,"reset":true,"select":"multiple","sticky":true,"height":"20em","persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":true,"hide":false,"reorder":true,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
+(document.getElementById('tinytable_3yg8dny3kzvwi8o7yulg'),{"csv":true,"clipboard":true,"reset":true,"select":"multiple","sticky":true,"height":"20em","persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":true,"hide":false,"reorder":true,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>

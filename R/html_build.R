@@ -144,8 +144,9 @@ setMethod(
     )
     if (length(x@html_interactive)) {
       cells <- x@style_other
-      manual <- cells$rowspan > 1 | cells$colspan > 1
-      if (any(manual & cells$i >= 0 & !cells$i %in% x@group_index_i, na.rm = TRUE)) {
+      label <- cells$i %in% x@group_index_i & cells$j == 1 & cells$colspan == ncol(x)
+      manual <- cells$rowspan > 1 | (cells$colspan > 1 & !label)
+      if (any(manual & cells$i >= 0, na.rm = TRUE)) {
         stop("Interactive tables do not support manual cell spans. Use automatic row spans or group_tt().", call. = FALSE)
       }
     }
@@ -190,7 +191,7 @@ setMethod(
     # are repeated in the live template. Rich content still uses the browser's
     # HTML parser to handle entities, plots, math, and row groups.
     opt <- x@html_interactive
-    if (length(opt) && !isFALSE(opt$pagination) && length(i_idx) >= 100L &&
+    if (isTRUE(opt$allow_lazy) && !isFALSE(opt$pagination) && length(i_idx) >= 100L &&
         min(opt$pagination) < length(i_idx) && !length(x@group_index_i) &&
         !mathjax && quartoprocessing &&
         all(vapply(x@data_body, function(v) is.character(v) && !any(grepl("[<&\r]", v)), logical(1))) &&

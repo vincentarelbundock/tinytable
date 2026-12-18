@@ -19,7 +19,8 @@ interactive_tt(
   sticky = FALSE,
   height = NULL,
   persist = FALSE,
-  raw = FALSE
+  raw = FALSE,
+  lazy = TRUE
 )
 }
 \arguments{
@@ -67,6 +68,9 @@ Anyone with access to the HTML can read these values. Even with \code{FALSE},
 sorting reveals relative order and ties, filters identify missing values,
 and automatic spans identify equal values. Hidden rows and columns are
 still part of the document.}
+
+\item{lazy}{Build only the visible page of large plain-text tables.
+Set to \code{FALSE} to keep a visible static table if inline scripts are blocked.}
 }
 \value{
 A modified tinytable object.

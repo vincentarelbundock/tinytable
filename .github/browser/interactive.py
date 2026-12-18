@@ -22,6 +22,20 @@ def check_interactive(page, case, scripts):
             parseFloat(getComputedStyle(cell, '::after').borderBottomWidth) > 0
         ).map(cell => cell.textContent.trim())""") == (["B"] if case == "display" else [])
 
+    if case == "blocked":
+        assert page.locator("tbody tr:visible").count() == 250
+        assert page.get_by_role("searchbox").count() == 0
+        return
+
+    if case == "inserted":
+        assert ids() == "FirstSecondAB"
+        click("Next page")
+        assert ids() == "FirstSecondCTotal"
+        page.wait_for_function("Array.from(document.querySelectorAll('tbody tr')).every(r => r.dataset.typeset)")
+        click("Sort by p")
+        assert ids() == "FirstSecondBA"
+        return
+
     if case == "paged":
         rows = page.locator("tbody tr")
         if not scripts:
@@ -141,6 +155,17 @@ def check_interactive(page, case, scripts):
     reset = page.get_by_role("button", name="Reset", exact=True)
     assert reset.inner_text() == "↺" and reset.get_attribute("title") == "Reset"
     assert ids() == "AB"
+    # A saved text filter is incompatible with the current numeric filter.
+    click("Sort by p")
+    page.evaluate("""() => {
+        const key = 'tinytable:' + location.pathname + ':results';
+        const saved = JSON.parse(localStorage.getItem(key));
+        saved.state.filters[1] = {Contains: '0'};
+        localStorage.setItem(key, JSON.stringify(saved));
+    }""")
+    page.reload()
+    assert ids() == "BA"
+    click("Reset")
     # A move takes the hovered column's slot. Preview its far edge in each direction.
     def drag_preview(source, target, edge):
         return page.evaluate("""([source, target, edge]) => {

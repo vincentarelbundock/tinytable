@@ -76,6 +76,8 @@ build_format <- function(x, output) {
 }
 
 build_tt <- function(x, output = NULL) {
+  # Objects serialized before interactive_tt() lack this S4 slot.
+  if (is.null(attr(x, "html_interactive", exact = TRUE))) x@html_interactive <- list()
   x <- sanitize_output(x, output)
   output <- infer_output(x)
 

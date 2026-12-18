@@ -324,7 +324,7 @@ group_tt <- function(
   tmp <- nse_i_j(x,
     i_expr = substitute(i),
     j_expr = substitute(j),
-    pf = parent.frame())
+    pf = parent.frame(), predicates = FALSE)
   i <- tmp$i
 
   if (is.null(i) && is.null(j)) {

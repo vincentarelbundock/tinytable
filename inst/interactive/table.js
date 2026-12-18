@@ -38,14 +38,19 @@
   const groups = new Set(options.groups);
   const rows = [];
   let group = null;
+  let pending = [];
   const groupRows = new Map();
   const text = cell => cell.textContent.trim();
   const labels = headers.map((h, j) => text(h) || "Column " + (j + 1));
   for (const [i, tr] of Array.from(body.rows).entries()) {
     if (groups.has(i + 1)) {
-      group = tr;
+      pending.push(tr);
       groupRows.set(tr, Array.from(tr.cells));
       continue;
+    }
+    if (pending.length) {
+      group = pending;
+      pending = [];
     }
     const cells = Array.from(tr.cells);
     rows.push({tr, cells, group, id: rows.length, text: cells.map(text)});
@@ -319,6 +324,18 @@
       if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
         type = "text";
         keys = values;
+      }
+    }
+    // An automatic filter can change type when formatting or cardinality changes.
+    if (state.filters[j]) {
+      prepare();
+      const allowed = type === "select" ? ["values"] : type === "boolean" ? ["Value"] :
+        type === "text" ? ["Contains"] : ["Minimum", "Maximum", "Minimum comparison", "Maximum comparison"];
+      if (col.missing.length) allowed.push("Missing");
+      const saved = state.filters[j];
+      if (Object.keys(saved).some(name => !allowed.includes(name) ||
+          (name === "values" ? !Array.isArray(saved[name]) : typeof saved[name] !== "string"))) {
+        delete state.filters[j];
       }
     }
     const fields = [];
@@ -690,6 +707,22 @@
   const nextPage = button(pager, "›", () => { page++; render(); }, "Next page");
   const lastPage = button(pager, "»", () => { page = Math.ceil(matching.length / state.size) - 1; render(); }, "Last page");
 
+  // MathJax's initial document scan can miss detached pages. Serialize
+  // typesetting and skip rows that left the page while startup was pending.
+  const typeset = new WeakSet();
+  let mathQueue = Promise.resolve();
+  function typesetPage() {
+    const math = window.MathJax;
+    if (!math?.typesetPromise || lazy) return;
+    mathQueue = mathQueue.then(() => math.startup?.promise).then(async () => {
+      const fresh = Array.from(body.rows).filter(tr => !typeset.has(tr));
+      if (!fresh.length) return;
+      await math.typesetPromise(fresh);
+      fresh.forEach(tr => typeset.add(tr));
+    }).catch(error => console.warn("tinytable: MathJax typesetting failed", error));
+  }
+  if (document.readyState !== "complete") window.addEventListener("load", typesetPage, {once: true});
+
   function render() {
     const count = matching.length;
     const size = printing ? 0 : state.size;
@@ -709,7 +742,7 @@
     if (lazy) pageRows = pageRows.map(pageRow);
     for (const row of pageRows) {
       if (options.select && !row.check) addSelection(row);
-      if (row.group && row.group !== previous?.group) fragment.append(row.group);
+      if (row.group && row.group !== previous?.group) fragment.append(...row.group);
       for (const j of spanCols) {
         const cell = row.cells[j], keys = cols[j].span;
         const merge = previous && previous.group === row.group &&
@@ -722,7 +755,9 @@
       fragment.append(row.tr);
       previous = row;
     }
+    if (end === count && count && pending.length) fragment.append(...pending);
     body.replaceChildren(fragment);
+    typesetPage();
     syncSelection();
     save();
   }
