@@ -18,7 +18,7 @@ typst_image_mime <- function(images) {
 }
 
 encode_typst <- function(images, height, width_plot, height_plot) {
-  assert_dependency("base64enc")
+  assert_dependency("xfun")
 
   if (any(grepl("^https?://", trimws(images)))) {
     stop("Portable Typst images require local image files.", call. = FALSE)
@@ -28,7 +28,7 @@ encode_typst <- function(images, height, width_plot, height_plot) {
   height_plot <- format_markup_num(height_plot)
   height <- format_markup_num(height)
   mime <- typst_image_mime(images)
-  encoded <- sapply(images, base64enc::base64encode)
+  encoded <- sapply(images, xfun::base64_encode)
   encoded <- gsub("\\s+", "", encoded)
 
   svg <- sprintf(

@@ -15,6 +15,15 @@ tab <- data.frame(a = 1, b = 2) |>
   plot_tt(1, j = "a", fun = "density", data = list(rnorm(100)))
 expect_inherits(tab, "tinytable")
 
+# Rendering a base graphics plot should not load ggplot2.
+ggplot2_loaded <- "ggplot2" %in% loadedNamespaces()
+html <- tt(data.frame(x = "")) |>
+  plot_tt(j = 1, fun = "bar", data = list(0.4)) |>
+  theme_html(portable = TRUE) |>
+  save_tt("html")
+expect_identical("ggplot2" %in% loadedNamespaces(), ggplot2_loaded)
+expect_true(grepl("data:image/png;base64, *iVBOR", html))
+
 # An erroring plot function must not leak an open graphics device
 bad_fun <- function(d, ...) function() stop("boom in user plot function")
 tab <- tt(data.frame(x = 1, plot = "")) |>

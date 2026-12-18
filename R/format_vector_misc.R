@@ -88,13 +88,13 @@ format_vector_quarto <- function(vec, output_format, ...) {
   } else if (output_format %in% c("html", "bootstrap", "tabulator")) {
     sprintf('<span data-qmd="%s"></span>', vec)
   } else if (output_format == "latex") {
-    assert_dependency("base64enc")
+    assert_dependency("xfun")
     vapply(
       vec,
       function(z) {
         sprintf(
           "\\QuartoMarkdownBase64{%s}",
-          base64enc::base64encode(charToRaw(z))
+          xfun::base64_encode(charToRaw(z))
         )
       },
       character(1)

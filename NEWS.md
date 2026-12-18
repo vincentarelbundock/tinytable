@@ -2,6 +2,7 @@
 
 ## Development
 
+* `plot_tt()` now requires `ggplot2` only for ggplot objects. Embedded images and Quarto Markdown in LaTeX use `xfun` for Base64 encoding. `pkgdown` moved from Suggests to Enhances.
 * `style_tt()` accepts functions for vectorized styles such as `bold`, `color`, and `background`. Each function receives the selected original values once per column (#705, #719).
 * `style_tt(rowspan = "auto")` merges adjacent equal values within selected columns. Missing values, row groups, and gaps in the selection break runs (#708).
 * When both selectors are omitted, `format_tt(fn = ...)` now applies the function only to body cells. Use an explicit selector such as `i = "colnames"` to format other components (#721).
