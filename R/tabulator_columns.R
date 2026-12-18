@@ -5,6 +5,17 @@ TAB_NUM <- c("integer", "numeric", "double")
 TAB_DATE <- c("Date", "POSIXct", "POSIXlt")
 TAB_FORM <- c(TAB_NUM, "logical", TAB_DATE)
 
+# Keep client-formatted values raw. With a custom bool formatter
+# tabulator_clean_data() reads logical columns from the formatted body.
+tabulator_format_columns <- function(x, j) {
+    skip <- c("integer", "numeric", TAB_DATE)
+    if (!isTRUE(x@tabulator_format_bool)) skip <- c(skip, "logical")
+    # Only the body is formatted by the client. Keep all selected headers.
+    out <- j[!vapply(j, function(col) inherits(x@data[[col]], skip), logical(1))]
+    attr(out, "header_columns") <- j
+    out
+}
+
 # small helpers
 merge_lists <- function(x, y) { # shallow merge; rhs wins
     x[names(y)] <- y

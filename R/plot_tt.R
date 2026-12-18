@@ -100,20 +100,11 @@ plot_tt <- function(
   tmp <- nse_i_j(x, i_expr = substitute(i), j_expr = substitute(j), pf = parent.frame())
   list2env(tmp, environment())
 
-  selection <- resolve_selection(x, i, j, "plot_tt")
-  ival <- selection$i
-  jval <- selection$j
+  selection <- resolve_selection(x, i, j)
   assert_numeric(height, len = 1, lower = 0)
   assert_class(x, "tinytable")
 
-  # Calculate actual length considering NULL i values
-  ival_length <- if (isTRUE(attr(ival, "null"))) {
-    length(attr(ival, "body"))
-  } else {
-    length(ival)
-  }
-  len <- ival_length * length(jval)
-
+  len <- length(selection$i) * length(selection$j)
   assert_list(data, len = len, null.ok = TRUE)
   assert_character(images, len = len, null.ok = TRUE)
 
@@ -170,8 +161,8 @@ plot_tt <- function(
   cal <- list(
     "plot_tt_lazy",
     x = x,
-    i = ival,
-    j = jval,
+    i = selection$i,
+    j = selection$j,
     data = data,
     fun = fun,
     color = color,
@@ -378,7 +369,7 @@ plot_tt_lazy <- function(
     # Text in another cell must never be able to select a media file.
     cells <- attr(x, "docx_image_cells")
     if (is.null(cells)) cells <- matrix(NA_integer_, x@nhead + nrow(out), ncol(out))
-    cells[x@nhead + resolve_i_body(i), j] <- index
+    cells[x@nhead + i, j] <- index
     attr(x, "docx_image_cells") <- cells
     cell <- docx_image_marker(index)
   } else if (isTRUE(x@output == "markdown")) {
@@ -425,7 +416,7 @@ plot_tt_lazy <- function(
     }
   } else {
     # Original behavior: insert into data body
-    out[resolve_i_body(i), j] <- cell
+    out[i, j] <- cell
   }
 
   x@data_body <- out
@@ -433,8 +424,6 @@ plot_tt_lazy <- function(
   # Mark columns with HTML content for HTML formatter in Tabulator
   # For custom functions with PNG images, also add rank fields for sorting
   if (isTRUE(x@html_engine == "tabulator")) {
-    i_body <- resolve_i_body(i)
-
     fields <- tabulator_clean_column_name(names(x@data))
     for (col_idx in j) {
       col_name <- fields[col_idx]
@@ -443,7 +432,7 @@ plot_tt_lazy <- function(
 
         # Add rank fields for sorting (custom functions use PNG, but still need sorting)
         if (!is.null(data)) {
-          x <- tabulator_add_rank_fields(x, fields, col_idx, j, i_body, data)
+          x <- tabulator_add_rank_fields(x, fields, col_idx, j, i, data)
         }
       }
     }
@@ -452,29 +441,15 @@ plot_tt_lazy <- function(
   return(x)
 }
 
-#' Resolve body row indices from a sanitized `i`
-#'
-#' `sanitize_i()` returns `NA` with a "null" attribute when `i` was `NULL`;
-#' in that case the body rows are stored in the "body" attribute.
-#' @keywords internal
-#' @noRd
-resolve_i_body <- function(i) {
-  if (all(is.na(i)) && isTRUE(attr(i, "null"))) {
-    attr(i, "body")
-  } else {
-    i
-  }
-}
-
 #' Write hidden rank fields and sorter configuration for a Tabulator plot column
 #'
-#' The `data` list is ordered column-major over the `i_body` x `j` grid;
+#' The `data` list is ordered column-major over the `i` x `j` grid;
 #' `plot_data_rank()` extracts a sortable scalar per cell. The rank values are
 #' stored in a hidden `rank_<column>` field (no leading underscore: R converts
 #' it to `X_rank_`) used by the custom `tinytable_rank_sorter`.
 #' @keywords internal
 #' @noRd
-tabulator_add_rank_fields <- function(x, fields, col_idx, j, i_body, data) {
+tabulator_add_rank_fields <- function(x, fields, col_idx, j, i, data) {
   col_name <- fields[col_idx]
   # Allocate rank fields after all data fields to avoid overwriting user columns.
   keys <- make.unique(c(fields, paste0("rank_", fields)), sep = "_")
@@ -486,10 +461,10 @@ tabulator_add_rank_fields <- function(x, fields, col_idx, j, i_body, data) {
     col_data_idx <- which(j == col_idx)
   }
 
-  for (row_idx in seq_along(i_body)) {
-    data_idx <- (col_data_idx - 1) * length(i_body) + row_idx
+  for (row_idx in seq_along(i)) {
+    data_idx <- (col_data_idx - 1) * length(i) + row_idx
     sort_value <- plot_data_rank(data[[data_idx]])
-    x@data_body[i_body[row_idx], rank_col_name] <- sort_value
+    x@data_body[i[row_idx], rank_col_name] <- sort_value
   }
 
   # Configure sorter to use rank field
@@ -631,9 +606,6 @@ plot_tt_tabulator <- function(
     return(NULL)
   }
 
-  # Handle the case where i is NA (from sanitize_i when i was NULL)
-  i_body <- resolve_i_body(i)
-
   # Track which custom JS has been marked as needed
   needs_histogram <- FALSE
   needs_sparkline <- FALSE
@@ -649,8 +621,8 @@ plot_tt_tabulator <- function(
       col_data_idx <- which(j == col_idx)
     }
 
-    for (row_idx in seq_along(i_body)) {
-      data_idx <- (col_data_idx - 1) * length(i_body) + row_idx
+    for (row_idx in seq_along(i)) {
+      data_idx <- (col_data_idx - 1) * length(i) + row_idx
       plot_data <- data[[data_idx]]
 
       # Create formatter configuration
@@ -667,10 +639,10 @@ plot_tt_tabulator <- function(
         # (non-finite values are not valid JS literals -> null)
         vals <- ifelse(is.finite(formatter_info$data), formatter_info$data, "null")
         json_array <- paste0("[", paste(vals, collapse = ","), "]")
-        x@data_body[i_body[row_idx], col_idx] <- json_array
+        x@data_body[i[row_idx], col_idx] <- json_array
       } else {
         # For progress/bar, store the numeric value
-        x@data_body[i_body[row_idx], col_idx] <- formatter_info$data
+        x@data_body[i[row_idx], col_idx] <- formatter_info$data
       }
 
       # Store the formatter configuration in tabulator_column_formatters (once per column)
@@ -689,7 +661,7 @@ plot_tt_tabulator <- function(
     }
 
     # Hidden rank fields + sorter configuration for this column
-    x <- tabulator_add_rank_fields(x, fields, col_idx, j, i_body, data)
+    x <- tabulator_add_rank_fields(x, fields, col_idx, j, i, data)
   }
 
   # Add markers for needed custom JS (once total)

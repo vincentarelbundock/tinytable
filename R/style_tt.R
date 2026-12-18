@@ -280,7 +280,7 @@ style_tt_lazy <- function(
   if (is.matrix(i) && is.logical(i)) {
     settings <- process_logical_matrix_input(x, i, j)
   } else {
-    settings <- process_regular_input(selection$i, selection$j)
+    settings <- process_regular_input(selection$i %||% NA, selection$j)
   }
 
   # Build complete settings - skip if no rows to style
@@ -467,11 +467,8 @@ assert_style_tt <- function(
     }
   }
 
-  selection <- resolve_selection(x, i, j, "style_tt")
+  selection <- resolve_selection(x, i, j, style = TRUE)
   ival <- selection$i
-  jval <- selection$j
-  inull <- isTRUE(attr(ival, "null"))
-  jnull <- isTRUE(attr(jval, "null"))
 
   # Valid recycling lengths for style value vectors
   if (is.matrix(ival) && is.logical(ival)) {
@@ -486,18 +483,14 @@ assert_style_tt <- function(
     }
     # One settings row per TRUE cell, filled in column-major order
     len <- c(1, sum(ival))
-  } else if (inull && jnull) {
-    # 1
+  } else if (is.null(i) && is.null(j)) {
     len <- 1
-  } else if (!inull && jnull) {
-    # 1 or #rows
-    len <- c(1, length(ival))
-  } else if (inull && !jnull) {
-    # 1 or #cols
-    len <- c(1, length(jval))
   } else {
-    # 1 or #cells
-    len <- c(1, length(ival) * length(jval))
+    # Each omitted dimension counts once for recycling, even though a
+    # whole-row rule will eventually expand across all selected columns.
+    rows <- if (is.null(i)) 1L else length(ival)
+    cols <- if (is.null(j)) 1L else length(selection$j)
+    len <- c(1, rows * cols)
   }
 
   for (nm in names(recycled_props)) {
