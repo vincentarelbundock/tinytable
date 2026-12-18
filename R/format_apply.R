@@ -63,6 +63,7 @@ apply_colnames <- function(x, i, j, format_fn, components, ...) {
   if (!length(j)) return(x)
   if ("colnames" %in% components || (!is.matrix(i) && 0 %in% i)) {
     if (!length(colnames(x))) return(x)
+    j <- unique(j)
     formatted <- format_fn(colnames(x)[j], ...)
     if (length(formatted) == length(j)) {
       colnames(x)[j] <- formatted

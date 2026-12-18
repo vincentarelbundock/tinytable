@@ -53,30 +53,32 @@ nse_j <- function(data, j_expr, pf, predicates) {
   # accidentally override a caller variable bound to a different index.
   if (predicates && is.call(j_expr) && identical(j_expr[[1L]], as.name("c"))) {
     args <- as.list(j_expr[-1L])
-    if (length(args) && all(vapply(args, is.symbol, logical(1)))) {
-      values <- lapply(args, function(arg) tryCatch(eval(arg, pf), error = identity))
-      source <- vapply(values, function(v) is.function(v) || inherits(v, "error"), logical(1))
+    if (length(args) && all(vapply(args, is.symbol, logical(1))) &&
+        !any(vapply(args, identical, logical(1), as.name("...")))) {
+      labels <- vapply(args, as.character, character(1))
+      # get0() forces bound promises, so errors in forwarded selectors propagate.
+      values <- lapply(labels, get0, envir = pf, ifnotfound = NULL)
+      source <- vapply(values, is.function, logical(1)) |
+        !vapply(labels, exists, logical(1), envir = pf)
       if (any(source)) {
-        labels <- vapply(args[source], as.character, character(1))
-        if (!all(labels %in% names(data))) {
-          stop("Unknown column in `j`: ", paste(setdiff(labels, names(data)), collapse = ", "), call. = FALSE)
-        }
         if (!all(source)) {
           stop("Cannot mix bare column names and caller variables in `j`.", call. = FALSE)
         }
+        bad <- setdiff(labels, names(data))
+        if (length(bad)) stop("Unknown column in `j`: ", paste(bad, collapse = ", "), call. = FALSE)
         return(column_positions(labels, names(data)))
       }
       return(do.call(c, values))
     }
   }
 
-  j <- tryCatch(eval(j_expr, pf), error = identity)
-  if (inherits(j, "error")) {
-    if (is.symbol(j_expr) && as.character(j_expr) %in% names(data)) {
-      return(column_positions(as.character(j_expr), names(data)))
+  if (is.symbol(j_expr)) {
+    label <- as.character(j_expr)
+    if (label %in% names(data) && !exists(label, envir = pf)) {
+      return(column_positions(label, names(data)))
     }
-    stop(j)
   }
+  j <- eval(j_expr, pf)
   if (predicates && is.function(j)) return(predicate_columns(j, data, j_expr))
   j
 }
