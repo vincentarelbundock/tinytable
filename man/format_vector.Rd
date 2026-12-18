@@ -37,13 +37,16 @@ format_vector(
 \item \code{num_fmt = "significant_cell"}: same as \code{"significant"}, but formatting is applied cell-by-cell. Each cell displays exactly \code{digits} significant figures, regardless of other values in the column.
 \item \code{num_fmt = "decimal"}: \code{digits} is the number of decimal places (digits after the decimal point) for all values.
 \item \code{num_fmt = "scientific"}: \code{digits} is the number of decimal places in the mantissa of scientific notation (e.g., \code{digits = 2} gives \code{1.23e+04}).
+\item \code{num_fmt = "engineering"}: \code{digits} sets the decimal places in the mantissa.
+The exponent is a multiple of three, so \code{12000} prints as \code{12.00e+03}
+with \code{digits = 2} and \code{num_zero = TRUE}.
 }}
 
-\item{num_fmt}{The format for numeric values; one of 'significant', 'significant_cell', 'decimal', or 'scientific'. See the \code{digits} argument for details on how each format interprets the \code{digits} value.}
+\item{num_fmt}{The format for numeric values; one of 'significant', 'significant_cell', 'decimal', 'scientific', or 'engineering'. See the \code{digits} argument for details on how each format interprets the \code{digits} value.}
 
 \item{num_zero}{Logical; if TRUE, trailing zeros are kept in "decimal" format (but not in "significant" format).}
 
-\item{num_suffix}{Logical; if TRUE display short numbers with \code{digits} significant digits and K (thousands), M (millions), B (billions), or T (trillions) suffixes.}
+\item{num_suffix}{Logical; if TRUE display short numbers with \code{digits} significant digits and K (thousands), M (millions), B (billions), or T (trillions) suffixes. This takes precedence over \code{num_fmt}.}
 
 \item{num_mark_big}{Character to use as a thousands separator.}
 

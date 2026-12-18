@@ -23,6 +23,8 @@ format_vector_numeric <- function(
       num_zero = num_zero,
       num_fmt = num_fmt
     )
+  } else if (num_fmt == "engineering") {
+    out <- format_engineering(vec, digits, num_zero, num_mark_dec)
     # non-integer numeric
   } else if (!isTRUE(check_integerish(vec))) {
     out <- format_non_integer_numeric(
@@ -74,6 +76,40 @@ format_scientific <- function(vec, digits, num_zero, num_mark_big, num_mark_dec)
     big.mark = num_mark_big,
     decimal.mark = num_mark_dec
   )
+}
+
+format_engineering <- function(vec, digits, num_zero, num_mark_dec) {
+  finite <- is.finite(vec)
+  out <- character(length(vec))
+  out[!finite] <- format(vec[!finite], trim = TRUE)
+  if (!any(finite)) return(out)
+
+  x <- as.numeric(vec[finite])
+  x[x == 0] <- 0 # normalize negative zero
+  # Scale very small values first: 10^-324 would underflow to zero.
+  tiny <- abs(x) < 1e-306 & x != 0
+  x[tiny] <- x[tiny] * 1e300
+
+  # Compare directly with powers of 1000 to avoid log10 rounding at boundaries.
+  powers <- seq(-306, 306, by = 3)
+  # Only zero falls below the first interval and gets exponent zero.
+  exponent <- c(0, powers)[1L + findInterval(abs(x), 10^powers)]
+  mantissa <- formatC(
+    x / 10^exponent,
+    format = "f",
+    digits = digits,
+    width = 1,
+    drop0trailing = !num_zero,
+    decimal.mark = num_mark_dec
+  )
+  exponent[tiny] <- exponent[tiny] - 300
+
+  # Carry only when the displayed mantissa actually rounds to 1000.
+  carry <- grepl("^-?1000", mantissa)
+  mantissa[carry] <- sub("1000", "1", mantissa[carry], fixed = TRUE)
+  exponent[carry] <- exponent[carry] + 3
+  out[finite] <- paste0(mantissa, sprintf("e%+03d", exponent))
+  out
 }
 
 format_num_suffix <- function(
