@@ -19,7 +19,7 @@ tabulator_plot_formatter <- function(
   formatter_config <- list()
 
   # Only the foreground color is used: the sparkline/histogram formatters in
-  # inst/tinytable.js do not support a background color, so the second element
+  # inst/assets/tinytable.js do not support a background color, so the second element
   # of `plot_tt(color = c(fg, bg))` is ignored by the tabulator engine.
   bar_color <- color[1]
 

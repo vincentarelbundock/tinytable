@@ -37,59 +37,20 @@ setMethod(
       fixed = TRUE
     )
 
-    # Handle CSS inclusion - portable vs external
-    if (isTRUE(x@html_portable)) {
-      # If custom css_rule is provided, use it exclusively (even in portable mode)
-      if (!is.null(x@html_css_rule)) {
-        css_processed <- process_css_rule(x@html_css_rule)
-        if (css_processed$type == "url") {
-          # For URLs, use link tag
-          css_content <- NULL
-          css_include <- sprintf('<link rel="stylesheet" href="%s">', css_processed$content)
-        } else {
-          # For files or inline CSS, use the content
-          css_content <- css_processed$content
-        }
-      } else {
-        # For portable HTML, inline the CSS content from the file
-        css_file_path <- system.file("tinytable.css", package = "tinytable")
-        if (file.exists(css_file_path)) {
-          css_content <- readLines(css_file_path, warn = FALSE)
-          css_content <- paste(css_content, collapse = "\n")
-        } else {
-          # Fallback to external if file not found
-          css_include <- sprintf(
-            '<link rel="stylesheet" href="%s">',
-            "https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css"
-          )
-          css_content <- NULL
-        }
-      }
-
-      if (!is.null(css_content)) {
-        css_include <- paste0("<style>\n", css_content, "\n</style>")
-
-        # Also include Bootstrap CSS via external link if using bootstrap engine
-        if (identical(x@html_engine, "bootstrap")) {
-          bootstrap_css_link <- '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">'
-          css_include <- paste(bootstrap_css_link, css_include, sep = "\n")
-        }
-      }
-    } else if (is.null(x@html_css_rule)) {
-      # Use external CSS file
-      css_include <- sprintf(
-        '<link rel="stylesheet" href="%s">',
-        "https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css"
-      )
+    # Resolve shortcuts here so a later theme_html() can change portable.
+    rule <- x@html_css_rule
+    if (is.null(rule) || rule %in% c("tinytable", "dark")) {
+      file <- if (identical(rule, "dark")) "tinytable_dark.css" else "tinytable.css"
+      rule <- if (isTRUE(x@html_portable)) asset_path(file) else asset_url(file)
+    }
+    css <- process_css_rule(rule)
+    if (css$type == "url") {
+      css_include <- sprintf('<link rel="stylesheet" href="%s">', css$content)
     } else {
-      # Process css_rule (could be file path, URL, or inline CSS)
-      css_processed <- process_css_rule(x@html_css_rule)
-      if (css_processed$type == "url") {
-        # For URLs, use link tag
-        css_include <- sprintf('<link rel="stylesheet" href="%s">', css_processed$content)
-      } else {
-        # For files or inline CSS, use style tag with content
-        css_include <- paste0("<style>\n", css_processed$content, "\n</style>")
+      css_include <- paste0("<style>\n", css$content, "\n</style>")
+      if (isTRUE(x@html_portable) && identical(x@html_engine, "bootstrap")) {
+        bootstrap_css_link <- '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">'
+        css_include <- paste(bootstrap_css_link, css_include, sep = "\n")
       }
     }
 
@@ -100,33 +61,10 @@ setMethod(
       fixed = TRUE
     )
 
-    # Handle JavaScript inclusion - portable vs external
-    if (isTRUE(x@html_portable)) {
-      # For portable HTML, inline the JS content from the file
-      js_file_path <- system.file("tinytable.js", package = "tinytable")
-      if (file.exists(js_file_path)) {
-        js_content <- readLines(js_file_path, warn = FALSE)
-        js_content <- paste(js_content, collapse = "\n")
-        js_include <- paste0("<script>\n", js_content, "\n</script>")
-      } else {
-        # Fallback to external if file not found
-        js_include <- '<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>'
-      }
-
-      # Note: For portable mode, we still use external Bootstrap as it's large
-      # Users can override with custom css_rule if they need full portability
-      if (identical(x@html_engine, "bootstrap")) {
-        bootstrap_include <- '   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>'
-        js_include <- paste(js_include, bootstrap_include, sep = "\n")
-      }
-    } else {
-      # Use external files
-      js_include <- '<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script>'
+    js_include <- html_asset_script(x@html_portable)
+    if (identical(x@html_engine, "bootstrap")) {
       bootstrap_include <- '   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>'
-
-      if (identical(x@html_engine, "bootstrap")) {
-        js_include <- paste(js_include, bootstrap_include, sep = "\n")
-      }
+      js_include <- paste(js_include, bootstrap_include, sep = "\n")
     }
 
     out <- sub(
