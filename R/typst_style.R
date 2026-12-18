@@ -86,11 +86,9 @@ typst_clean_css <- function(css) {
   }
 
   if (any(align_h_set) || any(align_v_set)) {
-    ah <- ifelse(is.na(other$align),  "", other$align)
-    av <- ifelse(is.na(other$alignv), "", other$alignv)
-    combined <- ifelse(nchar(ah) > 0 & nchar(av) > 0,
-                       paste(ah, av, sep = " + "),
-                       paste0(ah, av))
+    # Match the table's default instead of inheriting centering from a figure.
+    ah <- ifelse(align_h_set, other$align, "left")
+    combined <- ifelse(align_v_set, paste(ah, other$alignv, sep = " + "), ah)
     mask <- align_h_set | align_v_set
     add_vec(mask, "align", combined)
   }

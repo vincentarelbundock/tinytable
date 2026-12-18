@@ -2,6 +2,7 @@
 
 ## Development
 
+* Typst: `style_tt(alignv = )` now keeps cells left-aligned inside figures unless `align` specifies another horizontal alignment. Thanks to @elipousson for Issue #700.
 * Standalone Bootstrap and Tabulator tables now embed their built-in dependencies with `portable = TRUE`. Downloads are cached for the R session, with a warning if a link is needed instead. Linked tables use exact library versions. Bootstrap loads once, and Tabulator uses its own SVG checkmarks and crosses instead of Font Awesome.
 
 * HTML tables now link to a fixed revision of tinytable’s CSS and JavaScript so future updates do not change previously published tables. With `portable = TRUE`, the built-in `"tinytable"` and `"dark"` stylesheets are embedded locally.
