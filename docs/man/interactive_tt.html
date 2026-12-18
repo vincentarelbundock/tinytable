@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>interactive_tt – tinytable</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../man/save_tt.html" rel="next">
+<link href="../man/plot_tt.html" rel="prev">
+<link href="../favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-eec68b17241c1efd3eae2de50d816e3e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-80cea8fd26cb860b62981bb181f88914.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../figures/tinytable_logo_notext.png" alt="" class="navbar-logo light-content">
+    <img src="../figures/tinytable_logo_notext.png" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">tinytable</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-tutorial-(html" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Tutorial (HTML)</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-tutorial-(html">    
+        <li>
+    <a class="dropdown-item" href="../vignettes/tinytable.html">
+ <span class="dropdown-text">Tiny Tables</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/format.html">
+ <span class="dropdown-text">Formatting</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/style.html">
+ <span class="dropdown-text">Style</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/group.html">
+ <span class="dropdown-text">Groups and labels</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/plot.html">
+ <span class="dropdown-text">Plots and images</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/theme.html">
+ <span class="dropdown-text">Themes</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/html.html">
+ <span class="dropdown-text">HTML customization</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/word.html">
+ <span class="dropdown-text">Microsoft Word <code>.docx</code></span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/notebooks.html">
+ <span class="dropdown-text">Notebooks</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/interactive.html">
+ <span class="dropdown-text">Interactive tables</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/tips.html">
+ <span class="dropdown-text">Tips and Tricks</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/gallery.html">
+ <span class="dropdown-text">Gallery</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link active" href="../vignettes/tinytable_tutorial.pdf" aria-current="page"> 
+<span class="menu-text">Tutorial (LaTeX)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../vignettes/tinytable_tutorial_typst.pdf"> 
+<span class="menu-text">Tutorial (Typst)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../vignettes/tinytable-manual.docx"> 
+<span class="menu-text">Tutorial (Word)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../vignettes/gallery.html"> 
+<span class="menu-text">Gallery</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/vincentarelbundock/tinytable"> <i class="bi bi-github" role="img" aria-label="tinytable GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://twitter.com/vincentab"> <i class="bi bi-twitter" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../man/tt.html">Functions</a></li><li class="breadcrumb-item"><a href="../man/interactive_tt.html"><code>interactive_tt</code></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">Tutorial (HTML)</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/tinytable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tiny tables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/format.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Format</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/style.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Style</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/group.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Groups and labels</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/plot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Plots and images</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/theme.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Themes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/html.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HTML</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/word.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Microsoft Word</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/notebooks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Notebooks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/interactive.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interactive tables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/tips.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tips and tricks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/alternatives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Alternatives</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/gallery.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gallery</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/tinytable_tutorial.pdf" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tutorial (LaTeX)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/tinytable_tutorial_typst.pdf" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tutorial (Typst)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/tinytable-manual.docx" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tutorial (Word)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/gallery.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gallery</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Functions</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/tt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>tt</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/format_tt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>format_tt</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/style_tt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>style_tt</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/group_tt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>group_tt</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/plot_tt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>plot_tt</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/interactive_tt.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><code>interactive_tt</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/save_tt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>save_tt</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Theme formats</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_docx.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_docx</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_html.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_html</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_latex.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_latex</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_typst.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_typst</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_markdown.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_markdown</code></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Theme styles</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_tinytable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_tinytable</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_grid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_grid</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_revealjs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_revealjs</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_rotate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_rotate</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_striped.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_striped</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_empty.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_empty</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_tt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_tt</code> (deprecated)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Helpers</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/print.tinytable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>print</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/rbind2-tinytable-tinytable-method.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>rbind2</code></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NEWS.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">News</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../LICENSE.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">License</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../CITATION.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Citation</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#make-an-html-table-interactive" id="toc-make-an-html-table-interactive" class="nav-link active" data-scroll-target="#make-an-html-table-interactive">Make an HTML table interactive</a>
+  <ul class="collapse">
+  <li><a href="#description" id="toc-description" class="nav-link" data-scroll-target="#description">Description</a></li>
+  <li><a href="#usage" id="toc-usage" class="nav-link" data-scroll-target="#usage">Usage</a></li>
+  <li><a href="#arguments" id="toc-arguments" class="nav-link" data-scroll-target="#arguments">Arguments</a></li>
+  <li><a href="#details" id="toc-details" class="nav-link" data-scroll-target="#details">Details</a></li>
+  <li><a href="#value" id="toc-value" class="nav-link" data-scroll-target="#value">Value</a></li>
+  <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../man/tt.html">Functions</a></li><li class="breadcrumb-item"><a href="../man/interactive_tt.html"><code>interactive_tt</code></a></li></ol></nav></header>
+
+
+
+
+<section id="make-an-html-table-interactive" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="make-an-html-table-interactive">Make an HTML table interactive</h2>
+<section id="description" class="level3">
+<h3 class="anchored" data-anchor-id="description">Description</h3>
+<p>Enhance a standard tinytable or Bootstrap table in the browser. Other output formats ignore this call. No additional JavaScript library is required. Use <code>theme_html(portable = TRUE)</code> for a standalone offline table.</p>
+</section>
+<section id="usage" class="level3">
+<h3 class="anchored" data-anchor-id="usage">Usage</h3>
+<pre><code class="language-R">interactive_tt(
+  x,
+  sort = TRUE,
+  search = TRUE,
+  filter = FALSE,
+  pagination = FALSE,
+  export = FALSE,
+  reset = TRUE,
+  resize = FALSE,
+  reorder = FALSE,
+  hide = FALSE,
+  select = FALSE,
+  sticky = FALSE,
+  height = NULL,
+  persist = FALSE,
+  raw = FALSE
+)
+</code></pre>
+</section>
+<section id="arguments" class="level3">
+<h3 class="anchored" data-anchor-id="arguments">Arguments</h3>
+<table role="presentation">
+<tbody><tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="x">x</code>
+</td>
+<td>
+A table created by <code>tt()</code>.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="sort">sort</code>
+</td>
+<td>
+Enable sorting. Click a header to cycle through ascending, descending and original order. Shift-click to sort by additional columns.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="search">search</code>
+</td>
+<td>
+Enable case-insensitive global search of displayed text.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="filter">filter</code>
+</td>
+<td>
+Enable column filters, or a named list mapping column labels to <code>“text”</code>, <code>“select”</code>, <code>“range”</code>, <code>“date”</code>, <code>“datetime”</code>, or <code>“boolean”</code>. Automatic filters use text if a formatted value cannot be interpreted safely.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="pagination">pagination</code>
+</td>
+<td>
+<code>FALSE</code>, <code>TRUE</code> for automatic page sizes, or positive integers. The first size is the default. Multiple sizes enable a menu.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="export">export</code>
+</td>
+<td>
+<code>FALSE</code>, <code>TRUE</code>, or a vector containing <code>“csv”</code> and/or <code>“clipboard”</code>. Export visible columns of matching rows across all pages, restricted to selected rows if any are selected. Values are displayed text.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="reset">reset</code>
+</td>
+<td>
+Show a button to restore the original view.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="resize">resize</code>
+</td>
+<td>
+Allow readers to resize columns.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="reorder">reorder</code>
+</td>
+<td>
+Allow moving columns within their header groups.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="hide">hide</code>
+</td>
+<td>
+Allow readers to toggle column visibility.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="select">select</code>
+</td>
+<td>
+<code>FALSE</code>, <code>“single”</code>, or <code>“multiple”</code> (also <code>TRUE</code>). Selection emits a bubbling <code>tinytable:selection</code> event with 1-based data row numbers in <code>detail.rows</code>.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="sticky">sticky</code>
+</td>
+<td>
+Keep the header visible when scrolling.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="height">height</code>
+</td>
+<td>
+Optional maximum height, as a CSS length such as <code>“60vh”</code>.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="persist">persist</code>
+</td>
+<td>
+Remember the view in browser local storage. Use a unique string for a stable identifier or <code>TRUE</code> for a page-specific table index. Search terms and filters are saved. Selected rows are never saved.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="raw">raw</code>
+</td>
+<td>
+Include original values in HTML for search and exact filters. Anyone with access to the HTML can read these values. Even with <code>FALSE</code>, sorting reveals relative order and ties, filters identify missing values, and automatic spans identify equal values. Hidden rows and columns are still part of the document.
+</td>
+</tr>
+</tbody></table>
+</section>
+<section id="details" class="level3">
+<h3 class="anchored" data-anchor-id="details">Details</h3>
+<p><code>sort</code>, <code>search</code>, <code>filter</code>, <code>resize</code>, <code>reorder</code>, <code>hide</code>, and <code>raw</code> accept logical flags or column selectors as in <code>style_tt()</code> (positions, a regular expression, or a vector of labels). Sorts are stable within row groups, with missing values last. Filtering precedes pagination. Automatic row spans are recomputed on each page. Manual body spans are unsupported. Date-time filters use UTC for raw values. Use explicit <code>raw</code> selectors for comparisons involving rounded or custom-formatted numbers and dates.</p>
+</section>
+<section id="value" class="level3">
+<h3 class="anchored" data-anchor-id="value">Value</h3>
+<p>A modified tinytable object.</p>
+</section>
+<section id="examples" class="level3">
+<h3 class="anchored" data-anchor-id="examples">Examples</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"tinytable"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(iris) <span class="sc">|&gt;</span> <span class="fu">interactive_tt</span>(<span class="at">filter =</span> <span class="cn">TRUE</span>, <span class="at">pagination =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">25</span>, <span class="dv">50</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
+    <script>
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_c51rjcz9gep8xuidwx30");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
+    <style>
+    #tinytable_c51rjcz9gep8xuidwx30 td.tinytable_css_1, #tinytable_c51rjcz9gep8xuidwx30 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_c51rjcz9gep8xuidwx30 td.tinytable_css_2, #tinytable_c51rjcz9gep8xuidwx30 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    </style>
+    <div class="container">
+      <table class="tinytable" id="tinytable_c51rjcz9gep8xuidwx30" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">Sepal.Length</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2">Sepal.Width</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_2">Petal.Length</th>
+                <th scope="col" data-row="0" data-col="4" class="tinytable_css_2">Petal.Width</th>
+                <th scope="col" data-row="0" data-col="5" class="tinytable_css_2">Species</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+                <tr><td data-row="1" data-col="1">5.1</td><td data-row="1" data-col="2">3.5</td><td data-row="1" data-col="3">1.4</td><td data-row="1" data-col="4">0.2</td><td data-row="1" data-col="5">setosa</td></tr>
+                <tr><td data-row="2" data-col="1">4.9</td><td data-row="2" data-col="2">3.0</td><td data-row="2" data-col="3">1.4</td><td data-row="2" data-col="4">0.2</td><td data-row="2" data-col="5">setosa</td></tr>
+                <tr><td data-row="3" data-col="1">4.7</td><td data-row="3" data-col="2">3.2</td><td data-row="3" data-col="3">1.3</td><td data-row="3" data-col="4">0.2</td><td data-row="3" data-col="5">setosa</td></tr>
+                <tr><td data-row="4" data-col="1">4.6</td><td data-row="4" data-col="2">3.1</td><td data-row="4" data-col="3">1.5</td><td data-row="4" data-col="4">0.2</td><td data-row="4" data-col="5">setosa</td></tr>
+                <tr><td data-row="5" data-col="1">5.0</td><td data-row="5" data-col="2">3.6</td><td data-row="5" data-col="3">1.4</td><td data-row="5" data-col="4">0.2</td><td data-row="5" data-col="5">setosa</td></tr>
+                <tr><td data-row="6" data-col="1">5.4</td><td data-row="6" data-col="2">3.9</td><td data-row="6" data-col="3">1.7</td><td data-row="6" data-col="4">0.4</td><td data-row="6" data-col="5">setosa</td></tr>
+                <tr><td data-row="7" data-col="1">4.6</td><td data-row="7" data-col="2">3.4</td><td data-row="7" data-col="3">1.4</td><td data-row="7" data-col="4">0.3</td><td data-row="7" data-col="5">setosa</td></tr>
+                <tr><td data-row="8" data-col="1">5.0</td><td data-row="8" data-col="2">3.4</td><td data-row="8" data-col="3">1.5</td><td data-row="8" data-col="4">0.2</td><td data-row="8" data-col="5">setosa</td></tr>
+                <tr><td data-row="9" data-col="1">4.4</td><td data-row="9" data-col="2">2.9</td><td data-row="9" data-col="3">1.4</td><td data-row="9" data-col="4">0.2</td><td data-row="9" data-col="5">setosa</td></tr>
+                <tr><td data-row="10" data-col="1">4.9</td><td data-row="10" data-col="2">3.1</td><td data-row="10" data-col="3">1.5</td><td data-row="10" data-col="4">0.1</td><td data-row="10" data-col="5">setosa</td></tr>
+                <tr><td data-row="11" data-col="1">5.4</td><td data-row="11" data-col="2">3.7</td><td data-row="11" data-col="3">1.5</td><td data-row="11" data-col="4">0.2</td><td data-row="11" data-col="5">setosa</td></tr>
+                <tr><td data-row="12" data-col="1">4.8</td><td data-row="12" data-col="2">3.4</td><td data-row="12" data-col="3">1.6</td><td data-row="12" data-col="4">0.2</td><td data-row="12" data-col="5">setosa</td></tr>
+                <tr><td data-row="13" data-col="1">4.8</td><td data-row="13" data-col="2">3.0</td><td data-row="13" data-col="3">1.4</td><td data-row="13" data-col="4">0.1</td><td data-row="13" data-col="5">setosa</td></tr>
+                <tr><td data-row="14" data-col="1">4.3</td><td data-row="14" data-col="2">3.0</td><td data-row="14" data-col="3">1.1</td><td data-row="14" data-col="4">0.1</td><td data-row="14" data-col="5">setosa</td></tr>
+                <tr><td data-row="15" data-col="1">5.8</td><td data-row="15" data-col="2">4.0</td><td data-row="15" data-col="3">1.2</td><td data-row="15" data-col="4">0.2</td><td data-row="15" data-col="5">setosa</td></tr>
+                <tr><td data-row="16" data-col="1">5.7</td><td data-row="16" data-col="2">4.4</td><td data-row="16" data-col="3">1.5</td><td data-row="16" data-col="4">0.4</td><td data-row="16" data-col="5">setosa</td></tr>
+                <tr><td data-row="17" data-col="1">5.4</td><td data-row="17" data-col="2">3.9</td><td data-row="17" data-col="3">1.3</td><td data-row="17" data-col="4">0.4</td><td data-row="17" data-col="5">setosa</td></tr>
+                <tr><td data-row="18" data-col="1">5.1</td><td data-row="18" data-col="2">3.5</td><td data-row="18" data-col="3">1.4</td><td data-row="18" data-col="4">0.3</td><td data-row="18" data-col="5">setosa</td></tr>
+                <tr><td data-row="19" data-col="1">5.7</td><td data-row="19" data-col="2">3.8</td><td data-row="19" data-col="3">1.7</td><td data-row="19" data-col="4">0.3</td><td data-row="19" data-col="5">setosa</td></tr>
+                <tr><td data-row="20" data-col="1">5.1</td><td data-row="20" data-col="2">3.8</td><td data-row="20" data-col="3">1.5</td><td data-row="20" data-col="4">0.3</td><td data-row="20" data-col="5">setosa</td></tr>
+                <tr><td data-row="21" data-col="1">5.4</td><td data-row="21" data-col="2">3.4</td><td data-row="21" data-col="3">1.7</td><td data-row="21" data-col="4">0.2</td><td data-row="21" data-col="5">setosa</td></tr>
+                <tr><td data-row="22" data-col="1">5.1</td><td data-row="22" data-col="2">3.7</td><td data-row="22" data-col="3">1.5</td><td data-row="22" data-col="4">0.4</td><td data-row="22" data-col="5">setosa</td></tr>
+                <tr><td data-row="23" data-col="1">4.6</td><td data-row="23" data-col="2">3.6</td><td data-row="23" data-col="3">1.0</td><td data-row="23" data-col="4">0.2</td><td data-row="23" data-col="5">setosa</td></tr>
+                <tr><td data-row="24" data-col="1">5.1</td><td data-row="24" data-col="2">3.3</td><td data-row="24" data-col="3">1.7</td><td data-row="24" data-col="4">0.5</td><td data-row="24" data-col="5">setosa</td></tr>
+                <tr><td data-row="25" data-col="1">4.8</td><td data-row="25" data-col="2">3.4</td><td data-row="25" data-col="3">1.9</td><td data-row="25" data-col="4">0.2</td><td data-row="25" data-col="5">setosa</td></tr>
+                <tr><td data-row="26" data-col="1">5.0</td><td data-row="26" data-col="2">3.0</td><td data-row="26" data-col="3">1.6</td><td data-row="26" data-col="4">0.2</td><td data-row="26" data-col="5">setosa</td></tr>
+                <tr><td data-row="27" data-col="1">5.0</td><td data-row="27" data-col="2">3.4</td><td data-row="27" data-col="3">1.6</td><td data-row="27" data-col="4">0.4</td><td data-row="27" data-col="5">setosa</td></tr>
+                <tr><td data-row="28" data-col="1">5.2</td><td data-row="28" data-col="2">3.5</td><td data-row="28" data-col="3">1.5</td><td data-row="28" data-col="4">0.2</td><td data-row="28" data-col="5">setosa</td></tr>
+                <tr><td data-row="29" data-col="1">5.2</td><td data-row="29" data-col="2">3.4</td><td data-row="29" data-col="3">1.4</td><td data-row="29" data-col="4">0.2</td><td data-row="29" data-col="5">setosa</td></tr>
+                <tr><td data-row="30" data-col="1">4.7</td><td data-row="30" data-col="2">3.2</td><td data-row="30" data-col="3">1.6</td><td data-row="30" data-col="4">0.2</td><td data-row="30" data-col="5">setosa</td></tr>
+                <tr><td data-row="31" data-col="1">4.8</td><td data-row="31" data-col="2">3.1</td><td data-row="31" data-col="3">1.6</td><td data-row="31" data-col="4">0.2</td><td data-row="31" data-col="5">setosa</td></tr>
+                <tr><td data-row="32" data-col="1">5.4</td><td data-row="32" data-col="2">3.4</td><td data-row="32" data-col="3">1.5</td><td data-row="32" data-col="4">0.4</td><td data-row="32" data-col="5">setosa</td></tr>
+                <tr><td data-row="33" data-col="1">5.2</td><td data-row="33" data-col="2">4.1</td><td data-row="33" data-col="3">1.5</td><td data-row="33" data-col="4">0.1</td><td data-row="33" data-col="5">setosa</td></tr>
+                <tr><td data-row="34" data-col="1">5.5</td><td data-row="34" data-col="2">4.2</td><td data-row="34" data-col="3">1.4</td><td data-row="34" data-col="4">0.2</td><td data-row="34" data-col="5">setosa</td></tr>
+                <tr><td data-row="35" data-col="1">4.9</td><td data-row="35" data-col="2">3.1</td><td data-row="35" data-col="3">1.5</td><td data-row="35" data-col="4">0.2</td><td data-row="35" data-col="5">setosa</td></tr>
+                <tr><td data-row="36" data-col="1">5.0</td><td data-row="36" data-col="2">3.2</td><td data-row="36" data-col="3">1.2</td><td data-row="36" data-col="4">0.2</td><td data-row="36" data-col="5">setosa</td></tr>
+                <tr><td data-row="37" data-col="1">5.5</td><td data-row="37" data-col="2">3.5</td><td data-row="37" data-col="3">1.3</td><td data-row="37" data-col="4">0.2</td><td data-row="37" data-col="5">setosa</td></tr>
+                <tr><td data-row="38" data-col="1">4.9</td><td data-row="38" data-col="2">3.6</td><td data-row="38" data-col="3">1.4</td><td data-row="38" data-col="4">0.1</td><td data-row="38" data-col="5">setosa</td></tr>
+                <tr><td data-row="39" data-col="1">4.4</td><td data-row="39" data-col="2">3.0</td><td data-row="39" data-col="3">1.3</td><td data-row="39" data-col="4">0.2</td><td data-row="39" data-col="5">setosa</td></tr>
+                <tr><td data-row="40" data-col="1">5.1</td><td data-row="40" data-col="2">3.4</td><td data-row="40" data-col="3">1.5</td><td data-row="40" data-col="4">0.2</td><td data-row="40" data-col="5">setosa</td></tr>
+                <tr><td data-row="41" data-col="1">5.0</td><td data-row="41" data-col="2">3.5</td><td data-row="41" data-col="3">1.3</td><td data-row="41" data-col="4">0.3</td><td data-row="41" data-col="5">setosa</td></tr>
+                <tr><td data-row="42" data-col="1">4.5</td><td data-row="42" data-col="2">2.3</td><td data-row="42" data-col="3">1.3</td><td data-row="42" data-col="4">0.3</td><td data-row="42" data-col="5">setosa</td></tr>
+                <tr><td data-row="43" data-col="1">4.4</td><td data-row="43" data-col="2">3.2</td><td data-row="43" data-col="3">1.3</td><td data-row="43" data-col="4">0.2</td><td data-row="43" data-col="5">setosa</td></tr>
+                <tr><td data-row="44" data-col="1">5.0</td><td data-row="44" data-col="2">3.5</td><td data-row="44" data-col="3">1.6</td><td data-row="44" data-col="4">0.6</td><td data-row="44" data-col="5">setosa</td></tr>
+                <tr><td data-row="45" data-col="1">5.1</td><td data-row="45" data-col="2">3.8</td><td data-row="45" data-col="3">1.9</td><td data-row="45" data-col="4">0.4</td><td data-row="45" data-col="5">setosa</td></tr>
+                <tr><td data-row="46" data-col="1">4.8</td><td data-row="46" data-col="2">3.0</td><td data-row="46" data-col="3">1.4</td><td data-row="46" data-col="4">0.3</td><td data-row="46" data-col="5">setosa</td></tr>
+                <tr><td data-row="47" data-col="1">5.1</td><td data-row="47" data-col="2">3.8</td><td data-row="47" data-col="3">1.6</td><td data-row="47" data-col="4">0.2</td><td data-row="47" data-col="5">setosa</td></tr>
+                <tr><td data-row="48" data-col="1">4.6</td><td data-row="48" data-col="2">3.2</td><td data-row="48" data-col="3">1.4</td><td data-row="48" data-col="4">0.2</td><td data-row="48" data-col="5">setosa</td></tr>
+                <tr><td data-row="49" data-col="1">5.3</td><td data-row="49" data-col="2">3.7</td><td data-row="49" data-col="3">1.5</td><td data-row="49" data-col="4">0.2</td><td data-row="49" data-col="5">setosa</td></tr>
+                <tr><td data-row="50" data-col="1">5.0</td><td data-row="50" data-col="2">3.3</td><td data-row="50" data-col="3">1.4</td><td data-row="50" data-col="4">0.2</td><td data-row="50" data-col="5">setosa</td></tr>
+                <tr><td data-row="51" data-col="1">7.0</td><td data-row="51" data-col="2">3.2</td><td data-row="51" data-col="3">4.7</td><td data-row="51" data-col="4">1.4</td><td data-row="51" data-col="5">versicolor</td></tr>
+                <tr><td data-row="52" data-col="1">6.4</td><td data-row="52" data-col="2">3.2</td><td data-row="52" data-col="3">4.5</td><td data-row="52" data-col="4">1.5</td><td data-row="52" data-col="5">versicolor</td></tr>
+                <tr><td data-row="53" data-col="1">6.9</td><td data-row="53" data-col="2">3.1</td><td data-row="53" data-col="3">4.9</td><td data-row="53" data-col="4">1.5</td><td data-row="53" data-col="5">versicolor</td></tr>
+                <tr><td data-row="54" data-col="1">5.5</td><td data-row="54" data-col="2">2.3</td><td data-row="54" data-col="3">4.0</td><td data-row="54" data-col="4">1.3</td><td data-row="54" data-col="5">versicolor</td></tr>
+                <tr><td data-row="55" data-col="1">6.5</td><td data-row="55" data-col="2">2.8</td><td data-row="55" data-col="3">4.6</td><td data-row="55" data-col="4">1.5</td><td data-row="55" data-col="5">versicolor</td></tr>
+                <tr><td data-row="56" data-col="1">5.7</td><td data-row="56" data-col="2">2.8</td><td data-row="56" data-col="3">4.5</td><td data-row="56" data-col="4">1.3</td><td data-row="56" data-col="5">versicolor</td></tr>
+                <tr><td data-row="57" data-col="1">6.3</td><td data-row="57" data-col="2">3.3</td><td data-row="57" data-col="3">4.7</td><td data-row="57" data-col="4">1.6</td><td data-row="57" data-col="5">versicolor</td></tr>
+                <tr><td data-row="58" data-col="1">4.9</td><td data-row="58" data-col="2">2.4</td><td data-row="58" data-col="3">3.3</td><td data-row="58" data-col="4">1.0</td><td data-row="58" data-col="5">versicolor</td></tr>
+                <tr><td data-row="59" data-col="1">6.6</td><td data-row="59" data-col="2">2.9</td><td data-row="59" data-col="3">4.6</td><td data-row="59" data-col="4">1.3</td><td data-row="59" data-col="5">versicolor</td></tr>
+                <tr><td data-row="60" data-col="1">5.2</td><td data-row="60" data-col="2">2.7</td><td data-row="60" data-col="3">3.9</td><td data-row="60" data-col="4">1.4</td><td data-row="60" data-col="5">versicolor</td></tr>
+                <tr><td data-row="61" data-col="1">5.0</td><td data-row="61" data-col="2">2.0</td><td data-row="61" data-col="3">3.5</td><td data-row="61" data-col="4">1.0</td><td data-row="61" data-col="5">versicolor</td></tr>
+                <tr><td data-row="62" data-col="1">5.9</td><td data-row="62" data-col="2">3.0</td><td data-row="62" data-col="3">4.2</td><td data-row="62" data-col="4">1.5</td><td data-row="62" data-col="5">versicolor</td></tr>
+                <tr><td data-row="63" data-col="1">6.0</td><td data-row="63" data-col="2">2.2</td><td data-row="63" data-col="3">4.0</td><td data-row="63" data-col="4">1.0</td><td data-row="63" data-col="5">versicolor</td></tr>
+                <tr><td data-row="64" data-col="1">6.1</td><td data-row="64" data-col="2">2.9</td><td data-row="64" data-col="3">4.7</td><td data-row="64" data-col="4">1.4</td><td data-row="64" data-col="5">versicolor</td></tr>
+                <tr><td data-row="65" data-col="1">5.6</td><td data-row="65" data-col="2">2.9</td><td data-row="65" data-col="3">3.6</td><td data-row="65" data-col="4">1.3</td><td data-row="65" data-col="5">versicolor</td></tr>
+                <tr><td data-row="66" data-col="1">6.7</td><td data-row="66" data-col="2">3.1</td><td data-row="66" data-col="3">4.4</td><td data-row="66" data-col="4">1.4</td><td data-row="66" data-col="5">versicolor</td></tr>
+                <tr><td data-row="67" data-col="1">5.6</td><td data-row="67" data-col="2">3.0</td><td data-row="67" data-col="3">4.5</td><td data-row="67" data-col="4">1.5</td><td data-row="67" data-col="5">versicolor</td></tr>
+                <tr><td data-row="68" data-col="1">5.8</td><td data-row="68" data-col="2">2.7</td><td data-row="68" data-col="3">4.1</td><td data-row="68" data-col="4">1.0</td><td data-row="68" data-col="5">versicolor</td></tr>
+                <tr><td data-row="69" data-col="1">6.2</td><td data-row="69" data-col="2">2.2</td><td data-row="69" data-col="3">4.5</td><td data-row="69" data-col="4">1.5</td><td data-row="69" data-col="5">versicolor</td></tr>
+                <tr><td data-row="70" data-col="1">5.6</td><td data-row="70" data-col="2">2.5</td><td data-row="70" data-col="3">3.9</td><td data-row="70" data-col="4">1.1</td><td data-row="70" data-col="5">versicolor</td></tr>
+                <tr><td data-row="71" data-col="1">5.9</td><td data-row="71" data-col="2">3.2</td><td data-row="71" data-col="3">4.8</td><td data-row="71" data-col="4">1.8</td><td data-row="71" data-col="5">versicolor</td></tr>
+                <tr><td data-row="72" data-col="1">6.1</td><td data-row="72" data-col="2">2.8</td><td data-row="72" data-col="3">4.0</td><td data-row="72" data-col="4">1.3</td><td data-row="72" data-col="5">versicolor</td></tr>
+                <tr><td data-row="73" data-col="1">6.3</td><td data-row="73" data-col="2">2.5</td><td data-row="73" data-col="3">4.9</td><td data-row="73" data-col="4">1.5</td><td data-row="73" data-col="5">versicolor</td></tr>
+                <tr><td data-row="74" data-col="1">6.1</td><td data-row="74" data-col="2">2.8</td><td data-row="74" data-col="3">4.7</td><td data-row="74" data-col="4">1.2</td><td data-row="74" data-col="5">versicolor</td></tr>
+                <tr><td data-row="75" data-col="1">6.4</td><td data-row="75" data-col="2">2.9</td><td data-row="75" data-col="3">4.3</td><td data-row="75" data-col="4">1.3</td><td data-row="75" data-col="5">versicolor</td></tr>
+                <tr><td data-row="76" data-col="1">6.6</td><td data-row="76" data-col="2">3.0</td><td data-row="76" data-col="3">4.4</td><td data-row="76" data-col="4">1.4</td><td data-row="76" data-col="5">versicolor</td></tr>
+                <tr><td data-row="77" data-col="1">6.8</td><td data-row="77" data-col="2">2.8</td><td data-row="77" data-col="3">4.8</td><td data-row="77" data-col="4">1.4</td><td data-row="77" data-col="5">versicolor</td></tr>
+                <tr><td data-row="78" data-col="1">6.7</td><td data-row="78" data-col="2">3.0</td><td data-row="78" data-col="3">5.0</td><td data-row="78" data-col="4">1.7</td><td data-row="78" data-col="5">versicolor</td></tr>
+                <tr><td data-row="79" data-col="1">6.0</td><td data-row="79" data-col="2">2.9</td><td data-row="79" data-col="3">4.5</td><td data-row="79" data-col="4">1.5</td><td data-row="79" data-col="5">versicolor</td></tr>
+                <tr><td data-row="80" data-col="1">5.7</td><td data-row="80" data-col="2">2.6</td><td data-row="80" data-col="3">3.5</td><td data-row="80" data-col="4">1.0</td><td data-row="80" data-col="5">versicolor</td></tr>
+                <tr><td data-row="81" data-col="1">5.5</td><td data-row="81" data-col="2">2.4</td><td data-row="81" data-col="3">3.8</td><td data-row="81" data-col="4">1.1</td><td data-row="81" data-col="5">versicolor</td></tr>
+                <tr><td data-row="82" data-col="1">5.5</td><td data-row="82" data-col="2">2.4</td><td data-row="82" data-col="3">3.7</td><td data-row="82" data-col="4">1.0</td><td data-row="82" data-col="5">versicolor</td></tr>
+                <tr><td data-row="83" data-col="1">5.8</td><td data-row="83" data-col="2">2.7</td><td data-row="83" data-col="3">3.9</td><td data-row="83" data-col="4">1.2</td><td data-row="83" data-col="5">versicolor</td></tr>
+                <tr><td data-row="84" data-col="1">6.0</td><td data-row="84" data-col="2">2.7</td><td data-row="84" data-col="3">5.1</td><td data-row="84" data-col="4">1.6</td><td data-row="84" data-col="5">versicolor</td></tr>
+                <tr><td data-row="85" data-col="1">5.4</td><td data-row="85" data-col="2">3.0</td><td data-row="85" data-col="3">4.5</td><td data-row="85" data-col="4">1.5</td><td data-row="85" data-col="5">versicolor</td></tr>
+                <tr><td data-row="86" data-col="1">6.0</td><td data-row="86" data-col="2">3.4</td><td data-row="86" data-col="3">4.5</td><td data-row="86" data-col="4">1.6</td><td data-row="86" data-col="5">versicolor</td></tr>
+                <tr><td data-row="87" data-col="1">6.7</td><td data-row="87" data-col="2">3.1</td><td data-row="87" data-col="3">4.7</td><td data-row="87" data-col="4">1.5</td><td data-row="87" data-col="5">versicolor</td></tr>
+                <tr><td data-row="88" data-col="1">6.3</td><td data-row="88" data-col="2">2.3</td><td data-row="88" data-col="3">4.4</td><td data-row="88" data-col="4">1.3</td><td data-row="88" data-col="5">versicolor</td></tr>
+                <tr><td data-row="89" data-col="1">5.6</td><td data-row="89" data-col="2">3.0</td><td data-row="89" data-col="3">4.1</td><td data-row="89" data-col="4">1.3</td><td data-row="89" data-col="5">versicolor</td></tr>
+                <tr><td data-row="90" data-col="1">5.5</td><td data-row="90" data-col="2">2.5</td><td data-row="90" data-col="3">4.0</td><td data-row="90" data-col="4">1.3</td><td data-row="90" data-col="5">versicolor</td></tr>
+                <tr><td data-row="91" data-col="1">5.5</td><td data-row="91" data-col="2">2.6</td><td data-row="91" data-col="3">4.4</td><td data-row="91" data-col="4">1.2</td><td data-row="91" data-col="5">versicolor</td></tr>
+                <tr><td data-row="92" data-col="1">6.1</td><td data-row="92" data-col="2">3.0</td><td data-row="92" data-col="3">4.6</td><td data-row="92" data-col="4">1.4</td><td data-row="92" data-col="5">versicolor</td></tr>
+                <tr><td data-row="93" data-col="1">5.8</td><td data-row="93" data-col="2">2.6</td><td data-row="93" data-col="3">4.0</td><td data-row="93" data-col="4">1.2</td><td data-row="93" data-col="5">versicolor</td></tr>
+                <tr><td data-row="94" data-col="1">5.0</td><td data-row="94" data-col="2">2.3</td><td data-row="94" data-col="3">3.3</td><td data-row="94" data-col="4">1.0</td><td data-row="94" data-col="5">versicolor</td></tr>
+                <tr><td data-row="95" data-col="1">5.6</td><td data-row="95" data-col="2">2.7</td><td data-row="95" data-col="3">4.2</td><td data-row="95" data-col="4">1.3</td><td data-row="95" data-col="5">versicolor</td></tr>
+                <tr><td data-row="96" data-col="1">5.7</td><td data-row="96" data-col="2">3.0</td><td data-row="96" data-col="3">4.2</td><td data-row="96" data-col="4">1.2</td><td data-row="96" data-col="5">versicolor</td></tr>
+                <tr><td data-row="97" data-col="1">5.7</td><td data-row="97" data-col="2">2.9</td><td data-row="97" data-col="3">4.2</td><td data-row="97" data-col="4">1.3</td><td data-row="97" data-col="5">versicolor</td></tr>
+                <tr><td data-row="98" data-col="1">6.2</td><td data-row="98" data-col="2">2.9</td><td data-row="98" data-col="3">4.3</td><td data-row="98" data-col="4">1.3</td><td data-row="98" data-col="5">versicolor</td></tr>
+                <tr><td data-row="99" data-col="1">5.1</td><td data-row="99" data-col="2">2.5</td><td data-row="99" data-col="3">3.0</td><td data-row="99" data-col="4">1.1</td><td data-row="99" data-col="5">versicolor</td></tr>
+                <tr><td data-row="100" data-col="1">5.7</td><td data-row="100" data-col="2">2.8</td><td data-row="100" data-col="3">4.1</td><td data-row="100" data-col="4">1.3</td><td data-row="100" data-col="5">versicolor</td></tr>
+                <tr><td data-row="101" data-col="1">6.3</td><td data-row="101" data-col="2">3.3</td><td data-row="101" data-col="3">6.0</td><td data-row="101" data-col="4">2.5</td><td data-row="101" data-col="5">virginica</td></tr>
+                <tr><td data-row="102" data-col="1">5.8</td><td data-row="102" data-col="2">2.7</td><td data-row="102" data-col="3">5.1</td><td data-row="102" data-col="4">1.9</td><td data-row="102" data-col="5">virginica</td></tr>
+                <tr><td data-row="103" data-col="1">7.1</td><td data-row="103" data-col="2">3.0</td><td data-row="103" data-col="3">5.9</td><td data-row="103" data-col="4">2.1</td><td data-row="103" data-col="5">virginica</td></tr>
+                <tr><td data-row="104" data-col="1">6.3</td><td data-row="104" data-col="2">2.9</td><td data-row="104" data-col="3">5.6</td><td data-row="104" data-col="4">1.8</td><td data-row="104" data-col="5">virginica</td></tr>
+                <tr><td data-row="105" data-col="1">6.5</td><td data-row="105" data-col="2">3.0</td><td data-row="105" data-col="3">5.8</td><td data-row="105" data-col="4">2.2</td><td data-row="105" data-col="5">virginica</td></tr>
+                <tr><td data-row="106" data-col="1">7.6</td><td data-row="106" data-col="2">3.0</td><td data-row="106" data-col="3">6.6</td><td data-row="106" data-col="4">2.1</td><td data-row="106" data-col="5">virginica</td></tr>
+                <tr><td data-row="107" data-col="1">4.9</td><td data-row="107" data-col="2">2.5</td><td data-row="107" data-col="3">4.5</td><td data-row="107" data-col="4">1.7</td><td data-row="107" data-col="5">virginica</td></tr>
+                <tr><td data-row="108" data-col="1">7.3</td><td data-row="108" data-col="2">2.9</td><td data-row="108" data-col="3">6.3</td><td data-row="108" data-col="4">1.8</td><td data-row="108" data-col="5">virginica</td></tr>
+                <tr><td data-row="109" data-col="1">6.7</td><td data-row="109" data-col="2">2.5</td><td data-row="109" data-col="3">5.8</td><td data-row="109" data-col="4">1.8</td><td data-row="109" data-col="5">virginica</td></tr>
+                <tr><td data-row="110" data-col="1">7.2</td><td data-row="110" data-col="2">3.6</td><td data-row="110" data-col="3">6.1</td><td data-row="110" data-col="4">2.5</td><td data-row="110" data-col="5">virginica</td></tr>
+                <tr><td data-row="111" data-col="1">6.5</td><td data-row="111" data-col="2">3.2</td><td data-row="111" data-col="3">5.1</td><td data-row="111" data-col="4">2.0</td><td data-row="111" data-col="5">virginica</td></tr>
+                <tr><td data-row="112" data-col="1">6.4</td><td data-row="112" data-col="2">2.7</td><td data-row="112" data-col="3">5.3</td><td data-row="112" data-col="4">1.9</td><td data-row="112" data-col="5">virginica</td></tr>
+                <tr><td data-row="113" data-col="1">6.8</td><td data-row="113" data-col="2">3.0</td><td data-row="113" data-col="3">5.5</td><td data-row="113" data-col="4">2.1</td><td data-row="113" data-col="5">virginica</td></tr>
+                <tr><td data-row="114" data-col="1">5.7</td><td data-row="114" data-col="2">2.5</td><td data-row="114" data-col="3">5.0</td><td data-row="114" data-col="4">2.0</td><td data-row="114" data-col="5">virginica</td></tr>
+                <tr><td data-row="115" data-col="1">5.8</td><td data-row="115" data-col="2">2.8</td><td data-row="115" data-col="3">5.1</td><td data-row="115" data-col="4">2.4</td><td data-row="115" data-col="5">virginica</td></tr>
+                <tr><td data-row="116" data-col="1">6.4</td><td data-row="116" data-col="2">3.2</td><td data-row="116" data-col="3">5.3</td><td data-row="116" data-col="4">2.3</td><td data-row="116" data-col="5">virginica</td></tr>
+                <tr><td data-row="117" data-col="1">6.5</td><td data-row="117" data-col="2">3.0</td><td data-row="117" data-col="3">5.5</td><td data-row="117" data-col="4">1.8</td><td data-row="117" data-col="5">virginica</td></tr>
+                <tr><td data-row="118" data-col="1">7.7</td><td data-row="118" data-col="2">3.8</td><td data-row="118" data-col="3">6.7</td><td data-row="118" data-col="4">2.2</td><td data-row="118" data-col="5">virginica</td></tr>
+                <tr><td data-row="119" data-col="1">7.7</td><td data-row="119" data-col="2">2.6</td><td data-row="119" data-col="3">6.9</td><td data-row="119" data-col="4">2.3</td><td data-row="119" data-col="5">virginica</td></tr>
+                <tr><td data-row="120" data-col="1">6.0</td><td data-row="120" data-col="2">2.2</td><td data-row="120" data-col="3">5.0</td><td data-row="120" data-col="4">1.5</td><td data-row="120" data-col="5">virginica</td></tr>
+                <tr><td data-row="121" data-col="1">6.9</td><td data-row="121" data-col="2">3.2</td><td data-row="121" data-col="3">5.7</td><td data-row="121" data-col="4">2.3</td><td data-row="121" data-col="5">virginica</td></tr>
+                <tr><td data-row="122" data-col="1">5.6</td><td data-row="122" data-col="2">2.8</td><td data-row="122" data-col="3">4.9</td><td data-row="122" data-col="4">2.0</td><td data-row="122" data-col="5">virginica</td></tr>
+                <tr><td data-row="123" data-col="1">7.7</td><td data-row="123" data-col="2">2.8</td><td data-row="123" data-col="3">6.7</td><td data-row="123" data-col="4">2.0</td><td data-row="123" data-col="5">virginica</td></tr>
+                <tr><td data-row="124" data-col="1">6.3</td><td data-row="124" data-col="2">2.7</td><td data-row="124" data-col="3">4.9</td><td data-row="124" data-col="4">1.8</td><td data-row="124" data-col="5">virginica</td></tr>
+                <tr><td data-row="125" data-col="1">6.7</td><td data-row="125" data-col="2">3.3</td><td data-row="125" data-col="3">5.7</td><td data-row="125" data-col="4">2.1</td><td data-row="125" data-col="5">virginica</td></tr>
+                <tr><td data-row="126" data-col="1">7.2</td><td data-row="126" data-col="2">3.2</td><td data-row="126" data-col="3">6.0</td><td data-row="126" data-col="4">1.8</td><td data-row="126" data-col="5">virginica</td></tr>
+                <tr><td data-row="127" data-col="1">6.2</td><td data-row="127" data-col="2">2.8</td><td data-row="127" data-col="3">4.8</td><td data-row="127" data-col="4">1.8</td><td data-row="127" data-col="5">virginica</td></tr>
+                <tr><td data-row="128" data-col="1">6.1</td><td data-row="128" data-col="2">3.0</td><td data-row="128" data-col="3">4.9</td><td data-row="128" data-col="4">1.8</td><td data-row="128" data-col="5">virginica</td></tr>
+                <tr><td data-row="129" data-col="1">6.4</td><td data-row="129" data-col="2">2.8</td><td data-row="129" data-col="3">5.6</td><td data-row="129" data-col="4">2.1</td><td data-row="129" data-col="5">virginica</td></tr>
+                <tr><td data-row="130" data-col="1">7.2</td><td data-row="130" data-col="2">3.0</td><td data-row="130" data-col="3">5.8</td><td data-row="130" data-col="4">1.6</td><td data-row="130" data-col="5">virginica</td></tr>
+                <tr><td data-row="131" data-col="1">7.4</td><td data-row="131" data-col="2">2.8</td><td data-row="131" data-col="3">6.1</td><td data-row="131" data-col="4">1.9</td><td data-row="131" data-col="5">virginica</td></tr>
+                <tr><td data-row="132" data-col="1">7.9</td><td data-row="132" data-col="2">3.8</td><td data-row="132" data-col="3">6.4</td><td data-row="132" data-col="4">2.0</td><td data-row="132" data-col="5">virginica</td></tr>
+                <tr><td data-row="133" data-col="1">6.4</td><td data-row="133" data-col="2">2.8</td><td data-row="133" data-col="3">5.6</td><td data-row="133" data-col="4">2.2</td><td data-row="133" data-col="5">virginica</td></tr>
+                <tr><td data-row="134" data-col="1">6.3</td><td data-row="134" data-col="2">2.8</td><td data-row="134" data-col="3">5.1</td><td data-row="134" data-col="4">1.5</td><td data-row="134" data-col="5">virginica</td></tr>
+                <tr><td data-row="135" data-col="1">6.1</td><td data-row="135" data-col="2">2.6</td><td data-row="135" data-col="3">5.6</td><td data-row="135" data-col="4">1.4</td><td data-row="135" data-col="5">virginica</td></tr>
+                <tr><td data-row="136" data-col="1">7.7</td><td data-row="136" data-col="2">3.0</td><td data-row="136" data-col="3">6.1</td><td data-row="136" data-col="4">2.3</td><td data-row="136" data-col="5">virginica</td></tr>
+                <tr><td data-row="137" data-col="1">6.3</td><td data-row="137" data-col="2">3.4</td><td data-row="137" data-col="3">5.6</td><td data-row="137" data-col="4">2.4</td><td data-row="137" data-col="5">virginica</td></tr>
+                <tr><td data-row="138" data-col="1">6.4</td><td data-row="138" data-col="2">3.1</td><td data-row="138" data-col="3">5.5</td><td data-row="138" data-col="4">1.8</td><td data-row="138" data-col="5">virginica</td></tr>
+                <tr><td data-row="139" data-col="1">6.0</td><td data-row="139" data-col="2">3.0</td><td data-row="139" data-col="3">4.8</td><td data-row="139" data-col="4">1.8</td><td data-row="139" data-col="5">virginica</td></tr>
+                <tr><td data-row="140" data-col="1">6.9</td><td data-row="140" data-col="2">3.1</td><td data-row="140" data-col="3">5.4</td><td data-row="140" data-col="4">2.1</td><td data-row="140" data-col="5">virginica</td></tr>
+                <tr><td data-row="141" data-col="1">6.7</td><td data-row="141" data-col="2">3.1</td><td data-row="141" data-col="3">5.6</td><td data-row="141" data-col="4">2.4</td><td data-row="141" data-col="5">virginica</td></tr>
+                <tr><td data-row="142" data-col="1">6.9</td><td data-row="142" data-col="2">3.1</td><td data-row="142" data-col="3">5.1</td><td data-row="142" data-col="4">2.3</td><td data-row="142" data-col="5">virginica</td></tr>
+                <tr><td data-row="143" data-col="1">5.8</td><td data-row="143" data-col="2">2.7</td><td data-row="143" data-col="3">5.1</td><td data-row="143" data-col="4">1.9</td><td data-row="143" data-col="5">virginica</td></tr>
+                <tr><td data-row="144" data-col="1">6.8</td><td data-row="144" data-col="2">3.2</td><td data-row="144" data-col="3">5.9</td><td data-row="144" data-col="4">2.3</td><td data-row="144" data-col="5">virginica</td></tr>
+                <tr><td data-row="145" data-col="1">6.7</td><td data-row="145" data-col="2">3.3</td><td data-row="145" data-col="3">5.7</td><td data-row="145" data-col="4">2.5</td><td data-row="145" data-col="5">virginica</td></tr>
+                <tr><td data-row="146" data-col="1">6.7</td><td data-row="146" data-col="2">3.0</td><td data-row="146" data-col="3">5.2</td><td data-row="146" data-col="4">2.3</td><td data-row="146" data-col="5">virginica</td></tr>
+                <tr><td data-row="147" data-col="1">6.3</td><td data-row="147" data-col="2">2.5</td><td data-row="147" data-col="3">5.0</td><td data-row="147" data-col="4">1.9</td><td data-row="147" data-col="5">virginica</td></tr>
+                <tr><td data-row="148" data-col="1">6.5</td><td data-row="148" data-col="2">3.0</td><td data-row="148" data-col="3">5.2</td><td data-row="148" data-col="4">2.0</td><td data-row="148" data-col="5">virginica</td></tr>
+                <tr><td data-row="149" data-col="1">6.2</td><td data-row="149" data-col="2">3.4</td><td data-row="149" data-col="3">5.4</td><td data-row="149" data-col="4">2.3</td><td data-row="149" data-col="5">virginica</td></tr>
+                <tr><td data-row="150" data-col="1" class="tinytable_css_1">5.9</td><td data-row="150" data-col="2" class="tinytable_css_1">3.0</td><td data-row="150" data-col="3" class="tinytable_css_1">5.1</td><td data-row="150" data-col="4" class="tinytable_css_1">1.8</td><td data-row="150" data-col="5" class="tinytable_css_1">virginica</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <style>
+.container.tt-interactive {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
+  --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
+}
+.tt-interactive .tt-frame { overflow: auto; }
+.tt-interactive .tt-page-scroll { overflow: visible; }
+.tt-interactive .tt-sticky { position: sticky; top: 0; z-index: 2; background: Canvas; color: CanvasText; }
+.tt-interactive .tt-bar, .tt-interactive .tt-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45em;
+  font-size: .9em;
+}
+.tt-interactive .tt-pager { font-size: 1em; }
+.tt-interactive .tt-bar:not(:empty) { margin-block: .55em; }
+.tt-interactive .tt-bar [role=status] { margin-inline-end: auto; }
+.tt-interactive .tt-control {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: .22em .55em;
+  border: 1px solid var(--tt-ui-border);
+  border-radius: .32em;
+  max-width: 100%;
+}
+.tt-interactive .tt-control:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.tt-interactive button.tt-control, .tt-interactive .tt-sortable { cursor: pointer; }
+.tt-interactive button.tt-control:disabled { cursor: default; opacity: .4; }
+.tt-interactive button.tt-control:hover, .tt-interactive .tt-active,
+.tt-interactive .tt-selected { background-color: var(--tt-ui-fill); }
+.tt-interactive .tt-control[type=search] { width: min(10em, 70%); }
+.tt-interactive .tt-panel {
+  color-scheme: light dark;
+  background: Canvas;
+  color: CanvasText;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: min(24rem, 90vw);
+  max-height: min(24rem, 75vh);
+  overflow: auto;
+  border: 1px solid var(--tt-ui-border);
+  border-radius: .45rem;
+  padding: .85em;
+  box-shadow: 0 4px 20px #0002;
+}
+.tt-interactive .tt-panel:not(:popover-open), .tt-interactive [hidden] { display: none !important; }
+.tt-interactive .tt-panel label { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
+.tt-interactive .tt-panel input { min-width: 0; }
+.tt-interactive .tt-panel select { margin-inline-start: auto; }
+.tt-interactive th:has(.tt-grip) { position: relative; }
+.tt-interactive th button.tt-control { border: 0; padding: .1em .23em; }
+.tt-interactive th .tt-grip {
+  position: absolute;
+  inset: 12% 0 12% auto;
+  width: .5em;
+  border-radius: 0;
+  border-right: 1px solid var(--tt-ui-border) !important;
+  cursor: col-resize;
+  touch-action: none;
+}
+.tt-interactive .tt-check { width: 1em; }
+@media print {
+  .tt-interactive .tt-bar, .tt-interactive .tt-control, .tt-interactive .tt-panel,
+  .tt-interactive .tt-check { display: none !important; }
+  .tt-interactive .tt-frame { max-height: none !important; overflow: visible; }
+  .tt-interactive .tt-sticky { position: static; }
+}
+</style>
+<script>
+// Enhance the existing table. Rows and cells retain their event handlers,
+// formatting and original coordinates throughout the lifetime of the view.
+(function (table, options) {
+  "use strict";
+  if (!table || table.dataset.interactive) return;
+  const cols = options.columns;
+  const indices = cols.map((_, j) => j);
+  const headings = Array.from(table.tHead.rows);
+  const header = headings.pop();
+  const headers = Array.from(header.cells);
+  const body = table.tBodies[0];
+  const groups = new Set(options.groups);
+  const rows = [];
+  let group = null;
+  const groupRows = new Map();
+  const text = cell => cell.textContent.trim();
+  const labels = headers.map((h, j) => text(h) || "Column " + (j + 1));
+  for (const [i, tr] of Array.from(body.rows).entries()) {
+    if (groups.has(i + 1)) {
+      group = tr;
+      groupRows.set(tr, Array.from(tr.cells));
+      continue;
+    }
+    const cells = Array.from(tr.cells);
+    rows.push({tr, cells, group, id: rows.length, text: cells.map(text)});
+  }
+  const spanners = headings.flatMap(tr => Array.from(tr.cells, cell => {
+    const start = Number(cell.dataset.col) - 1;
+    return {cell, members: indices.slice(start, start + cell.colSpan)};
+  }));
+  const root = table.parentElement;
+  root.classList.add("tt-interactive");
+  table.dataset.interactive = "true";
+
+  function el(tag, parent, content, cls) {
+    const node = document.createElement(tag);
+    if (content != null) node.textContent = content;
+    if (cls) node.className = cls;
+    if (parent) parent.append(node);
+    return node;
+  }
+  function button(parent, label, action, hint = label) {
+    const b = el("button", parent, label, "tt-control");
+    b.type = "button";
+    b.title = hint;
+    b.setAttribute("aria-label", hint);
+    b.addEventListener("click", action);
+    return b;
+  }
+  function input(parent, type, label, action) {
+    const field = el("input", parent, null, "tt-control");
+    field.type = type;
+    field.setAttribute("aria-label", label);
+    field.addEventListener("input", action);
+    return field;
+  }
+  const toolbar = el("div", root, null, "tt-bar");
+  const tags = el("div", root, null, "tt-bar");
+  const frame = el("div", root, null, "tt-frame");
+  frame.append(table);
+  if (options.height) frame.style.maxHeight = options.height;
+  if (options.sticky) {
+    table.tHead.classList.add("tt-sticky");
+    if (!options.height) frame.classList.add("tt-page-scroll");
+  }
+  const footer = el("div", root, null, "tt-bar");
+  const status = el("span", footer);
+  status.setAttribute("role", "status");
+  const pager = el("div", footer, null, "tt-pager");
+  const selected = new Set();
+  const searchCols = indices.filter(j => cols[j].search);
+  const spanCols = indices.filter(j => cols[j].span);
+  const filterFields = [];
+  const toggles = [];
+  const checks = [];
+  const sortButtons = [];
+  let matching = [];
+  let printing = false;
+  let page = 0;
+  // Keep intrinsic column widths stable when a page contains shorter values.
+  let initialWidths = [];
+  let search, selectAll, clearSelection;
+
+  function canMove(from, to) {
+    if (!cols[from]?.reorder || !cols[to]?.reorder) return false;
+    return spanners.every(s => s.members.includes(from) === s.members.includes(to));
+  }
+  function defaults() {
+    return {order: indices.slice(), hidden: [], widths: {}, sort: [], filters: {},
+      search: "", size: options.sizes[0] || 0};
+  }
+  // Storage is optional, including on file: URLs and in private browsing.
+  const scope = options.persist === true ?
+    document.querySelectorAll("table[data-interactive]").length : options.persist;
+  const key = "tinytable:" + location.pathname + ":" + scope;
+  const schema = JSON.stringify([labels, options.sizes, cols.map(c =>
+    [c.type, c.sort, c.filter, c.resize, c.reorder, c.hide, c.search, !!c.raw])]);
+  function restore() {
+    if (options.persist) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved?.schema === schema) {
+          const s = saved.state;
+          if (s.order.length === cols.length && indices.every(j => s.order.includes(j) &&
+              (s.order[j] === j || canMove(j, s.order[j]))) &&
+              s.hidden.every(j => cols[j].hide) && s.hidden.length < cols.length &&
+              s.sort.every(k => cols[k.j].sort) && typeof s.search === "string" &&
+              (!s.size || options.sizes.includes(s.size))) return s;
+        }
+      } catch (_) { /* Ignore unavailable or obsolete preferences. */ }
+    }
+    return defaults();
+  }
+  let state = restore();
+  function save() {
+    if (!options.persist) return;
+    try { localStorage.setItem(key, JSON.stringify({schema, state})); } catch (_) {}
+  }
+
+  // Popovers stay outside the scrolling area and are dismissed by Escape.
+  function menu(parent, label, title, build) {
+    const panel = el("div", root, null, "tt-panel");
+    panel.setAttribute("popover", "auto");
+    panel.setAttribute("role", "group");
+    panel.setAttribute("aria-label", title);
+    const trigger = button(parent, label, () => {
+      if (panel.matches(":popover-open")) return panel.hidePopover();
+      panel.showPopover();
+      const box = trigger.getBoundingClientRect();
+      panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
+      panel.style.top = Math.max(4, Math.min(box.bottom + 4, innerHeight - panel.offsetHeight - 8)) + "px";
+      panel.querySelector("input,select,button")?.focus();
+    }, title);
+    trigger.setAttribute("aria-expanded", "false");
+    panel.addEventListener("toggle", e => trigger.setAttribute("aria-expanded", String(e.newState === "open")));
+    panel.addEventListener("keydown", e => {
+      if (e.key === "Escape") trigger.focus();
+    });
+    el("strong", panel, title);
+    build(panel);
+    return trigger;
+  }
+
+  if (searchCols.length) {
+    search = input(toolbar, "search", "Search table", () => {
+      state.search = search.value;
+      update();
+    });
+    search.placeholder = "Search";
+    search.value = state.search;
+    button(toolbar, "×", () => {
+      search.value = state.search = "";
+      search.focus();
+      update();
+    }, "Clear search");
+  }
+  if (cols.some(c => c.hide)) {
+    menu(toolbar, "Columns", "Visible columns", panel => {
+      for (const j of indices) {
+        if (!cols[j].hide) continue;
+        const label = el("label", panel);
+        toggles[j] = input(label, "checkbox", labels[j], () => {
+          state.hidden = indices.filter(i => toggles[i] && !toggles[i].checked);
+          layout();
+          render();
+        });
+        label.append(labels[j]);
+      }
+    });
+  }
+
+  // Work exclusively with the visible text unless the author opted into raw keys.
+  const value = (row, j) => cols[j].raw?.[row.id] ?? row.text[j];
+  const lower = str => str.toLocaleLowerCase();
+  function typed(s, type, integer64) {
+    if (type === "range") {
+      if (integer64 && /^[+-]?\d+$/.test(s)) return BigInt(s);
+      return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? Number(s) : null;
+    }
+    if (type === "datetime") {
+      const m = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)(:\d\d)?(\.\d+)?$/.exec(s);
+      if (!m) return null;
+      return m[1] + "T" + m[2] + (m[3] || ":00") + (m[4] || ".").padEnd(7, "0");
+    }
+    if (type === "date") return /^\d{4}-\d\d-\d\d$/.test(s) ? s : null;
+    if (type === "boolean") return /^(true|false)$/i.test(s) ? lower(s) : null;
+    return s;
+  }
+  function filterColumn(j) {
+    const col = cols[j];
+    const missing = new Set(col.missing);
+    const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
+    let type = col.filter;
+    if (type === "auto") {
+      type = col.type === "integer64" ? "range" : col.type;
+      if (type === "text" && new Set(values).size <= 10) type = "select";
+      if (values.some(v => v !== null && typed(v, type, false) === null)) type = "text";
+    }
+    const parse = v => typed(v, type, col.type === "integer64");
+    const keys = values.map(v => v === null ? null : parse(v));
+    const fields = [];
+    const current = () => state.filters[j] || {};
+    function change(name, v) {
+      const f = current();
+      if (!v || !v.length) delete f[name];
+      else f[name] = v;
+      if (Object.keys(f).length) state.filters[j] = f;
+      else delete state.filters[j];
+      update();
+    }
+    function clear() {
+      delete state.filters[j];
+      sync();
+    }
+    function sync() { fields.forEach(fn => fn(current())); }
+    const trigger = menu(headers[j], "▽", "Filter " + labels[j], panel => {
+      function choices(name, items) {
+        const label = el("label", panel, name);
+        const box = el("select", label, null, "tt-control");
+        items.forEach(([v, title]) => { el("option", box, title).value = v; });
+        box.onchange = () => change(name, box.value);
+        fields.push(f => { box.value = f[name] || ""; });
+      }
+      if (type === "select") {
+        const boxes = [];
+        for (const v of new Set(keys)) {
+          if (v === null) continue;
+          const label = el("label", panel);
+          const box = input(label, "checkbox", v, () =>
+            change("values", boxes.filter(b => b.checked).map(b => b.value)));
+          box.value = v;
+          boxes.push(box);
+          label.append(v || "(blank)");
+        }
+        fields.push(f => boxes.forEach(b => { b.checked = !!f.values?.includes(b.value); }));
+      } else if (type === "boolean") {
+        choices("Value", [["", "All"], ["true", "True"], ["false", "False"]]);
+      } else {
+        const textFilter = type === "text";
+        const kind = type === "range" ? "number" : type === "datetime" ? "datetime-local" : type;
+        for (const name of textFilter ? ["Contains"] : ["Minimum", "Maximum"]) {
+          const label = el("label", panel, name);
+          const field = input(label, kind, name + " " + labels[j], () => change(name, field.value));
+          if (kind === "number" || kind === "datetime-local") field.step = "any";
+          fields.push(f => { field.value = f[name] || ""; });
+          if (!textFilter) choices(name + " comparison", [["", "Inclusive"], ["strict", "Exclusive"]]);
+        }
+      }
+      if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
+        ["exclude", "Exclude missing"], ["include", "Include missing"]]);
+      button(panel, "Clear filter", () => { clear(); update(); });
+    });
+    sync();
+    filterFields[j] = {trigger, clear, matches(row) {
+      const f = current();
+      const k = keys[row.id];
+      if (f.Missing === "only") return k === null;
+      if (k === null) return f.Missing === "include";
+      if (f.Contains && !lower(k).includes(lower(f.Contains))) return false;
+      if (f.values && !f.values.includes(k)) return false;
+      if (f.Value && k !== f.Value) return false;
+      if (f.Minimum && (f["Minimum comparison"] ? k <= parse(f.Minimum) : k < parse(f.Minimum))) return false;
+      if (f.Maximum && (f["Maximum comparison"] ? k >= parse(f.Maximum) : k > parse(f.Maximum))) return false;
+      return true;
+    }};
+  }
+
+  function sortBy(j, multi) {
+    const previous = state.sort.find(k => k.j === j);
+    if (!multi) state.sort = [];
+    if (!previous) state.sort.push({j, dir: 1});
+    else if (previous.dir === 1) {
+      previous.dir = -1;
+      if (!multi) state.sort.push(previous);
+    } else state.sort = state.sort.filter(k => k.j !== j);
+    update();
+  }
+  function compare(a, b) {
+    for (const {j, dir} of state.sort) {
+      const x = cols[j].ranks[a.id], y = cols[j].ranks[b.id];
+      if (x === y) continue;
+      if (x === null) return 1;
+      if (y === null) return -1;
+      return (x - y) * dir;
+    }
+    return a.id - b.id;
+  }
+  function update() {
+    page = 0;
+    const query = lower(state.search.trim());
+    const active = indices.filter(j => filterFields[j] && state.filters[j]);
+    tags.replaceChildren();
+    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", active.includes(j)));
+    function removeFilters(columns) {
+      columns.forEach(j => filterFields[j].clear());
+      update();
+    }
+    active.forEach(j => button(tags, labels[j] + " ×", () => removeFilters([j]), "Clear filter " + labels[j]));
+    if (active.length > 1) button(tags, "Clear filters", () => removeFilters(active));
+    sortButtons.forEach((b, j) => {
+      const pos = state.sort.findIndex(k => k.j === j);
+      const asc = state.sort[pos]?.dir === 1;
+      b.textContent = pos < 0 ? "↕" : (asc ? "↑" : "↓") + (state.sort.length > 1 ? pos + 1 : "");
+      if (pos === 0) headers[j].setAttribute("aria-sort", asc ? "ascending" : "descending");
+      else headers[j].removeAttribute("aria-sort");
+    });
+    const buckets = new Map();
+    for (const row of rows) {
+      if (query && !searchCols.some(j => lower(row.text[j]).includes(query) ||
+          lower(value(row, j)).includes(query))) continue;
+      if (!active.every(j => filterFields[j].matches(row))) continue;
+      if (!buckets.has(row.group)) buckets.set(row.group, []);
+      buckets.get(row.group).push(row);
+    }
+    matching = [];
+    for (const bucket of buckets.values()) {
+      if (state.sort.length) bucket.sort(compare);
+      for (const row of bucket) matching.push(row);
+    }
+    render();
+  }
+
+  function move(from, to) {
+    if (from === to || !canMove(from, to)) return;
+    const order = state.order;
+    // Only move eligible columns. Fixed columns keep their original slots.
+    const movable = order.filter(j => canMove(from, j));
+    const target = movable.indexOf(to);
+    movable.splice(movable.indexOf(from), 1);
+    movable.splice(target, 0, from);
+    state.order = order.map(j => canMove(from, j) ? movable.shift() : j);
+    layout();
+    render();
+    headers[from].focus();
+  }
+  function resize(j, width) {
+    width = Math.max(48, Math.round(width));
+    state.widths[j] = width;
+    headers[j].style.minWidth = width + "px";
+    headers[j].style.width = width + "px";
+    save();
+  }
+  let dragged;
+  headers.forEach((h, j) => {
+    const col = cols[j];
+    if (col.sort) {
+      sortButtons[j] = button(h, "↕", e => sortBy(j, e.shiftKey), "Sort by " + labels[j]);
+      h.addEventListener("click", e => {
+        if (!e.target.closest("button,input,a,select")) sortBy(j, e.shiftKey);
+      });
+      h.classList.add("tt-sortable");
+    }
+    if (col.filter) filterColumn(j);
+    if (col.reorder) {
+      h.draggable = true;
+      h.tabIndex = 0;
+      h.title = "Drag or press Alt + Left/Right to move";
+      h.addEventListener("dragstart", e => {
+        dragged = j;
+        e.dataTransfer.setData("text/plain", labels[j]);
+      });
+      h.addEventListener("dragend", () => { dragged = undefined; });
+      h.addEventListener("dragover", e => { if (canMove(dragged, j)) e.preventDefault(); });
+      h.addEventListener("drop", e => { e.preventDefault(); move(dragged, j); });
+      h.addEventListener("keydown", e => {
+        if (!e.altKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        const allowed = visible().filter(k => canMove(j, k));
+        move(j, allowed[allowed.indexOf(j) + (e.key === "ArrowLeft" ? -1 : 1)]);
+      });
+    }
+    if (col.resize) {
+      const grip = button(h, "", () => {}, "Resize " + labels[j]);
+      grip.classList.add("tt-grip");
+      grip.title = "Drag or use Left/Right to resize";
+      grip.onkeydown = e => {
+        if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        resize(j, h.offsetWidth + (e.key === "ArrowLeft" ? -10 : 10));
+      };
+      grip.onpointerdown = e => {
+        e.preventDefault();
+        const start = e.clientX, width = h.offsetWidth;
+        grip.setPointerCapture(e.pointerId);
+        grip.onpointermove = ev => resize(j, width + ev.clientX - start);
+        grip.onlostpointercapture = () => { grip.onpointermove = null; };
+      };
+    }
+  });
+  function visible() { return state.order.filter(j => !state.hidden.includes(j)); }
+  function layout() {
+    const shown = visible();
+    for (const j of state.order) {
+      const hidden = !shown.includes(j);
+      const h = headers[j];
+      h.hidden = hidden;
+      if (toggles[j]) {
+        toggles[j].checked = !hidden;
+        toggles[j].disabled = !hidden && shown.length === 1;
+      }
+      if (state.widths[j]) h.style.width = h.style.minWidth = state.widths[j] + "px";
+      else {
+        h.style.removeProperty("width");
+        h.style.minWidth = initialWidths[j] ? initialWidths[j] + "px" : "";
+      }
+      header.append(h);
+      for (const row of rows) {
+        row.cells[j].hidden = hidden;
+        row.tr.append(row.cells[j]);
+      }
+    }
+    for (const {cell, members} of spanners) {
+      const count = members.filter(j => shown.includes(j)).length;
+      cell.hidden = count === 0;
+      cell.colSpan = Math.max(1, count);
+    }
+    for (const [tr, cells] of groupRows) {
+      if (cells.length === 1) cells[0].colSpan = shown.length + Number(!!options.select);
+      else {
+        if (options.select && tr.cells.length === cells.length) tr.insertCell(0).className = "tt-check";
+        for (const j of state.order) {
+          cells[j].hidden = !shown.includes(j);
+          tr.append(cells[j]);
+        }
+      }
+    }
+    if (table.tFoot) {
+      for (const tr of table.tFoot.rows) tr.cells[0].colSpan = shown.length + Number(!!options.select);
+    }
+  }
+
+  function selectionChanged() {
+    syncSelection();
+    table.dispatchEvent(new CustomEvent("tinytable:selection", {
+      bubbles: true, detail: {rows: Array.from(selected, id => id + 1)}
+    }));
+  }
+  function syncSelection() {
+    if (!options.select) return;
+    for (const row of rows) {
+      checks[row.id].checked = selected.has(row.id);
+      row.tr.classList.toggle("tt-selected", selected.has(row.id));
+    }
+    if (selectAll) {
+      const count = matching.filter(row => selected.has(row.id)).length;
+      selectAll.checked = !!count && count === matching.length;
+      selectAll.indeterminate = count > 0 && count < matching.length;
+      selectAll.disabled = !matching.length;
+    }
+    clearSelection.hidden = !selected.size;
+    clearSelection.textContent = "Clear selection (" + selected.size + ")";
+  }
+  if (options.select) {
+    const first = document.createElement("th");
+    table.tHead.rows[0].prepend(first);
+    first.scope = "col";
+    first.setAttribute("aria-label", "Row selection");
+    first.rowSpan = headings.length + 1;
+    first.className = "tt-check";
+    const multiple = options.select === "multiple";
+    if (multiple) {
+      selectAll = input(first, "checkbox", "Select all matching rows", () => {
+        for (const row of matching) {
+          if (selectAll.checked) selected.add(row.id);
+          else selected.delete(row.id);
+        }
+        selectionChanged();
+      });
+    }
+    clearSelection = button(toolbar, "Clear selection", () => { selected.clear(); selectionChanged(); });
+    for (const row of rows) {
+      const cell = row.tr.insertCell(0);
+      cell.className = "tt-check";
+      const toggle = () => {
+        const wasSelected = selected.has(row.id);
+        if (!multiple) selected.clear();
+        if (wasSelected) selected.delete(row.id);
+        else selected.add(row.id);
+        selectionChanged();
+      };
+      checks[row.id] = input(cell, "checkbox", "Select row " + (row.id + 1), toggle);
+      row.tr.addEventListener("click", e => {
+        if (!e.target.closest("input,button,a,summary,select,textarea,label") &&
+            !window.getSelection()?.toString()) toggle();
+      });
+    }
+  }
+
+  const sizes = options.sizes;
+  if (sizes.length > 1) {
+    const label = el("label", footer, "Rows per page ");
+    const box = el("select", label, null, "tt-control");
+    for (const size of sizes.slice().sort((a,b) => a-b)) el("option", box, size);
+    box.value = state.size;
+    box.onchange = () => { state.size = Number(box.value); page = 0; render(); };
+    box.classList.add("tt-size");
+    footer.append(pager);
+  }
+  const firstPage = button(pager, "«", () => { page = 0; render(); }, "First page");
+  const prevPage = button(pager, "‹", () => { page--; render(); }, "Previous page");
+  const pageInfo = el("span", pager);
+  const nextPage = button(pager, "›", () => { page++; render(); }, "Next page");
+  const lastPage = button(pager, "»", () => { page = Math.ceil(matching.length / state.size) - 1; render(); }, "Last page");
+
+  function render() {
+    const count = matching.length;
+    const size = printing ? 0 : state.size;
+    const start = size * page;
+    const end = size ? Math.min(start + size, count) : count;
+    const pages = size ? Math.ceil(count / size) : 1;
+    pager.hidden = pages < 2;
+    firstPage.disabled = prevPage.disabled = page === 0;
+    nextPage.disabled = lastPage.disabled = page >= pages - 1;
+    pageInfo.textContent = (page + 1) + " / " + pages;
+    status.textContent = count ? (start + 1) + "–" + end + " of " + count +
+      (count < rows.length ? " matching (of " + rows.length + ")" : " rows") : "No matching rows";
+    const fragment = document.createDocumentFragment();
+    let previous;
+    const anchors = new Map();
+    for (const row of matching.slice(start, end)) {
+      if (row.group && row.group !== previous?.group) fragment.append(row.group);
+      for (const j of spanCols) {
+        const cell = row.cells[j], keys = cols[j].span;
+        const merge = previous && previous.group === row.group &&
+          keys[row.id] != null && keys[row.id] === keys[previous.id];
+        cell.hidden = merge || state.hidden.includes(j);
+        cell.rowSpan = 1;
+        if (merge) anchors.get(j).rowSpan++;
+        else anchors.set(j, cell);
+      }
+      fragment.append(row.tr);
+      previous = row;
+    }
+    body.replaceChildren(fragment);
+    syncSelection();
+    save();
+  }
+
+  function exportText(sep) {
+    const shown = visible();
+    const data = [labels];
+    for (const row of matching) {
+      if (!selected.size || selected.has(row.id)) data.push(row.text);
+    }
+    function quote(s) {
+      // Keep spreadsheet applications from interpreting text as a formula.
+      if (/^[=+@-]/.test(s) && !Number.isFinite(Number(s))) s = "'" + s;
+      return s.includes(sep) || /["\r\n]/.test(s) ? '"' + s.replaceAll('"', '""') + '"' : s;
+    }
+    return data.map(row => shown.map(j => quote(row[j])).join(sep)).join("\r\n");
+  }
+  if (options.csv) button(toolbar, "CSV", () => {
+    const url = URL.createObjectURL(new Blob([exportText(",")], {type: "text/csv;charset=utf-8"}));
+    const link = el("a");
+    link.href = url;
+    link.download = "table.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, "Download CSV");
+  if (options.clipboard) button(toolbar, "Copy", async () => {
+    try {
+      await navigator.clipboard.writeText(exportText("\t"));
+      status.textContent = "Copied to clipboard";
+    } catch (_) { status.textContent = "Clipboard unavailable. Check browser permissions."; }
+  }, "Copy to clipboard");
+  if (options.reset) button(toolbar, "Reset", () => {
+    state = defaults();
+    if (search) search.value = "";
+    const size = footer.querySelector(".tt-size");
+    if (size) size.value = state.size;
+    selected.clear();
+    filterFields.forEach(f => f.clear());
+    layout();
+    update();
+    if (options.select) selectionChanged();
+  });
+  window.addEventListener("beforeprint", () => { printing = true; render(); });
+  window.addEventListener("afterprint", () => { printing = false; render(); });
+  if (options.sizes.length && table.style.width === "auto") {
+    initialWidths = headers.map(h => h.getBoundingClientRect().width);
+    headers.forEach(h => { h.style.boxSizing = "border-box"; });
+  }
+  layout();
+  update();
+})
+(document.getElementById('tinytable_c51rjcz9gep8xuidwx30'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[10,25,50],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"range","ranks":[9,7,5,4,8,12,4,8,2,7,12,6,6,1,16,15,12,9,15,9,12,9,4,9,6,8,8,10,10,5,6,12,10,13,7,8,13,7,2,9,8,3,2,8,9,6,9,4,11,8,28,22,27,13,23,15,21,7,24,10,8,17,18,19,14,25,14,16,20,14,17,19,21,19,22,24,26,25,18,15,13,13,16,18,12,18,25,21,14,13,13,19,16,8,14,15,15,20,9,15,21,16,29,21,23,33,7,31,25,30,23,22,26,15,16,22,23,34,34,18,27,14,34,21,25,30,20,19,22,30,32,35,22,21,19,34,21,22,18,27,25,27,16,26,25,25,21,23,20,17],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"range","ranks":[15,10,12,11,16,19,14,14,9,11,17,14,10,10,20,23,19,15,18,18,14,17,16,13,14,10,14,15,14,12,11,14,21,22,11,12,15,16,10,14,15,3,12,15,18,10,18,12,17,13,12,12,11,3,8,8,13,4,9,7,1,10,2,9,9,11,10,7,2,5,12,8,5,8,9,10,8,10,9,6,4,4,7,7,10,14,11,3,10,5,6,10,6,3,7,10,9,9,5,8,13,7,10,9,10,10,5,9,5,16,12,7,10,5,8,12,10,18,6,2,12,8,8,7,13,12,8,10,8,10,8,18,8,8,6,10,14,11,10,11,11,11,7,12,13,10,5,10,14,10],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"range","ranks":[5,5,4,6,5,8,5,6,5,6,6,7,5,2,3,6,4,5,8,6,8,6,1,8,9,7,7,6,5,7,7,6,6,5,6,3,4,5,4,6,4,4,4,7,9,5,7,5,6,5,24,22,26,17,23,22,24,11,23,16,12,19,17,24,13,21,22,18,22,16,25,17,26,24,20,21,25,27,22,12,15,14,16,28,22,22,24,21,18,17,21,23,17,11,19,19,19,20,10,18,37,28,36,33,35,41,22,39,35,38,28,30,32,27,28,30,32,42,43,27,34,26,42,26,34,37,25,26,33,35,38,40,33,28,33,38,33,32,25,31,33,28,28,36,34,29,27,29,31,28],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"range","ranks":[2,2,2,2,2,4,3,2,2,1,2,2,1,1,2,4,4,3,3,3,2,4,2,5,2,2,4,2,2,2,2,4,1,2,2,2,2,1,2,2,3,3,2,6,4,3,2,2,2,2,11,12,12,10,12,10,13,7,10,11,7,12,7,11,10,11,12,7,12,8,15,10,12,9,10,11,11,14,12,7,8,7,9,13,12,13,12,10,10,10,9,11,9,7,10,9,10,10,8,10,22,16,18,15,19,18,14,15,15,22,17,16,18,17,21,20,15,19,20,12,20,17,17,15,18,15,15,15,18,13,16,17,19,12,11,20,21,15,15,18,21,20,16,20,22,20,16,17,20,15],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"select","ranks":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],"missing":[]}]});
+</script>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(mtcars) <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">format_tt</span>(<span class="at">j =</span> <span class="st">"mpg"</span>, <span class="at">digits =</span> <span class="dv">1</span>, <span class="at">num_fmt =</span> <span class="st">"decimal"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">interactive_tt</span>(<span class="at">filter =</span> <span class="fu">list</span>(<span class="at">cyl =</span> <span class="st">"select"</span>, <span class="at">mpg =</span> <span class="st">"range"</span>), <span class="at">raw =</span> <span class="st">"mpg"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
+    <script>
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_w545oon7gmkdsxxjvqtv");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
+    <style>
+    #tinytable_w545oon7gmkdsxxjvqtv td.tinytable_css_1, #tinytable_w545oon7gmkdsxxjvqtv th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.08em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_w545oon7gmkdsxxjvqtv td.tinytable_css_2, #tinytable_w545oon7gmkdsxxjvqtv th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    </style>
+    <div class="container">
+      <table class="tinytable" id="tinytable_w545oon7gmkdsxxjvqtv" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_2">mpg</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_2">cyl</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_2">disp</th>
+                <th scope="col" data-row="0" data-col="4" class="tinytable_css_2">hp</th>
+                <th scope="col" data-row="0" data-col="5" class="tinytable_css_2">drat</th>
+                <th scope="col" data-row="0" data-col="6" class="tinytable_css_2">wt</th>
+                <th scope="col" data-row="0" data-col="7" class="tinytable_css_2">qsec</th>
+                <th scope="col" data-row="0" data-col="8" class="tinytable_css_2">vs</th>
+                <th scope="col" data-row="0" data-col="9" class="tinytable_css_2">am</th>
+                <th scope="col" data-row="0" data-col="10" class="tinytable_css_2">gear</th>
+                <th scope="col" data-row="0" data-col="11" class="tinytable_css_2">carb</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+                <tr><td data-row="1" data-col="1">21</td><td data-row="1" data-col="2">6</td><td data-row="1" data-col="3">160.0</td><td data-row="1" data-col="4">110</td><td data-row="1" data-col="5">3.90</td><td data-row="1" data-col="6">2.620</td><td data-row="1" data-col="7">16.46</td><td data-row="1" data-col="8">0</td><td data-row="1" data-col="9">1</td><td data-row="1" data-col="10">4</td><td data-row="1" data-col="11">4</td></tr>
+                <tr><td data-row="2" data-col="1">21</td><td data-row="2" data-col="2">6</td><td data-row="2" data-col="3">160.0</td><td data-row="2" data-col="4">110</td><td data-row="2" data-col="5">3.90</td><td data-row="2" data-col="6">2.875</td><td data-row="2" data-col="7">17.02</td><td data-row="2" data-col="8">0</td><td data-row="2" data-col="9">1</td><td data-row="2" data-col="10">4</td><td data-row="2" data-col="11">4</td></tr>
+                <tr><td data-row="3" data-col="1">22.8</td><td data-row="3" data-col="2">4</td><td data-row="3" data-col="3">108.0</td><td data-row="3" data-col="4">93</td><td data-row="3" data-col="5">3.85</td><td data-row="3" data-col="6">2.320</td><td data-row="3" data-col="7">18.61</td><td data-row="3" data-col="8">1</td><td data-row="3" data-col="9">1</td><td data-row="3" data-col="10">4</td><td data-row="3" data-col="11">1</td></tr>
+                <tr><td data-row="4" data-col="1">21.4</td><td data-row="4" data-col="2">6</td><td data-row="4" data-col="3">258.0</td><td data-row="4" data-col="4">110</td><td data-row="4" data-col="5">3.08</td><td data-row="4" data-col="6">3.215</td><td data-row="4" data-col="7">19.44</td><td data-row="4" data-col="8">1</td><td data-row="4" data-col="9">0</td><td data-row="4" data-col="10">3</td><td data-row="4" data-col="11">1</td></tr>
+                <tr><td data-row="5" data-col="1">18.7</td><td data-row="5" data-col="2">8</td><td data-row="5" data-col="3">360.0</td><td data-row="5" data-col="4">175</td><td data-row="5" data-col="5">3.15</td><td data-row="5" data-col="6">3.440</td><td data-row="5" data-col="7">17.02</td><td data-row="5" data-col="8">0</td><td data-row="5" data-col="9">0</td><td data-row="5" data-col="10">3</td><td data-row="5" data-col="11">2</td></tr>
+                <tr><td data-row="6" data-col="1">18.1</td><td data-row="6" data-col="2">6</td><td data-row="6" data-col="3">225.0</td><td data-row="6" data-col="4">105</td><td data-row="6" data-col="5">2.76</td><td data-row="6" data-col="6">3.460</td><td data-row="6" data-col="7">20.22</td><td data-row="6" data-col="8">1</td><td data-row="6" data-col="9">0</td><td data-row="6" data-col="10">3</td><td data-row="6" data-col="11">1</td></tr>
+                <tr><td data-row="7" data-col="1">14.3</td><td data-row="7" data-col="2">8</td><td data-row="7" data-col="3">360.0</td><td data-row="7" data-col="4">245</td><td data-row="7" data-col="5">3.21</td><td data-row="7" data-col="6">3.570</td><td data-row="7" data-col="7">15.84</td><td data-row="7" data-col="8">0</td><td data-row="7" data-col="9">0</td><td data-row="7" data-col="10">3</td><td data-row="7" data-col="11">4</td></tr>
+                <tr><td data-row="8" data-col="1">24.4</td><td data-row="8" data-col="2">4</td><td data-row="8" data-col="3">146.7</td><td data-row="8" data-col="4">62</td><td data-row="8" data-col="5">3.69</td><td data-row="8" data-col="6">3.190</td><td data-row="8" data-col="7">20.00</td><td data-row="8" data-col="8">1</td><td data-row="8" data-col="9">0</td><td data-row="8" data-col="10">4</td><td data-row="8" data-col="11">2</td></tr>
+                <tr><td data-row="9" data-col="1">22.8</td><td data-row="9" data-col="2">4</td><td data-row="9" data-col="3">140.8</td><td data-row="9" data-col="4">95</td><td data-row="9" data-col="5">3.92</td><td data-row="9" data-col="6">3.150</td><td data-row="9" data-col="7">22.90</td><td data-row="9" data-col="8">1</td><td data-row="9" data-col="9">0</td><td data-row="9" data-col="10">4</td><td data-row="9" data-col="11">2</td></tr>
+                <tr><td data-row="10" data-col="1">19.2</td><td data-row="10" data-col="2">6</td><td data-row="10" data-col="3">167.6</td><td data-row="10" data-col="4">123</td><td data-row="10" data-col="5">3.92</td><td data-row="10" data-col="6">3.440</td><td data-row="10" data-col="7">18.30</td><td data-row="10" data-col="8">1</td><td data-row="10" data-col="9">0</td><td data-row="10" data-col="10">4</td><td data-row="10" data-col="11">4</td></tr>
+                <tr><td data-row="11" data-col="1">17.8</td><td data-row="11" data-col="2">6</td><td data-row="11" data-col="3">167.6</td><td data-row="11" data-col="4">123</td><td data-row="11" data-col="5">3.92</td><td data-row="11" data-col="6">3.440</td><td data-row="11" data-col="7">18.90</td><td data-row="11" data-col="8">1</td><td data-row="11" data-col="9">0</td><td data-row="11" data-col="10">4</td><td data-row="11" data-col="11">4</td></tr>
+                <tr><td data-row="12" data-col="1">16.4</td><td data-row="12" data-col="2">8</td><td data-row="12" data-col="3">275.8</td><td data-row="12" data-col="4">180</td><td data-row="12" data-col="5">3.07</td><td data-row="12" data-col="6">4.070</td><td data-row="12" data-col="7">17.40</td><td data-row="12" data-col="8">0</td><td data-row="12" data-col="9">0</td><td data-row="12" data-col="10">3</td><td data-row="12" data-col="11">3</td></tr>
+                <tr><td data-row="13" data-col="1">17.3</td><td data-row="13" data-col="2">8</td><td data-row="13" data-col="3">275.8</td><td data-row="13" data-col="4">180</td><td data-row="13" data-col="5">3.07</td><td data-row="13" data-col="6">3.730</td><td data-row="13" data-col="7">17.60</td><td data-row="13" data-col="8">0</td><td data-row="13" data-col="9">0</td><td data-row="13" data-col="10">3</td><td data-row="13" data-col="11">3</td></tr>
+                <tr><td data-row="14" data-col="1">15.2</td><td data-row="14" data-col="2">8</td><td data-row="14" data-col="3">275.8</td><td data-row="14" data-col="4">180</td><td data-row="14" data-col="5">3.07</td><td data-row="14" data-col="6">3.780</td><td data-row="14" data-col="7">18.00</td><td data-row="14" data-col="8">0</td><td data-row="14" data-col="9">0</td><td data-row="14" data-col="10">3</td><td data-row="14" data-col="11">3</td></tr>
+                <tr><td data-row="15" data-col="1">10.4</td><td data-row="15" data-col="2">8</td><td data-row="15" data-col="3">472.0</td><td data-row="15" data-col="4">205</td><td data-row="15" data-col="5">2.93</td><td data-row="15" data-col="6">5.250</td><td data-row="15" data-col="7">17.98</td><td data-row="15" data-col="8">0</td><td data-row="15" data-col="9">0</td><td data-row="15" data-col="10">3</td><td data-row="15" data-col="11">4</td></tr>
+                <tr><td data-row="16" data-col="1">10.4</td><td data-row="16" data-col="2">8</td><td data-row="16" data-col="3">460.0</td><td data-row="16" data-col="4">215</td><td data-row="16" data-col="5">3.00</td><td data-row="16" data-col="6">5.424</td><td data-row="16" data-col="7">17.82</td><td data-row="16" data-col="8">0</td><td data-row="16" data-col="9">0</td><td data-row="16" data-col="10">3</td><td data-row="16" data-col="11">4</td></tr>
+                <tr><td data-row="17" data-col="1">14.7</td><td data-row="17" data-col="2">8</td><td data-row="17" data-col="3">440.0</td><td data-row="17" data-col="4">230</td><td data-row="17" data-col="5">3.23</td><td data-row="17" data-col="6">5.345</td><td data-row="17" data-col="7">17.42</td><td data-row="17" data-col="8">0</td><td data-row="17" data-col="9">0</td><td data-row="17" data-col="10">3</td><td data-row="17" data-col="11">4</td></tr>
+                <tr><td data-row="18" data-col="1">32.4</td><td data-row="18" data-col="2">4</td><td data-row="18" data-col="3">78.7</td><td data-row="18" data-col="4">66</td><td data-row="18" data-col="5">4.08</td><td data-row="18" data-col="6">2.200</td><td data-row="18" data-col="7">19.47</td><td data-row="18" data-col="8">1</td><td data-row="18" data-col="9">1</td><td data-row="18" data-col="10">4</td><td data-row="18" data-col="11">1</td></tr>
+                <tr><td data-row="19" data-col="1">30.4</td><td data-row="19" data-col="2">4</td><td data-row="19" data-col="3">75.7</td><td data-row="19" data-col="4">52</td><td data-row="19" data-col="5">4.93</td><td data-row="19" data-col="6">1.615</td><td data-row="19" data-col="7">18.52</td><td data-row="19" data-col="8">1</td><td data-row="19" data-col="9">1</td><td data-row="19" data-col="10">4</td><td data-row="19" data-col="11">2</td></tr>
+                <tr><td data-row="20" data-col="1">33.9</td><td data-row="20" data-col="2">4</td><td data-row="20" data-col="3">71.1</td><td data-row="20" data-col="4">65</td><td data-row="20" data-col="5">4.22</td><td data-row="20" data-col="6">1.835</td><td data-row="20" data-col="7">19.90</td><td data-row="20" data-col="8">1</td><td data-row="20" data-col="9">1</td><td data-row="20" data-col="10">4</td><td data-row="20" data-col="11">1</td></tr>
+                <tr><td data-row="21" data-col="1">21.5</td><td data-row="21" data-col="2">4</td><td data-row="21" data-col="3">120.1</td><td data-row="21" data-col="4">97</td><td data-row="21" data-col="5">3.70</td><td data-row="21" data-col="6">2.465</td><td data-row="21" data-col="7">20.01</td><td data-row="21" data-col="8">1</td><td data-row="21" data-col="9">0</td><td data-row="21" data-col="10">3</td><td data-row="21" data-col="11">1</td></tr>
+                <tr><td data-row="22" data-col="1">15.5</td><td data-row="22" data-col="2">8</td><td data-row="22" data-col="3">318.0</td><td data-row="22" data-col="4">150</td><td data-row="22" data-col="5">2.76</td><td data-row="22" data-col="6">3.520</td><td data-row="22" data-col="7">16.87</td><td data-row="22" data-col="8">0</td><td data-row="22" data-col="9">0</td><td data-row="22" data-col="10">3</td><td data-row="22" data-col="11">2</td></tr>
+                <tr><td data-row="23" data-col="1">15.2</td><td data-row="23" data-col="2">8</td><td data-row="23" data-col="3">304.0</td><td data-row="23" data-col="4">150</td><td data-row="23" data-col="5">3.15</td><td data-row="23" data-col="6">3.435</td><td data-row="23" data-col="7">17.30</td><td data-row="23" data-col="8">0</td><td data-row="23" data-col="9">0</td><td data-row="23" data-col="10">3</td><td data-row="23" data-col="11">2</td></tr>
+                <tr><td data-row="24" data-col="1">13.3</td><td data-row="24" data-col="2">8</td><td data-row="24" data-col="3">350.0</td><td data-row="24" data-col="4">245</td><td data-row="24" data-col="5">3.73</td><td data-row="24" data-col="6">3.840</td><td data-row="24" data-col="7">15.41</td><td data-row="24" data-col="8">0</td><td data-row="24" data-col="9">0</td><td data-row="24" data-col="10">3</td><td data-row="24" data-col="11">4</td></tr>
+                <tr><td data-row="25" data-col="1">19.2</td><td data-row="25" data-col="2">8</td><td data-row="25" data-col="3">400.0</td><td data-row="25" data-col="4">175</td><td data-row="25" data-col="5">3.08</td><td data-row="25" data-col="6">3.845</td><td data-row="25" data-col="7">17.05</td><td data-row="25" data-col="8">0</td><td data-row="25" data-col="9">0</td><td data-row="25" data-col="10">3</td><td data-row="25" data-col="11">2</td></tr>
+                <tr><td data-row="26" data-col="1">27.3</td><td data-row="26" data-col="2">4</td><td data-row="26" data-col="3">79.0</td><td data-row="26" data-col="4">66</td><td data-row="26" data-col="5">4.08</td><td data-row="26" data-col="6">1.935</td><td data-row="26" data-col="7">18.90</td><td data-row="26" data-col="8">1</td><td data-row="26" data-col="9">1</td><td data-row="26" data-col="10">4</td><td data-row="26" data-col="11">1</td></tr>
+                <tr><td data-row="27" data-col="1">26</td><td data-row="27" data-col="2">4</td><td data-row="27" data-col="3">120.3</td><td data-row="27" data-col="4">91</td><td data-row="27" data-col="5">4.43</td><td data-row="27" data-col="6">2.140</td><td data-row="27" data-col="7">16.70</td><td data-row="27" data-col="8">0</td><td data-row="27" data-col="9">1</td><td data-row="27" data-col="10">5</td><td data-row="27" data-col="11">2</td></tr>
+                <tr><td data-row="28" data-col="1">30.4</td><td data-row="28" data-col="2">4</td><td data-row="28" data-col="3">95.1</td><td data-row="28" data-col="4">113</td><td data-row="28" data-col="5">3.77</td><td data-row="28" data-col="6">1.513</td><td data-row="28" data-col="7">16.90</td><td data-row="28" data-col="8">1</td><td data-row="28" data-col="9">1</td><td data-row="28" data-col="10">5</td><td data-row="28" data-col="11">2</td></tr>
+                <tr><td data-row="29" data-col="1">15.8</td><td data-row="29" data-col="2">8</td><td data-row="29" data-col="3">351.0</td><td data-row="29" data-col="4">264</td><td data-row="29" data-col="5">4.22</td><td data-row="29" data-col="6">3.170</td><td data-row="29" data-col="7">14.50</td><td data-row="29" data-col="8">0</td><td data-row="29" data-col="9">1</td><td data-row="29" data-col="10">5</td><td data-row="29" data-col="11">4</td></tr>
+                <tr><td data-row="30" data-col="1">19.7</td><td data-row="30" data-col="2">6</td><td data-row="30" data-col="3">145.0</td><td data-row="30" data-col="4">175</td><td data-row="30" data-col="5">3.62</td><td data-row="30" data-col="6">2.770</td><td data-row="30" data-col="7">15.50</td><td data-row="30" data-col="8">0</td><td data-row="30" data-col="9">1</td><td data-row="30" data-col="10">5</td><td data-row="30" data-col="11">6</td></tr>
+                <tr><td data-row="31" data-col="1">15</td><td data-row="31" data-col="2">8</td><td data-row="31" data-col="3">301.0</td><td data-row="31" data-col="4">335</td><td data-row="31" data-col="5">3.54</td><td data-row="31" data-col="6">3.570</td><td data-row="31" data-col="7">14.60</td><td data-row="31" data-col="8">0</td><td data-row="31" data-col="9">1</td><td data-row="31" data-col="10">5</td><td data-row="31" data-col="11">8</td></tr>
+                <tr><td data-row="32" data-col="1" class="tinytable_css_1">21.4</td><td data-row="32" data-col="2" class="tinytable_css_1">4</td><td data-row="32" data-col="3" class="tinytable_css_1">121.0</td><td data-row="32" data-col="4" class="tinytable_css_1">109</td><td data-row="32" data-col="5" class="tinytable_css_1">4.11</td><td data-row="32" data-col="6" class="tinytable_css_1">2.780</td><td data-row="32" data-col="7" class="tinytable_css_1">18.60</td><td data-row="32" data-col="8" class="tinytable_css_1">1</td><td data-row="32" data-col="9" class="tinytable_css_1">1</td><td data-row="32" data-col="10" class="tinytable_css_1">4</td><td data-row="32" data-col="11" class="tinytable_css_1">2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <style>
+.container.tt-interactive {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
+  --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
+}
+.tt-interactive .tt-frame { overflow: auto; }
+.tt-interactive .tt-page-scroll { overflow: visible; }
+.tt-interactive .tt-sticky { position: sticky; top: 0; z-index: 2; background: Canvas; color: CanvasText; }
+.tt-interactive .tt-bar, .tt-interactive .tt-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45em;
+  font-size: .9em;
+}
+.tt-interactive .tt-pager { font-size: 1em; }
+.tt-interactive .tt-bar:not(:empty) { margin-block: .55em; }
+.tt-interactive .tt-bar [role=status] { margin-inline-end: auto; }
+.tt-interactive .tt-control {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: .22em .55em;
+  border: 1px solid var(--tt-ui-border);
+  border-radius: .32em;
+  max-width: 100%;
+}
+.tt-interactive .tt-control:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.tt-interactive button.tt-control, .tt-interactive .tt-sortable { cursor: pointer; }
+.tt-interactive button.tt-control:disabled { cursor: default; opacity: .4; }
+.tt-interactive button.tt-control:hover, .tt-interactive .tt-active,
+.tt-interactive .tt-selected { background-color: var(--tt-ui-fill); }
+.tt-interactive .tt-control[type=search] { width: min(10em, 70%); }
+.tt-interactive .tt-panel {
+  color-scheme: light dark;
+  background: Canvas;
+  color: CanvasText;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: min(24rem, 90vw);
+  max-height: min(24rem, 75vh);
+  overflow: auto;
+  border: 1px solid var(--tt-ui-border);
+  border-radius: .45rem;
+  padding: .85em;
+  box-shadow: 0 4px 20px #0002;
+}
+.tt-interactive .tt-panel:not(:popover-open), .tt-interactive [hidden] { display: none !important; }
+.tt-interactive .tt-panel label { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
+.tt-interactive .tt-panel input { min-width: 0; }
+.tt-interactive .tt-panel select { margin-inline-start: auto; }
+.tt-interactive th:has(.tt-grip) { position: relative; }
+.tt-interactive th button.tt-control { border: 0; padding: .1em .23em; }
+.tt-interactive th .tt-grip {
+  position: absolute;
+  inset: 12% 0 12% auto;
+  width: .5em;
+  border-radius: 0;
+  border-right: 1px solid var(--tt-ui-border) !important;
+  cursor: col-resize;
+  touch-action: none;
+}
+.tt-interactive .tt-check { width: 1em; }
+@media print {
+  .tt-interactive .tt-bar, .tt-interactive .tt-control, .tt-interactive .tt-panel,
+  .tt-interactive .tt-check { display: none !important; }
+  .tt-interactive .tt-frame { max-height: none !important; overflow: visible; }
+  .tt-interactive .tt-sticky { position: static; }
+}
+</style>
+<script>
+// Enhance the existing table. Rows and cells retain their event handlers,
+// formatting and original coordinates throughout the lifetime of the view.
+(function (table, options) {
+  "use strict";
+  if (!table || table.dataset.interactive) return;
+  const cols = options.columns;
+  const indices = cols.map((_, j) => j);
+  const headings = Array.from(table.tHead.rows);
+  const header = headings.pop();
+  const headers = Array.from(header.cells);
+  const body = table.tBodies[0];
+  const groups = new Set(options.groups);
+  const rows = [];
+  let group = null;
+  const groupRows = new Map();
+  const text = cell => cell.textContent.trim();
+  const labels = headers.map((h, j) => text(h) || "Column " + (j + 1));
+  for (const [i, tr] of Array.from(body.rows).entries()) {
+    if (groups.has(i + 1)) {
+      group = tr;
+      groupRows.set(tr, Array.from(tr.cells));
+      continue;
+    }
+    const cells = Array.from(tr.cells);
+    rows.push({tr, cells, group, id: rows.length, text: cells.map(text)});
+  }
+  const spanners = headings.flatMap(tr => Array.from(tr.cells, cell => {
+    const start = Number(cell.dataset.col) - 1;
+    return {cell, members: indices.slice(start, start + cell.colSpan)};
+  }));
+  const root = table.parentElement;
+  root.classList.add("tt-interactive");
+  table.dataset.interactive = "true";
+
+  function el(tag, parent, content, cls) {
+    const node = document.createElement(tag);
+    if (content != null) node.textContent = content;
+    if (cls) node.className = cls;
+    if (parent) parent.append(node);
+    return node;
+  }
+  function button(parent, label, action, hint = label) {
+    const b = el("button", parent, label, "tt-control");
+    b.type = "button";
+    b.title = hint;
+    b.setAttribute("aria-label", hint);
+    b.addEventListener("click", action);
+    return b;
+  }
+  function input(parent, type, label, action) {
+    const field = el("input", parent, null, "tt-control");
+    field.type = type;
+    field.setAttribute("aria-label", label);
+    field.addEventListener("input", action);
+    return field;
+  }
+  const toolbar = el("div", root, null, "tt-bar");
+  const tags = el("div", root, null, "tt-bar");
+  const frame = el("div", root, null, "tt-frame");
+  frame.append(table);
+  if (options.height) frame.style.maxHeight = options.height;
+  if (options.sticky) {
+    table.tHead.classList.add("tt-sticky");
+    if (!options.height) frame.classList.add("tt-page-scroll");
+  }
+  const footer = el("div", root, null, "tt-bar");
+  const status = el("span", footer);
+  status.setAttribute("role", "status");
+  const pager = el("div", footer, null, "tt-pager");
+  const selected = new Set();
+  const searchCols = indices.filter(j => cols[j].search);
+  const spanCols = indices.filter(j => cols[j].span);
+  const filterFields = [];
+  const toggles = [];
+  const checks = [];
+  const sortButtons = [];
+  let matching = [];
+  let printing = false;
+  let page = 0;
+  // Keep intrinsic column widths stable when a page contains shorter values.
+  let initialWidths = [];
+  let search, selectAll, clearSelection;
+
+  function canMove(from, to) {
+    if (!cols[from]?.reorder || !cols[to]?.reorder) return false;
+    return spanners.every(s => s.members.includes(from) === s.members.includes(to));
+  }
+  function defaults() {
+    return {order: indices.slice(), hidden: [], widths: {}, sort: [], filters: {},
+      search: "", size: options.sizes[0] || 0};
+  }
+  // Storage is optional, including on file: URLs and in private browsing.
+  const scope = options.persist === true ?
+    document.querySelectorAll("table[data-interactive]").length : options.persist;
+  const key = "tinytable:" + location.pathname + ":" + scope;
+  const schema = JSON.stringify([labels, options.sizes, cols.map(c =>
+    [c.type, c.sort, c.filter, c.resize, c.reorder, c.hide, c.search, !!c.raw])]);
+  function restore() {
+    if (options.persist) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved?.schema === schema) {
+          const s = saved.state;
+          if (s.order.length === cols.length && indices.every(j => s.order.includes(j) &&
+              (s.order[j] === j || canMove(j, s.order[j]))) &&
+              s.hidden.every(j => cols[j].hide) && s.hidden.length < cols.length &&
+              s.sort.every(k => cols[k.j].sort) && typeof s.search === "string" &&
+              (!s.size || options.sizes.includes(s.size))) return s;
+        }
+      } catch (_) { /* Ignore unavailable or obsolete preferences. */ }
+    }
+    return defaults();
+  }
+  let state = restore();
+  function save() {
+    if (!options.persist) return;
+    try { localStorage.setItem(key, JSON.stringify({schema, state})); } catch (_) {}
+  }
+
+  // Popovers stay outside the scrolling area and are dismissed by Escape.
+  function menu(parent, label, title, build) {
+    const panel = el("div", root, null, "tt-panel");
+    panel.setAttribute("popover", "auto");
+    panel.setAttribute("role", "group");
+    panel.setAttribute("aria-label", title);
+    const trigger = button(parent, label, () => {
+      if (panel.matches(":popover-open")) return panel.hidePopover();
+      panel.showPopover();
+      const box = trigger.getBoundingClientRect();
+      panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
+      panel.style.top = Math.max(4, Math.min(box.bottom + 4, innerHeight - panel.offsetHeight - 8)) + "px";
+      panel.querySelector("input,select,button")?.focus();
+    }, title);
+    trigger.setAttribute("aria-expanded", "false");
+    panel.addEventListener("toggle", e => trigger.setAttribute("aria-expanded", String(e.newState === "open")));
+    panel.addEventListener("keydown", e => {
+      if (e.key === "Escape") trigger.focus();
+    });
+    el("strong", panel, title);
+    build(panel);
+    return trigger;
+  }
+
+  if (searchCols.length) {
+    search = input(toolbar, "search", "Search table", () => {
+      state.search = search.value;
+      update();
+    });
+    search.placeholder = "Search";
+    search.value = state.search;
+    button(toolbar, "×", () => {
+      search.value = state.search = "";
+      search.focus();
+      update();
+    }, "Clear search");
+  }
+  if (cols.some(c => c.hide)) {
+    menu(toolbar, "Columns", "Visible columns", panel => {
+      for (const j of indices) {
+        if (!cols[j].hide) continue;
+        const label = el("label", panel);
+        toggles[j] = input(label, "checkbox", labels[j], () => {
+          state.hidden = indices.filter(i => toggles[i] && !toggles[i].checked);
+          layout();
+          render();
+        });
+        label.append(labels[j]);
+      }
+    });
+  }
+
+  // Work exclusively with the visible text unless the author opted into raw keys.
+  const value = (row, j) => cols[j].raw?.[row.id] ?? row.text[j];
+  const lower = str => str.toLocaleLowerCase();
+  function typed(s, type, integer64) {
+    if (type === "range") {
+      if (integer64 && /^[+-]?\d+$/.test(s)) return BigInt(s);
+      return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? Number(s) : null;
+    }
+    if (type === "datetime") {
+      const m = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)(:\d\d)?(\.\d+)?$/.exec(s);
+      if (!m) return null;
+      return m[1] + "T" + m[2] + (m[3] || ":00") + (m[4] || ".").padEnd(7, "0");
+    }
+    if (type === "date") return /^\d{4}-\d\d-\d\d$/.test(s) ? s : null;
+    if (type === "boolean") return /^(true|false)$/i.test(s) ? lower(s) : null;
+    return s;
+  }
+  function filterColumn(j) {
+    const col = cols[j];
+    const missing = new Set(col.missing);
+    const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
+    let type = col.filter;
+    if (type === "auto") {
+      type = col.type === "integer64" ? "range" : col.type;
+      if (type === "text" && new Set(values).size <= 10) type = "select";
+      if (values.some(v => v !== null && typed(v, type, false) === null)) type = "text";
+    }
+    const parse = v => typed(v, type, col.type === "integer64");
+    const keys = values.map(v => v === null ? null : parse(v));
+    const fields = [];
+    const current = () => state.filters[j] || {};
+    function change(name, v) {
+      const f = current();
+      if (!v || !v.length) delete f[name];
+      else f[name] = v;
+      if (Object.keys(f).length) state.filters[j] = f;
+      else delete state.filters[j];
+      update();
+    }
+    function clear() {
+      delete state.filters[j];
+      sync();
+    }
+    function sync() { fields.forEach(fn => fn(current())); }
+    const trigger = menu(headers[j], "▽", "Filter " + labels[j], panel => {
+      function choices(name, items) {
+        const label = el("label", panel, name);
+        const box = el("select", label, null, "tt-control");
+        items.forEach(([v, title]) => { el("option", box, title).value = v; });
+        box.onchange = () => change(name, box.value);
+        fields.push(f => { box.value = f[name] || ""; });
+      }
+      if (type === "select") {
+        const boxes = [];
+        for (const v of new Set(keys)) {
+          if (v === null) continue;
+          const label = el("label", panel);
+          const box = input(label, "checkbox", v, () =>
+            change("values", boxes.filter(b => b.checked).map(b => b.value)));
+          box.value = v;
+          boxes.push(box);
+          label.append(v || "(blank)");
+        }
+        fields.push(f => boxes.forEach(b => { b.checked = !!f.values?.includes(b.value); }));
+      } else if (type === "boolean") {
+        choices("Value", [["", "All"], ["true", "True"], ["false", "False"]]);
+      } else {
+        const textFilter = type === "text";
+        const kind = type === "range" ? "number" : type === "datetime" ? "datetime-local" : type;
+        for (const name of textFilter ? ["Contains"] : ["Minimum", "Maximum"]) {
+          const label = el("label", panel, name);
+          const field = input(label, kind, name + " " + labels[j], () => change(name, field.value));
+          if (kind === "number" || kind === "datetime-local") field.step = "any";
+          fields.push(f => { field.value = f[name] || ""; });
+          if (!textFilter) choices(name + " comparison", [["", "Inclusive"], ["strict", "Exclusive"]]);
+        }
+      }
+      if (missing.size) choices("Missing", [["", "Default"], ["only", "Only missing"],
+        ["exclude", "Exclude missing"], ["include", "Include missing"]]);
+      button(panel, "Clear filter", () => { clear(); update(); });
+    });
+    sync();
+    filterFields[j] = {trigger, clear, matches(row) {
+      const f = current();
+      const k = keys[row.id];
+      if (f.Missing === "only") return k === null;
+      if (k === null) return f.Missing === "include";
+      if (f.Contains && !lower(k).includes(lower(f.Contains))) return false;
+      if (f.values && !f.values.includes(k)) return false;
+      if (f.Value && k !== f.Value) return false;
+      if (f.Minimum && (f["Minimum comparison"] ? k <= parse(f.Minimum) : k < parse(f.Minimum))) return false;
+      if (f.Maximum && (f["Maximum comparison"] ? k >= parse(f.Maximum) : k > parse(f.Maximum))) return false;
+      return true;
+    }};
+  }
+
+  function sortBy(j, multi) {
+    const previous = state.sort.find(k => k.j === j);
+    if (!multi) state.sort = [];
+    if (!previous) state.sort.push({j, dir: 1});
+    else if (previous.dir === 1) {
+      previous.dir = -1;
+      if (!multi) state.sort.push(previous);
+    } else state.sort = state.sort.filter(k => k.j !== j);
+    update();
+  }
+  function compare(a, b) {
+    for (const {j, dir} of state.sort) {
+      const x = cols[j].ranks[a.id], y = cols[j].ranks[b.id];
+      if (x === y) continue;
+      if (x === null) return 1;
+      if (y === null) return -1;
+      return (x - y) * dir;
+    }
+    return a.id - b.id;
+  }
+  function update() {
+    page = 0;
+    const query = lower(state.search.trim());
+    const active = indices.filter(j => filterFields[j] && state.filters[j]);
+    tags.replaceChildren();
+    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", active.includes(j)));
+    function removeFilters(columns) {
+      columns.forEach(j => filterFields[j].clear());
+      update();
+    }
+    active.forEach(j => button(tags, labels[j] + " ×", () => removeFilters([j]), "Clear filter " + labels[j]));
+    if (active.length > 1) button(tags, "Clear filters", () => removeFilters(active));
+    sortButtons.forEach((b, j) => {
+      const pos = state.sort.findIndex(k => k.j === j);
+      const asc = state.sort[pos]?.dir === 1;
+      b.textContent = pos < 0 ? "↕" : (asc ? "↑" : "↓") + (state.sort.length > 1 ? pos + 1 : "");
+      if (pos === 0) headers[j].setAttribute("aria-sort", asc ? "ascending" : "descending");
+      else headers[j].removeAttribute("aria-sort");
+    });
+    const buckets = new Map();
+    for (const row of rows) {
+      if (query && !searchCols.some(j => lower(row.text[j]).includes(query) ||
+          lower(value(row, j)).includes(query))) continue;
+      if (!active.every(j => filterFields[j].matches(row))) continue;
+      if (!buckets.has(row.group)) buckets.set(row.group, []);
+      buckets.get(row.group).push(row);
+    }
+    matching = [];
+    for (const bucket of buckets.values()) {
+      if (state.sort.length) bucket.sort(compare);
+      for (const row of bucket) matching.push(row);
+    }
+    render();
+  }
+
+  function move(from, to) {
+    if (from === to || !canMove(from, to)) return;
+    const order = state.order;
+    // Only move eligible columns. Fixed columns keep their original slots.
+    const movable = order.filter(j => canMove(from, j));
+    const target = movable.indexOf(to);
+    movable.splice(movable.indexOf(from), 1);
+    movable.splice(target, 0, from);
+    state.order = order.map(j => canMove(from, j) ? movable.shift() : j);
+    layout();
+    render();
+    headers[from].focus();
+  }
+  function resize(j, width) {
+    width = Math.max(48, Math.round(width));
+    state.widths[j] = width;
+    headers[j].style.minWidth = width + "px";
+    headers[j].style.width = width + "px";
+    save();
+  }
+  let dragged;
+  headers.forEach((h, j) => {
+    const col = cols[j];
+    if (col.sort) {
+      sortButtons[j] = button(h, "↕", e => sortBy(j, e.shiftKey), "Sort by " + labels[j]);
+      h.addEventListener("click", e => {
+        if (!e.target.closest("button,input,a,select")) sortBy(j, e.shiftKey);
+      });
+      h.classList.add("tt-sortable");
+    }
+    if (col.filter) filterColumn(j);
+    if (col.reorder) {
+      h.draggable = true;
+      h.tabIndex = 0;
+      h.title = "Drag or press Alt + Left/Right to move";
+      h.addEventListener("dragstart", e => {
+        dragged = j;
+        e.dataTransfer.setData("text/plain", labels[j]);
+      });
+      h.addEventListener("dragend", () => { dragged = undefined; });
+      h.addEventListener("dragover", e => { if (canMove(dragged, j)) e.preventDefault(); });
+      h.addEventListener("drop", e => { e.preventDefault(); move(dragged, j); });
+      h.addEventListener("keydown", e => {
+        if (!e.altKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        const allowed = visible().filter(k => canMove(j, k));
+        move(j, allowed[allowed.indexOf(j) + (e.key === "ArrowLeft" ? -1 : 1)]);
+      });
+    }
+    if (col.resize) {
+      const grip = button(h, "", () => {}, "Resize " + labels[j]);
+      grip.classList.add("tt-grip");
+      grip.title = "Drag or use Left/Right to resize";
+      grip.onkeydown = e => {
+        if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        resize(j, h.offsetWidth + (e.key === "ArrowLeft" ? -10 : 10));
+      };
+      grip.onpointerdown = e => {
+        e.preventDefault();
+        const start = e.clientX, width = h.offsetWidth;
+        grip.setPointerCapture(e.pointerId);
+        grip.onpointermove = ev => resize(j, width + ev.clientX - start);
+        grip.onlostpointercapture = () => { grip.onpointermove = null; };
+      };
+    }
+  });
+  function visible() { return state.order.filter(j => !state.hidden.includes(j)); }
+  function layout() {
+    const shown = visible();
+    for (const j of state.order) {
+      const hidden = !shown.includes(j);
+      const h = headers[j];
+      h.hidden = hidden;
+      if (toggles[j]) {
+        toggles[j].checked = !hidden;
+        toggles[j].disabled = !hidden && shown.length === 1;
+      }
+      if (state.widths[j]) h.style.width = h.style.minWidth = state.widths[j] + "px";
+      else {
+        h.style.removeProperty("width");
+        h.style.minWidth = initialWidths[j] ? initialWidths[j] + "px" : "";
+      }
+      header.append(h);
+      for (const row of rows) {
+        row.cells[j].hidden = hidden;
+        row.tr.append(row.cells[j]);
+      }
+    }
+    for (const {cell, members} of spanners) {
+      const count = members.filter(j => shown.includes(j)).length;
+      cell.hidden = count === 0;
+      cell.colSpan = Math.max(1, count);
+    }
+    for (const [tr, cells] of groupRows) {
+      if (cells.length === 1) cells[0].colSpan = shown.length + Number(!!options.select);
+      else {
+        if (options.select && tr.cells.length === cells.length) tr.insertCell(0).className = "tt-check";
+        for (const j of state.order) {
+          cells[j].hidden = !shown.includes(j);
+          tr.append(cells[j]);
+        }
+      }
+    }
+    if (table.tFoot) {
+      for (const tr of table.tFoot.rows) tr.cells[0].colSpan = shown.length + Number(!!options.select);
+    }
+  }
+
+  function selectionChanged() {
+    syncSelection();
+    table.dispatchEvent(new CustomEvent("tinytable:selection", {
+      bubbles: true, detail: {rows: Array.from(selected, id => id + 1)}
+    }));
+  }
+  function syncSelection() {
+    if (!options.select) return;
+    for (const row of rows) {
+      checks[row.id].checked = selected.has(row.id);
+      row.tr.classList.toggle("tt-selected", selected.has(row.id));
+    }
+    if (selectAll) {
+      const count = matching.filter(row => selected.has(row.id)).length;
+      selectAll.checked = !!count && count === matching.length;
+      selectAll.indeterminate = count > 0 && count < matching.length;
+      selectAll.disabled = !matching.length;
+    }
+    clearSelection.hidden = !selected.size;
+    clearSelection.textContent = "Clear selection (" + selected.size + ")";
+  }
+  if (options.select) {
+    const first = document.createElement("th");
+    table.tHead.rows[0].prepend(first);
+    first.scope = "col";
+    first.setAttribute("aria-label", "Row selection");
+    first.rowSpan = headings.length + 1;
+    first.className = "tt-check";
+    const multiple = options.select === "multiple";
+    if (multiple) {
+      selectAll = input(first, "checkbox", "Select all matching rows", () => {
+        for (const row of matching) {
+          if (selectAll.checked) selected.add(row.id);
+          else selected.delete(row.id);
+        }
+        selectionChanged();
+      });
+    }
+    clearSelection = button(toolbar, "Clear selection", () => { selected.clear(); selectionChanged(); });
+    for (const row of rows) {
+      const cell = row.tr.insertCell(0);
+      cell.className = "tt-check";
+      const toggle = () => {
+        const wasSelected = selected.has(row.id);
+        if (!multiple) selected.clear();
+        if (wasSelected) selected.delete(row.id);
+        else selected.add(row.id);
+        selectionChanged();
+      };
+      checks[row.id] = input(cell, "checkbox", "Select row " + (row.id + 1), toggle);
+      row.tr.addEventListener("click", e => {
+        if (!e.target.closest("input,button,a,summary,select,textarea,label") &&
+            !window.getSelection()?.toString()) toggle();
+      });
+    }
+  }
+
+  const sizes = options.sizes;
+  if (sizes.length > 1) {
+    const label = el("label", footer, "Rows per page ");
+    const box = el("select", label, null, "tt-control");
+    for (const size of sizes.slice().sort((a,b) => a-b)) el("option", box, size);
+    box.value = state.size;
+    box.onchange = () => { state.size = Number(box.value); page = 0; render(); };
+    box.classList.add("tt-size");
+    footer.append(pager);
+  }
+  const firstPage = button(pager, "«", () => { page = 0; render(); }, "First page");
+  const prevPage = button(pager, "‹", () => { page--; render(); }, "Previous page");
+  const pageInfo = el("span", pager);
+  const nextPage = button(pager, "›", () => { page++; render(); }, "Next page");
+  const lastPage = button(pager, "»", () => { page = Math.ceil(matching.length / state.size) - 1; render(); }, "Last page");
+
+  function render() {
+    const count = matching.length;
+    const size = printing ? 0 : state.size;
+    const start = size * page;
+    const end = size ? Math.min(start + size, count) : count;
+    const pages = size ? Math.ceil(count / size) : 1;
+    pager.hidden = pages < 2;
+    firstPage.disabled = prevPage.disabled = page === 0;
+    nextPage.disabled = lastPage.disabled = page >= pages - 1;
+    pageInfo.textContent = (page + 1) + " / " + pages;
+    status.textContent = count ? (start + 1) + "–" + end + " of " + count +
+      (count < rows.length ? " matching (of " + rows.length + ")" : " rows") : "No matching rows";
+    const fragment = document.createDocumentFragment();
+    let previous;
+    const anchors = new Map();
+    for (const row of matching.slice(start, end)) {
+      if (row.group && row.group !== previous?.group) fragment.append(row.group);
+      for (const j of spanCols) {
+        const cell = row.cells[j], keys = cols[j].span;
+        const merge = previous && previous.group === row.group &&
+          keys[row.id] != null && keys[row.id] === keys[previous.id];
+        cell.hidden = merge || state.hidden.includes(j);
+        cell.rowSpan = 1;
+        if (merge) anchors.get(j).rowSpan++;
+        else anchors.set(j, cell);
+      }
+      fragment.append(row.tr);
+      previous = row;
+    }
+    body.replaceChildren(fragment);
+    syncSelection();
+    save();
+  }
+
+  function exportText(sep) {
+    const shown = visible();
+    const data = [labels];
+    for (const row of matching) {
+      if (!selected.size || selected.has(row.id)) data.push(row.text);
+    }
+    function quote(s) {
+      // Keep spreadsheet applications from interpreting text as a formula.
+      if (/^[=+@-]/.test(s) && !Number.isFinite(Number(s))) s = "'" + s;
+      return s.includes(sep) || /["\r\n]/.test(s) ? '"' + s.replaceAll('"', '""') + '"' : s;
+    }
+    return data.map(row => shown.map(j => quote(row[j])).join(sep)).join("\r\n");
+  }
+  if (options.csv) button(toolbar, "CSV", () => {
+    const url = URL.createObjectURL(new Blob([exportText(",")], {type: "text/csv;charset=utf-8"}));
+    const link = el("a");
+    link.href = url;
+    link.download = "table.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, "Download CSV");
+  if (options.clipboard) button(toolbar, "Copy", async () => {
+    try {
+      await navigator.clipboard.writeText(exportText("\t"));
+      status.textContent = "Copied to clipboard";
+    } catch (_) { status.textContent = "Clipboard unavailable. Check browser permissions."; }
+  }, "Copy to clipboard");
+  if (options.reset) button(toolbar, "Reset", () => {
+    state = defaults();
+    if (search) search.value = "";
+    const size = footer.querySelector(".tt-size");
+    if (size) size.value = state.size;
+    selected.clear();
+    filterFields.forEach(f => f.clear());
+    layout();
+    update();
+    if (options.select) selectionChanged();
+  });
+  window.addEventListener("beforeprint", () => { printing = true; render(); });
+  window.addEventListener("afterprint", () => { printing = false; render(); });
+  if (options.sizes.length && table.style.width === "auto") {
+    initialWidths = headers.map(h => h.getBoundingClientRect().width);
+    headers.forEach(h => { h.style.boxSizing = "border-box"; });
+  }
+  layout();
+  update();
+})
+(document.getElementById('tinytable_w545oon7gmkdsxxjvqtv'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"range","type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17],"missing":[],"raw":["21","21","22.8","21.4","18.7","18.1","14.3","24.4","22.8","19.2","17.8","16.4","17.3","15.2","10.4","10.4","14.7","32.4","30.4","33.9","21.5","15.5","15.2","13.3","19.2","27.3","26","30.4","15.8","19.7","15","21.4"]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"select","type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[13,13,6,16,23,15,23,12,10,14,14,17,17,17,27,26,25,3,2,1,7,20,19,21,24,4,8,5,22,11,18,9]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[16,16,15,5,6,1,7,11,17,17,17,4,4,4,2,3,8,18,22,20,12,1,6,13,5,18,21,14,20,10,9,19]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[6,10,22,24,10,29,5,27,30,19,23,13,15,18,17,16,14,25,20,26,28,8,12,3,11,23,7,9,1,4,2,21]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[1,1,2,2,1,2,1,2,2,2,2,1,1,1,1,1,1,2,2,2,2,1,1,1,1,2,1,2,1,1,1,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,1,2,2,2,2,2,2,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,2,1,1,1,1,2,2,2,2,1,1,1,1,1,1,2,2,2,1,1,1,1,1,2,3,3,3,3,3,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[4,4,1,1,2,1,4,2,2,4,4,3,3,3,4,4,4,1,2,1,1,2,2,4,2,1,2,2,4,5,6,2]}]});
+</script>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../man/plot_tt.html" class="pagination-link" aria-label="`plot_tt`">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><code>plot_tt</code></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../man/save_tt.html" class="pagination-link" aria-label="`save_tt`">
+        <span class="nav-page-text"><code>save_tt</code></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
