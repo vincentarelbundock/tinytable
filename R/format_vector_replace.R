@@ -8,7 +8,7 @@ format_vector_replace <- function(
     return(vec)
   }
 
-  result <- vec
+  result <- if (is.factor(vec)) as.character(vec) else vec
 
   # match against the original (pre-formatting) values only: a cell that
   # merely *formats* to the same string as a replacement target (e.g. 1.4

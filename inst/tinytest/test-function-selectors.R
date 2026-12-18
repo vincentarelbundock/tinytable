@@ -59,3 +59,24 @@ expect_identical(plot_tt(z, i = \(d) d$amount < 0, images = character()), z)
 expect_identical(plot_tt(z, j = is.factor, images = character()), z)
 expect_identical(plot_tt(z, i = integer(), images = character()), z)
 expect_error(plot_tt(z, j = is.factor, images = "unused.png"), "length")
+
+# Factor and character selectors must remain distinct after constructing a table.
+mixed <- data.frame(f = factor(c("a", "b")), text = c("x", "y"))
+ft <- tt(mixed)
+expect_equal(indices(style_tt(ft, j = is.factor, bold = TRUE)), 1)
+expect_equal(indices(style_tt(ft, j = is.character, bold = TRUE)), 2)
+expect_equal(build_tt(format_tt(ft, j = is.factor, replace = list(A = "a")), "html")@data_body[[1]], c("A", "b"))
+
+v <- c(1.123, 2.345)
+expect_equal(format_tt(v, j = is.numeric, digits = 2), c("1.1", "2.3"))
+expect_identical(format_tt(v, j = is.character, digits = 2), v)
+expect_equal(format_tt(v, i = \(d) d$tinytable > 2, digits = 2), c("1.123", "2.3"))
+expect_equal(format_tt(mixed$f, j = is.factor, fn = toupper), c("A", "B"))
+
+# A mix of caller indices and functions is not a list of bare column names.
+local({
+  mean <- 3L
+  expect_error(indices(style_tt(collision, j = c(mean, c), bold = TRUE)), "integer-ish")
+})
+expect_identical(format_tt(mixed, j = is.factor, fn = toupper)$f, c("A", "B"))
+expect_identical(format_tt(mixed, j = is.factor, replace = list(A = "a"))$f, c("A", "b"))

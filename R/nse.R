@@ -5,7 +5,8 @@ nse_i_j <- function(x, i_expr, j_expr, pf, predicates = TRUE) {
     # nse_i_j()'s caller instead, where user-defined objects do not exist.
     i <- eval(i_expr, pf)
     j <- eval(j_expr, pf)
-    if (is.data.frame(x)) {
+    if (predicates && (is.function(i) || is.function(j))) {
+      if (isTRUE(check_atomic_vector(x))) x <- data.frame(tinytable = x)
       if (is.function(i)) i <- which(predicate_rows(i, x, i_expr))
       if (is.function(j)) j <- predicate_columns(j, x, j_expr)
     }
@@ -49,7 +50,8 @@ nse_i_j <- function(x, i_expr, j_expr, pf, predicates = TRUE) {
   }
   # c(mean, sum) evaluates to a list of functions if both names exist.
   combine <- is.call(j_expr) && identical(j_expr[[1L]], as.name("c"))
-  if (!is.null(j_expr) && (is.null(j) || (predicates && combine && is.list(j)))) {
+  functions <- predicates && combine && is.list(j) && all(vapply(j, is.function, logical(1)))
+  if (!is.null(j_expr) && (is.null(j) || functions)) {
     syms <- if (combine) {
       as.list(j_expr[-1L])
     } else {

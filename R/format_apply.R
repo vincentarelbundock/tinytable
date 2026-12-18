@@ -197,8 +197,8 @@ apply_format <- function(
     for (result in columns) {
       if (is.null(result)) next
       col <- result$col
-      # [<-.integer64 would coerce formatted strings back to integer64.
-      if (inherits(out[[col]], "integer64") && is.character(result$values)) {
+      # Factors and integer64 columns cannot hold arbitrary formatted text.
+      if (is.character(result$values) && inherits(out[[col]], c("factor", "integer64"))) {
         out[[col]] <- as.character(out[[col]])
       }
       out[result$idx, col] <- result$values

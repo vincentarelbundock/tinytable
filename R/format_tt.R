@@ -9,7 +9,7 @@
 #' Chain multiple calls when you need finer control (e.g., `format_tt(escape = TRUE) |> format_tt(linebreak = "<br>")`), keeping in mind that the second call will see the already-escaped text.
 #'
 #' @param x A data frame or a vector to be formatted.
-#' @param i Numeric vector, string, or function.
+#' @param i Numeric vector, string, or function. For vector inputs, functions in `i` and `j` operate on a one-column data frame with column name `tinytable`.
 #'   - A function such as `complete.cases` receives the original data frame and returns one logical value per row. Only `TRUE` selects a row. Group headings are excluded. If the function name is also a column name, qualify it, e.g., `stats::complete.cases`.
 #'   - Numeric vector: Row indices to format.
 #'   - String: Table components to format "caption", "colnames", "groupi" (row group labels), "~groupi" (non-group rows), "groupj" (column group labels), "notes".
@@ -268,6 +268,7 @@ format_tt_lazy <- function(
 
   # format_tt() supports vectors
   if (isTRUE(check_atomic_vector(x))) {
+    if (identical(j, integer(0))) return(x)
     atomic_vector <- TRUE
     if (is.factor(x)) {
       x <- as.character(x)

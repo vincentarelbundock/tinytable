@@ -60,7 +60,7 @@ tt_format(
 \arguments{
 \item{x}{A data frame or a vector to be formatted.}
 
-\item{i}{Numeric vector, string, or function.
+\item{i}{Numeric vector, string, or function. For vector inputs, functions in \code{i} and \code{j} operate on a one-column data frame with column name \code{tinytable}.
 \itemize{
 \item A function such as \code{complete.cases} receives the original data frame and returns one logical value per row. Only \code{TRUE} selects a row. Group headings are excluded. If the function name is also a column name, qualify it, e.g., \code{stats::complete.cases}.
 \item Numeric vector: Row indices to format.
