@@ -42,11 +42,15 @@ Bug fixes:
   - Scientific notation with `num_zero = FALSE` keeps the exponent (#724).
   - `bit64::integer64` and integers above 2^53 display in full (#732).
   - `sprintf` patterns use the original numbers (#725).
+  - `format_tt(math = TRUE)` leaves empty cells empty instead of writing `$$`.
 * Selection and structure:
   - Unquoted column selectors use the original names after relabeling (#727, #729).
   - Row groups work in one-column tables (#737); column groups keep spans and rules when column names are hidden (#736).
+  - `tt(rownames = TRUE)` accepts one `width` per displayed column, including the row names.
   - `rbind2()` keeps display labels and footnote markers (#728). `subset()` keeps column widths aligned.
   - `format_tt()` on headers applies `j` only to the selected headers. Markdown `format_vector()` returns one value per input (#735).
+* Word:
+  - Adjacent merged columns keep their shading and bottom rules in tables without explicit column widths.
 * LaTeX:
   - All notes appear when a table has three or more unlabelled notes. Thanks to @retodomax for #692.
   - `align = "d"` keeps scientific exponents (#731) and comma decimal marks (#726).
