@@ -253,19 +253,6 @@ format_tt_lazy <- function(
     x@tabulator_format_bool <- TRUE
   }
 
-  # Check if i contains component names (do this before processing tinytable objects)
-  tmp <- resolve_i_components(x, i, j, default = "all")
-  i <- tmp$i
-  components <- tmp$components
-
-  # cell-targeting components only: the type-based formatters (logical, date,
-  # numeric, other) must not reformat body cells when `i` targets a component
-  # such as "caption" or "colnames"
-  components_cells <- intersect(
-    if ("all" %in% components) c("cells", "groupi", "~groupi") else components,
-    c("cells", "groupi", "~groupi")
-  )
-
   # format_tt() supports vectors
   if (isTRUE(check_atomic_vector(x))) {
     if (identical(i, integer(0)) || identical(j, integer(0))) return(x)
@@ -274,10 +261,8 @@ format_tt_lazy <- function(
       x <- as.character(x)
     }
     x <- data.frame(tinytable = x, stringsAsFactors = FALSE)
-    j <- 1
-  } else if (is.data.frame(x)) {
-    atomic_vector <- FALSE
-  } else if (inherits(x, "tinytable")) {
+    if (!is.null(j)) j <- 1
+  } else if (is.data.frame(x) || inherits(x, "tinytable")) {
     atomic_vector <- FALSE
   } else {
     stop(
@@ -292,13 +277,21 @@ format_tt_lazy <- function(
   original_input <- if (!inherits(x, "tinytable")) x else NULL
   output_format <- if (inherits(x, "tinytable")) x@output else NULL
 
-  # In sanity_tt(), we fill in missing NULL `j` in the format-specific versions,
-  # because tabularray can do whole column styling. Here, we need to fill in
-  # NULL for all formats since this is applied before creating the table.
-  # nrow(out) because nrow(x) sometimes includes rows that will be added **in the lazy future** by group_tt()
-  selection <- resolve_selection(x, i, j, "format_tt")
+  selection <- resolve_selection(x, i, j, default = "all")
+  components <- selection$components
+  # cell-targeting components only: the type-based formatters (logical, date,
+  # numeric, other) must not reformat body cells when `i` targets a component
+  # such as "caption" or "colnames"
+  components_cells <- intersect(
+    if ("all" %in% components) c("cells", "groupi", "~groupi") else components,
+    c("cells", "groupi", "~groupi")
+  )
+
   i <- selection$i
   j <- selection$j
+  if (identical(output_format, "html") && identical(x@html_engine, "tabulator")) {
+    j <- tabulator_format_columns(x, j)
+  }
 
   x <- apply_format(
     x = x,
@@ -504,28 +497,4 @@ format_tt_lazy <- function(
   }
 
   return(x)
-}
-
-
-# Resolve the `i` argument into row indices and a vector of component names.
-# `i` may be a numeric vector of rows, "groupi"/"~groupi" (row group labels or
-# non-group rows), or a character vector of component names such as "caption",
-# "colnames", "notes", or "groupj". Shared by format_tt_lazy() and
-# rotate_cells_setup(); `default` is used when neither `i` nor `j` is supplied.
-resolve_i_components <- function(x, i, j, default = "all") {
-  if (identical(i, "groupi")) {
-    components <- "cells"
-    i <- x@group_index_i
-  } else if (identical(i, "~groupi")) {
-    components <- "cells"
-    i <- setdiff(seq_len(nrow(x)), x@group_index_i)
-  } else if (is.character(i)) {
-    components <- i # before wiping i
-    i <- NULL
-  } else if (!is.null(i) || !is.null(j)) {
-    components <- "cells"
-  } else {
-    components <- default
-  }
-  list(i = i, components = components)
 }
