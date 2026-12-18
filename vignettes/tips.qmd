@@ -24,6 +24,43 @@ MathJax = {
 :::
 
 
+::: {.content-visible unless-format="typst"}
+## Captions wider than the table in LaTeX
+
+By default, `tabularray` wraps the caption at the width of the table. For a narrow table, you can give the caption more room without widening the columns. This Quarto example centers the caption over the table and lets it use the full text width.
+
+````{verbatim}
+---
+format:
+  pdf:
+    include-in-header:
+      text: |
+        \usepackage{tabularray}
+        \NewTblrTheme{widecaption}{
+          \DefTblrTemplate{caption}{default}{%
+            \makebox[\linewidth][c]{%
+              \parbox{\textwidth}{%
+                \centering
+                \UseTblrTemplate{caption-tag}{default}%
+                \UseTblrTemplate{caption-sep}{default}%
+                \UseTblrTemplate{caption-text}{default}%
+              }%
+            }\par
+          }
+        }
+---
+
+```{r}
+library(tinytable)
+counts <- data.frame(Group = c("A", "B"), N = c(12, 18))
+tt(counts, caption = "Number of participants in each group at baseline") |>
+  theme_latex(outer = "theme=widecaption")
+```
+````
+
+For a narrower caption, replace `\textwidth` with, for example, `0.8\textwidth`. In a standalone LaTeX document, put the theme definition in the preamble after loading `tabularray`.
+:::
+
 ## Markdown
 
 ### `style_tt()` does not apply to row headers

@@ -524,6 +524,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#tips-and-tricks" id="toc-tips-and-tricks" class="nav-link active" data-scroll-target="#tips-and-tricks">Tips and Tricks</a>
   <ul class="collapse">
+  <li><a href="#captions-wider-than-the-table-in-latex" id="toc-captions-wider-than-the-table-in-latex" class="nav-link" data-scroll-target="#captions-wider-than-the-table-in-latex">Captions wider than the table in LaTeX</a></li>
   <li><a href="#markdown" id="toc-markdown" class="nav-link" data-scroll-target="#markdown">Markdown</a>
   <ul class="collapse">
   <li><a href="#style_tt-does-not-apply-to-row-headers" id="toc-style_tt-does-not-apply-to-row-headers" class="nav-link" data-scroll-target="#style_tt-does-not-apply-to-row-headers"><code>style_tt()</code> does not apply to row headers</a></li>
@@ -553,6 +554,37 @@ MathJax = {
   }
 };
 </script>
+<section id="captions-wider-than-the-table-in-latex" class="level2">
+<h2 class="anchored" data-anchor-id="captions-wider-than-the-table-in-latex">Captions wider than the table in LaTeX</h2>
+<p>By default, <code>tabularray</code> wraps the caption at the width of the table. For a narrow table, you can give the caption more room without widening the columns. This Quarto example centers the caption over the table and lets it use the full text width.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb-widecaption"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb-widecaption-1"><a href="#cb-widecaption-1" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb-widecaption-2"><a href="#cb-widecaption-2" aria-hidden="true" tabindex="-1"></a>format:</span>
+<span id="cb-widecaption-3"><a href="#cb-widecaption-3" aria-hidden="true" tabindex="-1"></a>  pdf:</span>
+<span id="cb-widecaption-4"><a href="#cb-widecaption-4" aria-hidden="true" tabindex="-1"></a>    include-in-header:</span>
+<span id="cb-widecaption-5"><a href="#cb-widecaption-5" aria-hidden="true" tabindex="-1"></a>      text: |</span>
+<span id="cb-widecaption-6"><a href="#cb-widecaption-6" aria-hidden="true" tabindex="-1"></a>        \usepackage{tabularray}</span>
+<span id="cb-widecaption-7"><a href="#cb-widecaption-7" aria-hidden="true" tabindex="-1"></a>        \NewTblrTheme{widecaption}{</span>
+<span id="cb-widecaption-8"><a href="#cb-widecaption-8" aria-hidden="true" tabindex="-1"></a>          \DefTblrTemplate{caption}{default}{%</span>
+<span id="cb-widecaption-9"><a href="#cb-widecaption-9" aria-hidden="true" tabindex="-1"></a>            \makebox[\linewidth][c]{%</span>
+<span id="cb-widecaption-10"><a href="#cb-widecaption-10" aria-hidden="true" tabindex="-1"></a>              \parbox{\textwidth}{%</span>
+<span id="cb-widecaption-11"><a href="#cb-widecaption-11" aria-hidden="true" tabindex="-1"></a>                \centering</span>
+<span id="cb-widecaption-12"><a href="#cb-widecaption-12" aria-hidden="true" tabindex="-1"></a>                \UseTblrTemplate{caption-tag}{default}%</span>
+<span id="cb-widecaption-13"><a href="#cb-widecaption-13" aria-hidden="true" tabindex="-1"></a>                \UseTblrTemplate{caption-sep}{default}%</span>
+<span id="cb-widecaption-14"><a href="#cb-widecaption-14" aria-hidden="true" tabindex="-1"></a>                \UseTblrTemplate{caption-text}{default}%</span>
+<span id="cb-widecaption-15"><a href="#cb-widecaption-15" aria-hidden="true" tabindex="-1"></a>              }%</span>
+<span id="cb-widecaption-16"><a href="#cb-widecaption-16" aria-hidden="true" tabindex="-1"></a>            }\par</span>
+<span id="cb-widecaption-17"><a href="#cb-widecaption-17" aria-hidden="true" tabindex="-1"></a>          }</span>
+<span id="cb-widecaption-18"><a href="#cb-widecaption-18" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb-widecaption-19"><a href="#cb-widecaption-19" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb-widecaption-20"><a href="#cb-widecaption-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb-widecaption-21"><a href="#cb-widecaption-21" aria-hidden="true" tabindex="-1"></a>```{r}</span>
+<span id="cb-widecaption-22"><a href="#cb-widecaption-22" aria-hidden="true" tabindex="-1"></a>library(tinytable)</span>
+<span id="cb-widecaption-23"><a href="#cb-widecaption-23" aria-hidden="true" tabindex="-1"></a>counts &lt;- data.frame(Group = c("A", "B"), N = c(12, 18))</span>
+<span id="cb-widecaption-24"><a href="#cb-widecaption-24" aria-hidden="true" tabindex="-1"></a>tt(counts, caption = "Number of participants in each group at baseline") |&gt;</span>
+<span id="cb-widecaption-25"><a href="#cb-widecaption-25" aria-hidden="true" tabindex="-1"></a>  theme_latex(outer = "theme=widecaption")</span>
+<span id="cb-widecaption-26"><a href="#cb-widecaption-26" aria-hidden="true" tabindex="-1"></a>```</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For a narrower caption, replace <code>\textwidth</code> with, for example, <code>0.8\textwidth</code>. In a standalone LaTeX document, put the theme definition in the preamble after loading <code>tabularray</code>.</p>
+</section>
 <section id="markdown" class="level2">
 <h2 class="anchored" data-anchor-id="markdown">Markdown</h2>
 <section id="style_tt-does-not-apply-to-row-headers" class="level3">
