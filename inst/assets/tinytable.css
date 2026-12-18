@@ -9,10 +9,11 @@
 .tinytable {
     /* Colors */
     --tt-text-color: inherit;
-    --tt-line-color: black;
+    --tt-line-color: var(--tt-auto-line, black);
     --tt-border-color: var(--tt-line-color);
-    --tt-striped-bg: rgba(0, 0, 0, .05);
-    --tt-hover-bg: rgba(0, 0, 0, .075);
+    /* Neutral overlays keep stripes independent of individual text colors. */
+    --tt-striped-bg: rgba(128, 128, 128, .14);
+    --tt-hover-bg: rgba(128, 128, 128, .22);
     --tt-background-color: transparent;
     --tt-footnote-bg: var(--tt-background-color);
 
@@ -47,6 +48,19 @@
     /* Border widths */
     --tt-border-width: 1px;
     --tt-border-width-tbody: 2px;
+}
+
+/* Bootstrap paints its own cell backgrounds, even on contrasting panels. */
+.tinytable.table {
+    --tt-line-color: var(--bs-table-color, var(--tt-auto-line, black));
+}
+
+/* A dark screen background usually disappears on paper. */
+@media print {
+    .tinytable, .tinytable.table {
+        --tt-print-line: black;
+        --tt-line-color: black;
+    }
 }
 
 /* ========================================================================

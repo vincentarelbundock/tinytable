@@ -6,9 +6,12 @@ run on Linux. A tag push or manual run adds Windows and macOS. WebKit
 coverage does not guarantee the same behavior in Safari.
 
 The fixtures include a historical document from before asset pinning, new
-linked and portable tables, and two Quarto documents with multiple tables.
+linked and portable tables, and three Quarto documents with multiple tables.
 Building the portable Bootstrap and Tabulator fixtures requires jsDelivr access.
 The browser rejects all network dependencies for portable pages.
+The toggle fixture switches between Flatly and Darkly and checks default rules,
+stripes, explicit colors and padding after each change. Portable HTML checks
+cover print media, nested translucent panels and an explicit rule override.
 Each page runs with light and dark browser preferences. The tests change
 the host colors after load and check the computed styles and cell structure.
 Requests for the expected CDN URLs use the corresponding checked-in files.

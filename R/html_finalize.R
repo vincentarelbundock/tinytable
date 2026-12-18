@@ -26,7 +26,7 @@ setMethod(
   definition = function(x, ...) {
     # class
     cl <- x@html_class
-    if (!grepl("\\btinytable\\b", cl)) {
+    if (!grepl("(^|[[:space:]])tinytable([[:space:]]|$)", cl)) {
       cl <- paste("tinytable", cl)
     }
 

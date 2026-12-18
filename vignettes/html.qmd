@@ -20,6 +20,14 @@ options(tinytable_tt_digits = 3)
 x <- mtcars[1:4, 1:5]
 ```
 
+## Light and dark documents
+
+By default, HTML tables inherit the surrounding text color. The standard HTML theme draws black rules on white backgrounds and white rules on dark backgrounds. Bootstrap uses its table text color for rules. Opaque backgrounds set with `style_tt()` get contrasting black or white rules. Changing a cell's text color leaves its rules alone. Printed tables default to black rules.
+
+Tables on the same page share a JavaScript observer that checks each table's background when the document theme changes. Theme changes that leave ancestor attributes and the document head unchanged may only appear after resizing the window. Transparent backgrounds let the surrounding panel or page show through. For images or gradients, the default follows the table's text color. If the background varies across a table, set a specific color with `style_tt(line = "b", line_color = "navy")` or override the CSS variable `--tt-line-color` on the table.
+
+`theme_striped()` uses a translucent gray in HTML so that the page background shows through. Apply `style_tt()` after `theme_striped()` to give selected cells their own backgrounds. Explicit colors stay fixed when readers switch themes.
+
 ## `tinytable` subclasses
 
 The `tinytable` package comes with built-in CSS subclasses that provide Bootstrap-style functionality without requiring the Bootstrap framework. These subclasses can be applied using `theme_html()` with the `class` argument.
@@ -41,7 +49,7 @@ tt(x) |> theme_html(class = "tinytable tinytable-bordered")
 ### Striped rows (`tinytable-striped`)
 
 ```{r, eval = knitr::is_html_output()}
-tt(x) |> theme_html(class = "tinytable tinytable-striped")
+tt(x) |> theme_html(class = "tinytable-striped")
 ```
 
 ### Hover effects (`tinytable-hover`)
