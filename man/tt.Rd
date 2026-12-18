@@ -57,7 +57,9 @@ tt(x, ...)
 Use \code{"label"} to display each column's \code{"label"} attribute when available,
 falling back to its name. A function receives the vector of column names
 once, including \code{"rowname"} when \code{rownames = TRUE}, and must return one
-character label per column. Use the displayed labels for character \code{j} selectors.}
+non-missing character label per column. Quoted \code{j} selectors in
+\code{style_tt()} and \code{format_tt()} match displayed labels. Conditions in \code{i}
+and the \code{select} argument of \code{subset()} use the original data names.}
 
 \item{rownames}{Logical. If \code{TRUE}, rownames are included as the first column}
 

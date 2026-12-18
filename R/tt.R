@@ -31,7 +31,9 @@
 #'   Use `"label"` to display each column's `"label"` attribute when available,
 #'   falling back to its name. A function receives the vector of column names
 #'   once, including `"rowname"` when `rownames = TRUE`, and must return one
-#'   character label per column. Use the displayed labels for character `j` selectors.
+#'   non-missing character label per column. Quoted `j` selectors in
+#'   `style_tt()` and `format_tt()` match displayed labels. Conditions in `i`
+#'   and the `select` argument of `subset()` use the original data names.
 #' @param rownames Logical. If `TRUE`, rownames are included as the first column
 #' @param escape Logical. If `TRUE`, escape special characters in the table. Equivalent to `format_tt(tt(x), escape = TRUE)`.
 #' @param engine Character string specifying the HTML engine: "tinytable", "bootstrap", or "tabulator". Equivalent to `theme_html(tt(x), engine = engine)`. When `NULL` (the default), the `tinytable_html_engine` global option is honored by `theme_html()`.
@@ -208,10 +210,10 @@ tt.default <- function(
 
   if (!is.null(colnames_fn)) {
     labels <- colnames_fn(names(out))
-    if (!is.character(labels) || !is.null(dim(labels)) || length(labels) != ncol(out)) {
-      stop("The `colnames` function must return a character vector with one label per column.", call. = FALSE)
+    if (!is.character(labels) || !is.null(dim(labels)) || length(labels) != ncol(out) || anyNA(labels)) {
+      stop("The `colnames` function must return a character vector with one label per column and no missing values.", call. = FALSE)
     }
-    names(out) <- labels
+    names(out) <- unname(labels)
   }
 
   if (is.null(theme)) {

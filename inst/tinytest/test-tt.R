@@ -38,6 +38,11 @@ expect_identical(names(tt(dat, rownames = TRUE, colnames = toupper)),
 expect_error(tt(dat, colnames = nchar), "character vector")
 expect_error(tt(dat, colnames = function(x) x[1]), "one label per column")
 
+labs <- c(sample_size = "N")
+expect_error(tt(dat, colnames = function(x) labs[x]), "missing values")
+labs["mean_age"] <- "Age"
+expect_identical(names(tt(dat, colnames = function(x) labs[x])), c("N", "Age"))
+
 # Regression: colnames = FALSE must not create a phantom header row (i = 0)
 # or duplicate body row 1 in @style_other
 x <- build_tt(tt(mtcars[1:3, 1:3], colnames = FALSE), "html")
