@@ -28,10 +28,22 @@ def check_interactive(page, case, scripts):
         return
 
     if case == "display":
-        field("Search table").fill("0.05")
+        search = field("Search table")
+        clear = field("Clear search")
+        assert clear.is_hidden()
+        search.fill("0.05")
         assert ids() == "AB"
         check_bottom_rule()
+        assert clear.evaluate("""button => {
+            const b = button.getBoundingClientRect();
+            const s = button.previousElementSibling.getBoundingClientRect();
+            return b.left >= s.left && b.right <= s.right && b.top >= s.top && b.bottom <= s.bottom;
+        }""")
         click("Clear search")
+        assert clear.is_hidden() and search.evaluate("s => s === document.activeElement")
+        search.fill("no matches")
+        search.press("Escape")
+        assert ids() == "ABCDEF" and clear.is_hidden()
         click("Sort by p")
         assert ids() == "BACEFD"
         check_bottom_rule()

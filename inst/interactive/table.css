@@ -53,7 +53,19 @@
 .tt-interactive button.tt-control:disabled { cursor: default; opacity: .4; }
 .tt-interactive button.tt-control:hover, .tt-interactive .tt-active,
 .tt-interactive .tt-selected { background-color: var(--tt-ui-fill); }
-.tt-interactive .tt-control[type=search] { width: min(10em, 70%); }
+.tt-interactive .tt-search { position: relative; width: min(12em, 70%); }
+.tt-interactive .tt-search input { box-sizing: border-box; width: 100%; padding-inline-end: 2em; }
+.tt-interactive .tt-search input::-webkit-search-cancel-button { display: none; }
+.tt-interactive .tt-search input:placeholder-shown + button { display: none; }
+.tt-interactive .tt-search button {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-end: 2px;
+  width: 1.8em;
+  padding: 0;
+  border: 0;
+  line-height: 1;
+}
 .tt-interactive .tt-panel {
   color-scheme: light dark;
   background: Canvas;

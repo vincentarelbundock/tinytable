@@ -142,17 +142,24 @@
   }
 
   if (searchCols.length) {
-    search = input(toolbar, "search", "Search table", () => {
+    const box = el("div", toolbar, null, "tt-search");
+    search = input(box, "search", "Search table", () => {
       state.search = search.value;
       update();
     });
     search.placeholder = "Search";
     search.value = state.search;
-    button(toolbar, "×", () => {
+    const clear = button(box, "×", () => {
       search.value = state.search = "";
       search.focus();
       update();
     }, "Clear search");
+    search.addEventListener("keydown", e => {
+      if (e.key === "Escape" && search.value) {
+        e.preventDefault();
+        clear.click();
+      }
+    });
   }
   if (cols.some(c => c.hide)) {
     menu(toolbar, "Columns", "Visible columns", panel => {

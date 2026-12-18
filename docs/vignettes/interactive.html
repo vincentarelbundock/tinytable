@@ -582,17 +582,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_1xxww9cnry7zucgp21hj");
+        window.TinyTableRules.tables.add("tinytable_jc9idnt6cs2ymxzps07b");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_1xxww9cnry7zucgp21hj td.tinytable_css_1, #tinytable_1xxww9cnry7zucgp21hj th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_jc9idnt6cs2ymxzps07b td.tinytable_css_1, #tinytable_jc9idnt6cs2ymxzps07b th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_1xxww9cnry7zucgp21hj" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_jc9idnt6cs2ymxzps07b" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -641,7 +641,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </table>
     </div>
     <style>
-#tinytable_1xxww9cnry7zucgp21hj > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_jc9idnt6cs2ymxzps07b > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -697,7 +697,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 .tt-interactive button.tt-control:disabled { cursor: default; opacity: .4; }
 .tt-interactive button.tt-control:hover, .tt-interactive .tt-active,
 .tt-interactive .tt-selected { background-color: var(--tt-ui-fill); }
-.tt-interactive .tt-control[type=search] { width: min(10em, 70%); }
+.tt-interactive .tt-search { position: relative; width: min(12em, 70%); }
+.tt-interactive .tt-search input { box-sizing: border-box; width: 100%; padding-inline-end: 2em; }
+.tt-interactive .tt-search input::-webkit-search-cancel-button { display: none; }
+.tt-interactive .tt-search input:placeholder-shown + button { display: none; }
+.tt-interactive .tt-search button {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-end: 2px;
+  width: 1.8em;
+  padding: 0;
+  border: 0;
+  line-height: 1;
+}
 .tt-interactive .tt-panel {
   color-scheme: light dark;
   background: Canvas;
@@ -884,17 +896,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 
   if (searchCols.length) {
-    search = input(toolbar, "search", "Search table", () => {
+    const box = el("div", toolbar, null, "tt-search");
+    search = input(box, "search", "Search table", () => {
       state.search = search.value;
       update();
     });
     search.placeholder = "Search";
     search.value = state.search;
-    button(toolbar, "×", () => {
+    const clear = button(box, "×", () => {
       search.value = state.search = "";
       search.focus();
       update();
     }, "Clear search");
+    search.addEventListener("keydown", e => {
+      if (e.key === "Escape" && search.value) {
+        e.preventDefault();
+        clear.click();
+      }
+    });
   }
   if (cols.some(c => c.hide)) {
     menu(toolbar, "Columns", "Visible columns", panel => {
@@ -1368,7 +1387,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_1xxww9cnry7zucgp21hj'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[5],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
+(document.getElementById('tinytable_jc9idnt6cs2ymxzps07b'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[5],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>
@@ -1389,17 +1408,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_2hsytlgq9hsf14cp8t9f");
+        window.TinyTableRules.tables.add("tinytable_3guz5qmw7hs601dlc0vn");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_2hsytlgq9hsf14cp8t9f td.tinytable_css_1, #tinytable_2hsytlgq9hsf14cp8t9f th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_3guz5qmw7hs601dlc0vn td.tinytable_css_1, #tinytable_3guz5qmw7hs601dlc0vn th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_2hsytlgq9hsf14cp8t9f" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_3guz5qmw7hs601dlc0vn" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -1448,7 +1467,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </table>
     </div>
     <style>
-#tinytable_2hsytlgq9hsf14cp8t9f > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_3guz5qmw7hs601dlc0vn > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -1504,7 +1523,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 .tt-interactive button.tt-control:disabled { cursor: default; opacity: .4; }
 .tt-interactive button.tt-control:hover, .tt-interactive .tt-active,
 .tt-interactive .tt-selected { background-color: var(--tt-ui-fill); }
-.tt-interactive .tt-control[type=search] { width: min(10em, 70%); }
+.tt-interactive .tt-search { position: relative; width: min(12em, 70%); }
+.tt-interactive .tt-search input { box-sizing: border-box; width: 100%; padding-inline-end: 2em; }
+.tt-interactive .tt-search input::-webkit-search-cancel-button { display: none; }
+.tt-interactive .tt-search input:placeholder-shown + button { display: none; }
+.tt-interactive .tt-search button {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-end: 2px;
+  width: 1.8em;
+  padding: 0;
+  border: 0;
+  line-height: 1;
+}
 .tt-interactive .tt-panel {
   color-scheme: light dark;
   background: Canvas;
@@ -1691,17 +1722,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 
   if (searchCols.length) {
-    search = input(toolbar, "search", "Search table", () => {
+    const box = el("div", toolbar, null, "tt-search");
+    search = input(box, "search", "Search table", () => {
       state.search = search.value;
       update();
     });
     search.placeholder = "Search";
     search.value = state.search;
-    button(toolbar, "×", () => {
+    const clear = button(box, "×", () => {
       search.value = state.search = "";
       search.focus();
       update();
     }, "Clear search");
+    search.addEventListener("keydown", e => {
+      if (e.key === "Escape" && search.value) {
+        e.preventDefault();
+        clear.click();
+      }
+    });
   }
   if (cols.some(c => c.hide)) {
     menu(toolbar, "Columns", "Visible columns", panel => {
@@ -2175,7 +2213,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_2hsytlgq9hsf14cp8t9f'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[5,10,20],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"range","type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"select","type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
+(document.getElementById('tinytable_3guz5qmw7hs601dlc0vn'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[5,10,20],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"range","type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"select","type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>
@@ -2200,18 +2238,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_bjgf87p7z3np2h5vi4fi");
+        window.TinyTableRules.tables.add("tinytable_ni67a8xx21f3ybyhwa71");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_bjgf87p7z3np2h5vi4fi td.tt-s1, #tinytable_bjgf87p7z3np2h5vi4fi th.tt-s1 { position: relative; font-weight: bold }
-    #tinytable_bjgf87p7z3np2h5vi4fi td.tinytable_css_2, #tinytable_bjgf87p7z3np2h5vi4fi th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_ni67a8xx21f3ybyhwa71 td.tt-s1, #tinytable_ni67a8xx21f3ybyhwa71 th.tt-s1 { position: relative; font-weight: bold }
+    #tinytable_ni67a8xx21f3ybyhwa71 td.tinytable_css_2, #tinytable_ni67a8xx21f3ybyhwa71 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_bjgf87p7z3np2h5vi4fi" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_ni67a8xx21f3ybyhwa71" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -2228,7 +2266,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </table>
     </div>
     <style>
-#tinytable_bjgf87p7z3np2h5vi4fi > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_ni67a8xx21f3ybyhwa71 > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -2284,7 +2322,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 .tt-interactive button.tt-control:disabled { cursor: default; opacity: .4; }
 .tt-interactive button.tt-control:hover, .tt-interactive .tt-active,
 .tt-interactive .tt-selected { background-color: var(--tt-ui-fill); }
-.tt-interactive .tt-control[type=search] { width: min(10em, 70%); }
+.tt-interactive .tt-search { position: relative; width: min(12em, 70%); }
+.tt-interactive .tt-search input { box-sizing: border-box; width: 100%; padding-inline-end: 2em; }
+.tt-interactive .tt-search input::-webkit-search-cancel-button { display: none; }
+.tt-interactive .tt-search input:placeholder-shown + button { display: none; }
+.tt-interactive .tt-search button {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-end: 2px;
+  width: 1.8em;
+  padding: 0;
+  border: 0;
+  line-height: 1;
+}
 .tt-interactive .tt-panel {
   color-scheme: light dark;
   background: Canvas;
@@ -2471,17 +2521,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 
   if (searchCols.length) {
-    search = input(toolbar, "search", "Search table", () => {
+    const box = el("div", toolbar, null, "tt-search");
+    search = input(box, "search", "Search table", () => {
       state.search = search.value;
       update();
     });
     search.placeholder = "Search";
     search.value = state.search;
-    button(toolbar, "×", () => {
+    const clear = button(box, "×", () => {
       search.value = state.search = "";
       search.focus();
       update();
     }, "Clear search");
+    search.addEventListener("keydown", e => {
+      if (e.key === "Escape" && search.value) {
+        e.preventDefault();
+        clear.click();
+      }
+    });
   }
   if (cols.some(c => c.hide)) {
     menu(toolbar, "Columns", "Visible columns", panel => {
@@ -2955,7 +3012,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_bjgf87p7z3np2h5vi4fi'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[3,1,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"range","ranks":[2,1,3],"missing":[],"raw":["0.051","0.049","0.2"]}]});
+(document.getElementById('tinytable_ni67a8xx21f3ybyhwa71'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"text","ranks":[3,1,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"range","ranks":[2,1,3],"missing":[],"raw":["0.051","0.049","0.2"]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>
@@ -2988,17 +3045,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_u8z9iv0i3vukwwuurch8");
+        window.TinyTableRules.tables.add("tinytable_j253lu6j58y2jxlcr5fa");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
     <style>
-    #tinytable_u8z9iv0i3vukwwuurch8 td.tinytable_css_1, #tinytable_u8z9iv0i3vukwwuurch8 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    #tinytable_j253lu6j58y2jxlcr5fa td.tinytable_css_1, #tinytable_j253lu6j58y2jxlcr5fa th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
     </style>
     <div class="container">
-      <table class="tinytable" id="tinytable_u8z9iv0i3vukwwuurch8" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="tinytable" id="tinytable_j253lu6j58y2jxlcr5fa" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
         
         <thead>
               <tr>
@@ -3047,7 +3104,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </table>
     </div>
     <style>
-#tinytable_u8z9iv0i3vukwwuurch8 > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+#tinytable_j253lu6j58y2jxlcr5fa > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
 .container.tt-interactive {
   width: fit-content;
   max-width: 100%;
@@ -3103,7 +3160,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 .tt-interactive button.tt-control:disabled { cursor: default; opacity: .4; }
 .tt-interactive button.tt-control:hover, .tt-interactive .tt-active,
 .tt-interactive .tt-selected { background-color: var(--tt-ui-fill); }
-.tt-interactive .tt-control[type=search] { width: min(10em, 70%); }
+.tt-interactive .tt-search { position: relative; width: min(12em, 70%); }
+.tt-interactive .tt-search input { box-sizing: border-box; width: 100%; padding-inline-end: 2em; }
+.tt-interactive .tt-search input::-webkit-search-cancel-button { display: none; }
+.tt-interactive .tt-search input:placeholder-shown + button { display: none; }
+.tt-interactive .tt-search button {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-end: 2px;
+  width: 1.8em;
+  padding: 0;
+  border: 0;
+  line-height: 1;
+}
 .tt-interactive .tt-panel {
   color-scheme: light dark;
   background: Canvas;
@@ -3290,17 +3359,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 
   if (searchCols.length) {
-    search = input(toolbar, "search", "Search table", () => {
+    const box = el("div", toolbar, null, "tt-search");
+    search = input(box, "search", "Search table", () => {
       state.search = search.value;
       update();
     });
     search.placeholder = "Search";
     search.value = state.search;
-    button(toolbar, "×", () => {
+    const clear = button(box, "×", () => {
       search.value = state.search = "";
       search.focus();
       update();
     }, "Clear search");
+    search.addEventListener("keydown", e => {
+      if (e.key === "Escape" && search.value) {
+        e.preventDefault();
+        clear.click();
+      }
+    });
   }
   if (cols.some(c => c.hide)) {
     menu(toolbar, "Columns", "Visible columns", panel => {
@@ -3774,7 +3850,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   layout();
   update();
 })
-(document.getElementById('tinytable_u8z9iv0i3vukwwuurch8'),{"csv":true,"clipboard":true,"reset":true,"select":"multiple","sticky":true,"height":"20rem","persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":true,"hide":false,"reorder":true,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
+(document.getElementById('tinytable_j253lu6j58y2jxlcr5fa'),{"csv":true,"clipboard":true,"reset":true,"select":"multiple","sticky":true,"height":"20rem","persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":true,"hide":false,"reorder":true,"filter":null,"type":"text","ranks":[18,19,5,13,14,31,7,21,20,22,23,24,25,26,2,15,4,9,12,29,30,6,1,3,27,10,28,16,11,8,17,32]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":true,"hide":true,"reorder":true,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]}]});
 </script>
 <!-- hack to avoid NA insertion in last line -->
 </div>
