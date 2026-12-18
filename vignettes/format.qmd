@@ -366,11 +366,18 @@ kilovolts, and gigavolts.
 
 ```{r}
 dat <- data.frame(Voltage = c(0.012, 12000, 12e9))
-volts <- scales::label_number(scale_cut = scales::cut_si("V"))
+volts <- scales::label_number(
+  accuracy = 0.01,
+  scale_cut = scales::cut_si("V"),
+  drop0trailing = TRUE
+)
 
 tt(dat) |>
   format_tt(j = "Voltage", fn = volts)
 ```
+
+The labeller's `accuracy` controls precision because `digits` does not apply to
+the output of `fn`. For example, 1500 V displays as 1.5 kV.
 
 The first value is 12 mV. Engineering notation expresses the same measurement
 with an explicit power of ten, $12 \times 10^{-3}$ V.
