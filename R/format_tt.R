@@ -222,12 +222,9 @@ format_tt_lazy <- function(
     i <- nse_remap_i(i, x)
   }
 
-  if (inherits(x, "tbl_df")) {
-    assert_dependency("tibble")
-    x_is_tibble <- TRUE
+  x_is_tibble <- inherits(x, "tbl_df")
+  if (x_is_tibble) {
     x <- as.data.frame(x, check.names = FALSE)
-  } else {
-    x_is_tibble <- FALSE
   }
 
   # important for tabulator
@@ -468,8 +465,8 @@ format_tt_lazy <- function(
     x <- x[[1]]
   }
 
-  if (!inherits(x, "tinytable") && x_is_tibble) {
-    x <- tibble::as_tibble(x)
+  if (x_is_tibble) {
+    class(x) <- c("tbl_df", "tbl", "data.frame")
   }
 
   return(x)

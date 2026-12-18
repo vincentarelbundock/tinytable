@@ -246,12 +246,17 @@ output:
 library(tinytable)
 options(tinytable_html_mathjax = TRUE)
 
-tbl <- tibble::tribble(
-  ~Mathematics, ~Physics,
-  "function, $f (x)$", "potential energy, $P(x)$",
-  "derivative, $f\\prime (x)$", "force, $F(x) = -P\\prime(x)$",
-  "$\\min_x f(x) \\implies f\\prime (x) = 0$",
-  "equilibrium, $\\min_x P(x) \\implies F (x) = 0$"
+tbl <- data.frame(
+  Mathematics = c(
+    "function, $f (x)$",
+    "derivative, $f\\prime (x)$",
+    "$\\min_x f(x) \\implies f\\prime (x) = 0$"
+  ),
+  Physics = c(
+    "potential energy, $P(x)$",
+    "force, $F(x) = -P\\prime(x)$",
+    "equilibrium, $\\min_x P(x) \\implies F (x) = 0$"
+  )
 )
 
 tt(tbl)
