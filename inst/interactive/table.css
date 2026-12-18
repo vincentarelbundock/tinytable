@@ -1,0 +1,124 @@
+.container.tt-interactive {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
+  --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
+}
+/* Let measured headers size the columns. Shorter text in a wider font
+   can wrap without pushing other columns sideways. */
+.tt-interactive .tt-measured tbody td[data-col] { max-width: 0; overflow-wrap: anywhere; }
+.tt-interactive .tt-frame { position: relative; overflow: auto; }
+.tt-interactive .tt-drop-marker {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  width: 4px;
+  margin-left: -2px;
+  background: #2675e8;
+  box-shadow: 0 0 0 1px Canvas;
+}
+.tt-interactive .tt-drop-marker::before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: inherit;
+  box-shadow: 0 0 0 3px #2675e8;
+}
+@media (forced-colors: active) {
+  .tt-interactive .tt-drop-marker { background: Highlight; forced-color-adjust: none; }
+}
+.tt-interactive .tt-page-scroll { overflow: visible; }
+.tt-interactive .tt-sticky { position: sticky; top: 0; z-index: 2; background: Canvas; color: inherit; }
+.tt-interactive .tt-bar, .tt-interactive .tt-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45em;
+  font-size: .9em;
+}
+.tt-interactive .tt-pager { font-size: 1em; }
+.tt-interactive .tt-bar:not(:empty) { margin-block: .55em; }
+.tt-interactive .tt-bar [role=status] { margin-inline-end: auto; }
+.tt-interactive .tt-control {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: .22em .55em;
+  border: 1px solid var(--tt-ui-border);
+  border-radius: .32em;
+  max-width: 100%;
+}
+.tt-interactive .tt-control:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.tt-interactive button.tt-control, .tt-interactive .tt-sortable { cursor: pointer; }
+.tt-interactive button.tt-control:disabled { cursor: default; opacity: .4; }
+.tt-interactive button.tt-control:hover, .tt-interactive .tt-active,
+.tt-interactive .tt-selected { background-color: var(--tt-ui-fill); }
+.tt-interactive .tt-search { position: relative; width: min(12em, 70%); }
+.tt-interactive .tt-search input { box-sizing: border-box; width: 100%; padding-inline-end: 2em; }
+.tt-interactive .tt-search input::-webkit-search-cancel-button { display: none; }
+.tt-interactive .tt-search input:placeholder-shown + button { display: none; }
+.tt-interactive .tt-search button {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-end: 2px;
+  width: 1.8em;
+  padding: 0;
+  border: 0;
+  line-height: 1;
+}
+.tt-interactive .tt-panel {
+  color-scheme: light dark;
+  background: Canvas;
+  color: CanvasText;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: min(24rem, 90vw);
+  max-height: min(24rem, 75vh);
+  overflow: auto;
+  border: 1px solid var(--tt-ui-border);
+  border-radius: .45rem;
+  padding: .85em;
+  box-shadow: 0 4px 20px #0002;
+}
+.tt-interactive .tt-panel:not(:popover-open), .tt-interactive [hidden] { display: none !important; }
+.tt-interactive .tt-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+.tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
+.tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
+.tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
+.tt-interactive .tt-options { width: min(19em, 70vw); height: 16em; overflow: auto; }
+.tt-interactive .tt-options > div { position: relative; }
+.tt-interactive .tt-options label {
+  position: absolute;
+  margin: 0;
+  height: 2em;
+  white-space: nowrap;
+  min-width: 100%;
+}
+.tt-interactive .tt-bound select { flex: none; }
+.tt-interactive .tt-bound input { flex: auto; }
+.tt-interactive .tt-bound input[type=number] { width: 9em; }
+.tt-interactive .tt-panel input { min-width: 0; }
+.tt-interactive .tt-panel select { margin-inline-start: auto; }
+.tt-interactive th:has(.tt-grip) { position: relative; }
+.tt-interactive th button.tt-control { border: 0; padding: .1em .23em; }
+.tt-interactive th > button.tt-control:first-of-type:not(.tt-grip) { margin-inline-start: .2em; }
+.tt-interactive th .tt-grip {
+  position: absolute;
+  inset: 12% 0 12% auto;
+  width: .5em;
+  border-radius: 0;
+  border-right: 1px solid var(--tt-ui-border) !important;
+  cursor: col-resize;
+  touch-action: none;
+}
+.tt-interactive .tt-check { width: 1em; }
+@media print {
+  .tt-interactive .tt-bar, .tt-interactive .tt-control, .tt-interactive .tt-panel,
+  .tt-interactive .tt-check { display: none !important; }
+  .tt-interactive .tt-frame { max-height: none !important; overflow: visible; }
+  .tt-interactive .tt-sticky { position: static; }
+}

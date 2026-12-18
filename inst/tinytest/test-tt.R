@@ -1,5 +1,16 @@
 source("helpers.R")
 
+# Large plain columns must keep the same formatting and precision as format().
+large <- data.frame(
+  id = 1:600,
+  group = rep(c("  East", "", "Montréal", "West ", NA), 120),
+  score = c(rep(c(NA, NaN, 0, Inf, -Inf, 2.1), 99), pi, 1e-12, 1e12, -1, 4, 5)
+)
+reference <- data.frame(lapply(large, function(v) trimws(format(v))))
+expect_equal(tt(large)@data_body, reference)
+large$day <- as.Date("2025-01-01") + large$id
+expect_equal(tt(large)@data_body$day, trimws(format(large$day)))
+
 # Issue #414
 df1 = df2 = data.frame(a = c(1, 2, 3), b = c(4, 5, 6))
 colnames(df1) = NULL

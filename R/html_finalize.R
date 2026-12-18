@@ -24,18 +24,7 @@ setMethod(
   f = "finalize",
   signature = "tinytable_html",
   definition = function(x, ...) {
-    # class
-    cl <- x@html_class
-    if (!grepl("(^|[[:space:]])tinytable([[:space:]]|$)", cl)) {
-      cl <- paste("tinytable", cl)
-    }
-
-    out <- sub(
-      "$tinytable_HTML_CLASS",
-      cl,
-      x@table_string,
-      fixed = TRUE
-    )
+    out <- x@table_string
 
     # Resolve shortcuts here so a later theme_html() can change portable.
     rule <- x@html_css_rule
@@ -88,6 +77,7 @@ setMethod(
       }
     }
 
+    if (length(x@html_interactive)) out <- interactive_html(x, out)
     if (isTRUE(getOption("knitr.in.progress"))) {
       out <- html_fragment(out)
     } else {
@@ -114,16 +104,15 @@ html_fragment <- function(out) {
   if (!grepl("<!-- preamble start -->", out, fixed = TRUE)) {
     return(out)
   }
-  out <- lines_drop_between(
-    out,
-    regex_start = "<!-- preamble start -->",
-    regex_end = "<!-- preamble end -->",
-    fixed = TRUE
-  )
-  lines_drop_between(
-    out,
-    regex_start = "<!-- postamble start -->",
-    regex_end = "<!-- postamble end -->",
-    fixed = TRUE
+  # Slice at the template markers without splitting every table row twice.
+  first <- regexpr("<!-- preamble end -->\n", out, fixed = TRUE)
+  last <- regexpr("\n *<!-- postamble start -->", out, perl = TRUE)
+  tail <- regexpr("<!-- postamble end -->\n", out, fixed = TRUE)
+  if (first < 1L || last <= first || tail <= last) {
+    stop("Invalid HTML document wrapper.", call. = FALSE)
+  }
+  paste0(
+    substr(out, first + attr(first, "match.length"), last),
+    substr(out, tail + attr(tail, "match.length"), nchar(out))
   )
 }

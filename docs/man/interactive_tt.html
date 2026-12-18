@@ -1,0 +1,3356 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>interactive_tt – tinytable</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../man/save_tt.html" rel="next">
+<link href="../man/plot_tt.html" rel="prev">
+<link href="../favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-eec68b17241c1efd3eae2de50d816e3e.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-80cea8fd26cb860b62981bb181f88914.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../figures/tinytable_logo_notext.png" alt="" class="navbar-logo light-content">
+    <img src="../figures/tinytable_logo_notext.png" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">tinytable</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-tutorial-(html" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Tutorial (HTML)</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-tutorial-(html">    
+        <li>
+    <a class="dropdown-item" href="../vignettes/tinytable.html">
+ <span class="dropdown-text">Tiny Tables</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/format.html">
+ <span class="dropdown-text">Formatting</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/style.html">
+ <span class="dropdown-text">Style</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/group.html">
+ <span class="dropdown-text">Groups and labels</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/plot.html">
+ <span class="dropdown-text">Plots and images</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/theme.html">
+ <span class="dropdown-text">Themes</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/html.html">
+ <span class="dropdown-text">HTML customization</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/word.html">
+ <span class="dropdown-text">Microsoft Word <code>.docx</code></span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/notebooks.html">
+ <span class="dropdown-text">Notebooks</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/interactive.html">
+ <span class="dropdown-text">Interactive tables</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/tabulator.html">
+ <span class="dropdown-text">Tabulator</span></a>
+  </li>
+        <li>
+    <a class="dropdown-item" href="../vignettes/tips.html">
+ <span class="dropdown-text">Tips and Tricks</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/gallery.html">
+ <span class="dropdown-text">Gallery</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link active" href="../vignettes/tinytable_tutorial.pdf" aria-current="page"> 
+<span class="menu-text">Tutorial (LaTeX)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../vignettes/tinytable_tutorial_typst.pdf"> 
+<span class="menu-text">Tutorial (Typst)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../vignettes/tinytable-manual.docx"> 
+<span class="menu-text">Tutorial (Word)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../vignettes/gallery.html"> 
+<span class="menu-text">Gallery</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/vincentarelbundock/tinytable"> <i class="bi bi-github" role="img" aria-label="tinytable GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://twitter.com/vincentab"> <i class="bi bi-twitter" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../man/tt.html">Functions</a></li><li class="breadcrumb-item"><a href="../man/interactive_tt.html"><code>interactive_tt</code></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">Tutorial (HTML)</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/tinytable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tiny tables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/format.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Format</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/style.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Style</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/group.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Groups and labels</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/plot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Plots and images</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/theme.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Themes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/html.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">HTML</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/word.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Microsoft Word</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/notebooks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Notebooks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/interactive.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interactive tables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/tabulator.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tabulator</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="../vignettes/tips.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tips and tricks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/alternatives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Alternatives</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/gallery.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gallery</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/tinytable_tutorial.pdf" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tutorial (LaTeX)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/tinytable_tutorial_typst.pdf" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tutorial (Typst)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/tinytable-manual.docx" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tutorial (Word)</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../vignettes/gallery.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gallery</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Functions</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/tt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>tt</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/format_tt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>format_tt</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/style_tt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>style_tt</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/group_tt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>group_tt</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/plot_tt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>plot_tt</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/interactive_tt.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><code>interactive_tt</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/save_tt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>save_tt</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Theme formats</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_docx.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_docx</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_html.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_html</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_latex.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_latex</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_typst.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_typst</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_markdown.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_markdown</code></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Theme styles</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_tinytable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_tinytable</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_grid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_grid</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_revealjs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_revealjs</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_rotate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_rotate</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_striped.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_striped</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_empty.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_empty</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/theme_tt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>theme_tt</code> (deprecated)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Helpers</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/print.tinytable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>print</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../man/rbind2-tinytable-tinytable-method.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><code>rbind2</code></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../NEWS.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">News</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../LICENSE.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">License</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../CITATION.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Citation</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#make-an-html-table-interactive" id="toc-make-an-html-table-interactive" class="nav-link active" data-scroll-target="#make-an-html-table-interactive">Make an HTML table interactive</a>
+  <ul class="collapse">
+  <li><a href="#description" id="toc-description" class="nav-link" data-scroll-target="#description">Description</a></li>
+  <li><a href="#usage" id="toc-usage" class="nav-link" data-scroll-target="#usage">Usage</a></li>
+  <li><a href="#arguments" id="toc-arguments" class="nav-link" data-scroll-target="#arguments">Arguments</a></li>
+  <li><a href="#details" id="toc-details" class="nav-link" data-scroll-target="#details">Details</a></li>
+  <li><a href="#value" id="toc-value" class="nav-link" data-scroll-target="#value">Value</a></li>
+  <li><a href="#examples" id="toc-examples" class="nav-link" data-scroll-target="#examples">Examples</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../man/tt.html">Functions</a></li><li class="breadcrumb-item"><a href="../man/interactive_tt.html"><code>interactive_tt</code></a></li></ol></nav></header>
+
+
+
+
+<section id="make-an-html-table-interactive" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="make-an-html-table-interactive">Make an HTML table interactive</h2>
+<section id="description" class="level3">
+<h3 class="anchored" data-anchor-id="description">Description</h3>
+<p>Enhance a standard tinytable or Bootstrap table in the browser. Other output formats ignore this call. No additional JavaScript library is required. Use <code>theme_html(portable = TRUE)</code> for a standalone offline table.</p>
+</section>
+<section id="usage" class="level3">
+<h3 class="anchored" data-anchor-id="usage">Usage</h3>
+<pre><code class="language-R">interactive_tt(
+  x,
+  sort = TRUE,
+  search = TRUE,
+  filter = FALSE,
+  pagination = FALSE,
+  export = FALSE,
+  reset = TRUE,
+  resize = FALSE,
+  reorder = FALSE,
+  hide = FALSE,
+  select = FALSE,
+  sticky = FALSE,
+  height = NULL,
+  persist = FALSE,
+  raw = FALSE,
+  lazy = TRUE
+)
+</code></pre>
+</section>
+<section id="arguments" class="level3">
+<h3 class="anchored" data-anchor-id="arguments">Arguments</h3>
+<table role="presentation">
+<tbody><tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="x">x</code>
+</td>
+<td>
+A table created by <code>tt()</code>.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="sort">sort</code>
+</td>
+<td>
+Enable sorting. Click a header to cycle through ascending, descending and original order. Shift-click to sort by additional columns.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="search">search</code>
+</td>
+<td>
+Enable case-insensitive global search of displayed text.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="filter">filter</code>
+</td>
+<td>
+Enable column filters, or a named list mapping column labels to <code>“text”</code>, <code>“select”</code>, <code>“range”</code>, <code>“date”</code>, <code>“datetime”</code>, or <code>“boolean”</code>. Automatic filters use text if a formatted value cannot be interpreted safely.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="pagination">pagination</code>
+</td>
+<td>
+<code>FALSE</code>, <code>TRUE</code> for automatic page sizes, or positive integers. The first size is the default. Multiple sizes enable a menu.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="export">export</code>
+</td>
+<td>
+<code>FALSE</code>, <code>TRUE</code>, or a vector containing <code>“csv”</code> and/or <code>“clipboard”</code>. Export visible columns of matching rows across all pages, restricted to selected rows if any are selected. Values are displayed text.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="reset">reset</code>
+</td>
+<td>
+Show a button to restore the original view.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="resize">resize</code>
+</td>
+<td>
+Allow readers to resize columns.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="reorder">reorder</code>
+</td>
+<td>
+Allow moving columns within their header groups.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="hide">hide</code>
+</td>
+<td>
+Allow readers to toggle column visibility.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="select">select</code>
+</td>
+<td>
+<code>FALSE</code>, <code>“single”</code>, or <code>“multiple”</code> (also <code>TRUE</code>). Selection emits a bubbling <code>tinytable:selection</code> event with 1-based data row numbers in <code>detail.rows</code>.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="sticky">sticky</code>
+</td>
+<td>
+Keep the header visible when scrolling.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="height">height</code>
+</td>
+<td>
+Optional maximum table height. A number is in em units. CSS lengths such as <code>“240px”</code> or <code>“60vh”</code> are also accepted.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="persist">persist</code>
+</td>
+<td>
+Remember the view in browser local storage. Use a unique string for a stable identifier or <code>TRUE</code> for a page-specific table index. Search terms and filters are saved. Selected rows are never saved.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="raw">raw</code>
+</td>
+<td>
+Include original values in HTML for search and exact filters. Anyone with access to the HTML can read these values. Even with <code>FALSE</code>, sorting reveals relative order and ties, filters identify missing values, and automatic spans identify equal values. Hidden rows and columns are still part of the document.
+</td>
+</tr>
+<tr>
+<td style="white-space: collapse; font-family: monospace; vertical-align: top">
+<code id="lazy">lazy</code>
+</td>
+<td>
+Build only the visible page of large plain-text tables. Set to <code>FALSE</code> to keep a visible static table if inline scripts are blocked.
+</td>
+</tr>
+</tbody></table>
+</section>
+<section id="details" class="level3">
+<h3 class="anchored" data-anchor-id="details">Details</h3>
+<p><code>sort</code>, <code>search</code>, <code>filter</code>, <code>resize</code>, <code>reorder</code>, <code>hide</code>, and <code>raw</code> accept logical flags or column selectors as in <code>style_tt()</code> (positions, a regular expression, or a vector of labels). Sorts are stable within row groups, with missing values last. Filtering precedes pagination. Automatic row spans are recomputed on each page. Manual body spans are unsupported. Date-time filters use UTC for raw values. Use explicit <code>raw</code> selectors for comparisons involving rounded or custom-formatted numbers and dates.</p>
+</section>
+<section id="value" class="level3">
+<h3 class="anchored" data-anchor-id="value">Value</h3>
+<p>A modified tinytable object.</p>
+</section>
+<section id="examples" class="level3">
+<h3 class="anchored" data-anchor-id="examples">Examples</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"tinytable"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(iris) <span class="sc">|&gt;</span> <span class="fu">interactive_tt</span>(<span class="at">filter =</span> <span class="cn">TRUE</span>, <span class="at">pagination =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">25</span>, <span class="dv">50</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
+    <script>
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_kgoj580ehos9jcuciyul");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
+    <style>
+    #tinytable_kgoj580ehos9jcuciyul td.tinytable_css_1, #tinytable_kgoj580ehos9jcuciyul th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    </style>
+    <div class="container">
+      <noscript>
+      <table class="tinytable" id="tinytable_kgoj580ehos9jcuciyul" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_1">Sepal.Length</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_1">Sepal.Width</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_1">Petal.Length</th>
+                <th scope="col" data-row="0" data-col="4" class="tinytable_css_1">Petal.Width</th>
+                <th scope="col" data-row="0" data-col="5" class="tinytable_css_1">Species</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+<tr><td>5.1</td><td>3.5</td><td>1.4</td><td>0.2</td><td>setosa</td></tr><tr><td>4.9</td><td>3.0</td><td>1.4</td><td>0.2</td><td>setosa</td></tr><tr><td>4.7</td><td>3.2</td><td>1.3</td><td>0.2</td><td>setosa</td></tr><tr><td>4.6</td><td>3.1</td><td>1.5</td><td>0.2</td><td>setosa</td></tr><tr><td>5.0</td><td>3.6</td><td>1.4</td><td>0.2</td><td>setosa</td></tr><tr><td>5.4</td><td>3.9</td><td>1.7</td><td>0.4</td><td>setosa</td></tr><tr><td>4.6</td><td>3.4</td><td>1.4</td><td>0.3</td><td>setosa</td></tr><tr><td>5.0</td><td>3.4</td><td>1.5</td><td>0.2</td><td>setosa</td></tr><tr><td>4.4</td><td>2.9</td><td>1.4</td><td>0.2</td><td>setosa</td></tr><tr><td>4.9</td><td>3.1</td><td>1.5</td><td>0.1</td><td>setosa</td></tr><tr><td>5.4</td><td>3.7</td><td>1.5</td><td>0.2</td><td>setosa</td></tr><tr><td>4.8</td><td>3.4</td><td>1.6</td><td>0.2</td><td>setosa</td></tr><tr><td>4.8</td><td>3.0</td><td>1.4</td><td>0.1</td><td>setosa</td></tr><tr><td>4.3</td><td>3.0</td><td>1.1</td><td>0.1</td><td>setosa</td></tr><tr><td>5.8</td><td>4.0</td><td>1.2</td><td>0.2</td><td>setosa</td></tr><tr><td>5.7</td><td>4.4</td><td>1.5</td><td>0.4</td><td>setosa</td></tr><tr><td>5.4</td><td>3.9</td><td>1.3</td><td>0.4</td><td>setosa</td></tr><tr><td>5.1</td><td>3.5</td><td>1.4</td><td>0.3</td><td>setosa</td></tr><tr><td>5.7</td><td>3.8</td><td>1.7</td><td>0.3</td><td>setosa</td></tr><tr><td>5.1</td><td>3.8</td><td>1.5</td><td>0.3</td><td>setosa</td></tr><tr><td>5.4</td><td>3.4</td><td>1.7</td><td>0.2</td><td>setosa</td></tr><tr><td>5.1</td><td>3.7</td><td>1.5</td><td>0.4</td><td>setosa</td></tr><tr><td>4.6</td><td>3.6</td><td>1.0</td><td>0.2</td><td>setosa</td></tr><tr><td>5.1</td><td>3.3</td><td>1.7</td><td>0.5</td><td>setosa</td></tr><tr><td>4.8</td><td>3.4</td><td>1.9</td><td>0.2</td><td>setosa</td></tr><tr><td>5.0</td><td>3.0</td><td>1.6</td><td>0.2</td><td>setosa</td></tr><tr><td>5.0</td><td>3.4</td><td>1.6</td><td>0.4</td><td>setosa</td></tr><tr><td>5.2</td><td>3.5</td><td>1.5</td><td>0.2</td><td>setosa</td></tr><tr><td>5.2</td><td>3.4</td><td>1.4</td><td>0.2</td><td>setosa</td></tr><tr><td>4.7</td><td>3.2</td><td>1.6</td><td>0.2</td><td>setosa</td></tr><tr><td>4.8</td><td>3.1</td><td>1.6</td><td>0.2</td><td>setosa</td></tr><tr><td>5.4</td><td>3.4</td><td>1.5</td><td>0.4</td><td>setosa</td></tr><tr><td>5.2</td><td>4.1</td><td>1.5</td><td>0.1</td><td>setosa</td></tr><tr><td>5.5</td><td>4.2</td><td>1.4</td><td>0.2</td><td>setosa</td></tr><tr><td>4.9</td><td>3.1</td><td>1.5</td><td>0.2</td><td>setosa</td></tr><tr><td>5.0</td><td>3.2</td><td>1.2</td><td>0.2</td><td>setosa</td></tr><tr><td>5.5</td><td>3.5</td><td>1.3</td><td>0.2</td><td>setosa</td></tr><tr><td>4.9</td><td>3.6</td><td>1.4</td><td>0.1</td><td>setosa</td></tr><tr><td>4.4</td><td>3.0</td><td>1.3</td><td>0.2</td><td>setosa</td></tr><tr><td>5.1</td><td>3.4</td><td>1.5</td><td>0.2</td><td>setosa</td></tr><tr><td>5.0</td><td>3.5</td><td>1.3</td><td>0.3</td><td>setosa</td></tr><tr><td>4.5</td><td>2.3</td><td>1.3</td><td>0.3</td><td>setosa</td></tr><tr><td>4.4</td><td>3.2</td><td>1.3</td><td>0.2</td><td>setosa</td></tr><tr><td>5.0</td><td>3.5</td><td>1.6</td><td>0.6</td><td>setosa</td></tr><tr><td>5.1</td><td>3.8</td><td>1.9</td><td>0.4</td><td>setosa</td></tr><tr><td>4.8</td><td>3.0</td><td>1.4</td><td>0.3</td><td>setosa</td></tr><tr><td>5.1</td><td>3.8</td><td>1.6</td><td>0.2</td><td>setosa</td></tr><tr><td>4.6</td><td>3.2</td><td>1.4</td><td>0.2</td><td>setosa</td></tr><tr><td>5.3</td><td>3.7</td><td>1.5</td><td>0.2</td><td>setosa</td></tr><tr><td>5.0</td><td>3.3</td><td>1.4</td><td>0.2</td><td>setosa</td></tr><tr><td>7.0</td><td>3.2</td><td>4.7</td><td>1.4</td><td>versicolor</td></tr><tr><td>6.4</td><td>3.2</td><td>4.5</td><td>1.5</td><td>versicolor</td></tr><tr><td>6.9</td><td>3.1</td><td>4.9</td><td>1.5</td><td>versicolor</td></tr><tr><td>5.5</td><td>2.3</td><td>4.0</td><td>1.3</td><td>versicolor</td></tr><tr><td>6.5</td><td>2.8</td><td>4.6</td><td>1.5</td><td>versicolor</td></tr><tr><td>5.7</td><td>2.8</td><td>4.5</td><td>1.3</td><td>versicolor</td></tr><tr><td>6.3</td><td>3.3</td><td>4.7</td><td>1.6</td><td>versicolor</td></tr><tr><td>4.9</td><td>2.4</td><td>3.3</td><td>1.0</td><td>versicolor</td></tr><tr><td>6.6</td><td>2.9</td><td>4.6</td><td>1.3</td><td>versicolor</td></tr><tr><td>5.2</td><td>2.7</td><td>3.9</td><td>1.4</td><td>versicolor</td></tr><tr><td>5.0</td><td>2.0</td><td>3.5</td><td>1.0</td><td>versicolor</td></tr><tr><td>5.9</td><td>3.0</td><td>4.2</td><td>1.5</td><td>versicolor</td></tr><tr><td>6.0</td><td>2.2</td><td>4.0</td><td>1.0</td><td>versicolor</td></tr><tr><td>6.1</td><td>2.9</td><td>4.7</td><td>1.4</td><td>versicolor</td></tr><tr><td>5.6</td><td>2.9</td><td>3.6</td><td>1.3</td><td>versicolor</td></tr><tr><td>6.7</td><td>3.1</td><td>4.4</td><td>1.4</td><td>versicolor</td></tr><tr><td>5.6</td><td>3.0</td><td>4.5</td><td>1.5</td><td>versicolor</td></tr><tr><td>5.8</td><td>2.7</td><td>4.1</td><td>1.0</td><td>versicolor</td></tr><tr><td>6.2</td><td>2.2</td><td>4.5</td><td>1.5</td><td>versicolor</td></tr><tr><td>5.6</td><td>2.5</td><td>3.9</td><td>1.1</td><td>versicolor</td></tr><tr><td>5.9</td><td>3.2</td><td>4.8</td><td>1.8</td><td>versicolor</td></tr><tr><td>6.1</td><td>2.8</td><td>4.0</td><td>1.3</td><td>versicolor</td></tr><tr><td>6.3</td><td>2.5</td><td>4.9</td><td>1.5</td><td>versicolor</td></tr><tr><td>6.1</td><td>2.8</td><td>4.7</td><td>1.2</td><td>versicolor</td></tr><tr><td>6.4</td><td>2.9</td><td>4.3</td><td>1.3</td><td>versicolor</td></tr><tr><td>6.6</td><td>3.0</td><td>4.4</td><td>1.4</td><td>versicolor</td></tr><tr><td>6.8</td><td>2.8</td><td>4.8</td><td>1.4</td><td>versicolor</td></tr><tr><td>6.7</td><td>3.0</td><td>5.0</td><td>1.7</td><td>versicolor</td></tr><tr><td>6.0</td><td>2.9</td><td>4.5</td><td>1.5</td><td>versicolor</td></tr><tr><td>5.7</td><td>2.6</td><td>3.5</td><td>1.0</td><td>versicolor</td></tr><tr><td>5.5</td><td>2.4</td><td>3.8</td><td>1.1</td><td>versicolor</td></tr><tr><td>5.5</td><td>2.4</td><td>3.7</td><td>1.0</td><td>versicolor</td></tr><tr><td>5.8</td><td>2.7</td><td>3.9</td><td>1.2</td><td>versicolor</td></tr><tr><td>6.0</td><td>2.7</td><td>5.1</td><td>1.6</td><td>versicolor</td></tr><tr><td>5.4</td><td>3.0</td><td>4.5</td><td>1.5</td><td>versicolor</td></tr><tr><td>6.0</td><td>3.4</td><td>4.5</td><td>1.6</td><td>versicolor</td></tr><tr><td>6.7</td><td>3.1</td><td>4.7</td><td>1.5</td><td>versicolor</td></tr><tr><td>6.3</td><td>2.3</td><td>4.4</td><td>1.3</td><td>versicolor</td></tr><tr><td>5.6</td><td>3.0</td><td>4.1</td><td>1.3</td><td>versicolor</td></tr><tr><td>5.5</td><td>2.5</td><td>4.0</td><td>1.3</td><td>versicolor</td></tr><tr><td>5.5</td><td>2.6</td><td>4.4</td><td>1.2</td><td>versicolor</td></tr><tr><td>6.1</td><td>3.0</td><td>4.6</td><td>1.4</td><td>versicolor</td></tr><tr><td>5.8</td><td>2.6</td><td>4.0</td><td>1.2</td><td>versicolor</td></tr><tr><td>5.0</td><td>2.3</td><td>3.3</td><td>1.0</td><td>versicolor</td></tr><tr><td>5.6</td><td>2.7</td><td>4.2</td><td>1.3</td><td>versicolor</td></tr><tr><td>5.7</td><td>3.0</td><td>4.2</td><td>1.2</td><td>versicolor</td></tr><tr><td>5.7</td><td>2.9</td><td>4.2</td><td>1.3</td><td>versicolor</td></tr><tr><td>6.2</td><td>2.9</td><td>4.3</td><td>1.3</td><td>versicolor</td></tr><tr><td>5.1</td><td>2.5</td><td>3.0</td><td>1.1</td><td>versicolor</td></tr><tr><td>5.7</td><td>2.8</td><td>4.1</td><td>1.3</td><td>versicolor</td></tr><tr><td>6.3</td><td>3.3</td><td>6.0</td><td>2.5</td><td>virginica</td></tr><tr><td>5.8</td><td>2.7</td><td>5.1</td><td>1.9</td><td>virginica</td></tr><tr><td>7.1</td><td>3.0</td><td>5.9</td><td>2.1</td><td>virginica</td></tr><tr><td>6.3</td><td>2.9</td><td>5.6</td><td>1.8</td><td>virginica</td></tr><tr><td>6.5</td><td>3.0</td><td>5.8</td><td>2.2</td><td>virginica</td></tr><tr><td>7.6</td><td>3.0</td><td>6.6</td><td>2.1</td><td>virginica</td></tr><tr><td>4.9</td><td>2.5</td><td>4.5</td><td>1.7</td><td>virginica</td></tr><tr><td>7.3</td><td>2.9</td><td>6.3</td><td>1.8</td><td>virginica</td></tr><tr><td>6.7</td><td>2.5</td><td>5.8</td><td>1.8</td><td>virginica</td></tr><tr><td>7.2</td><td>3.6</td><td>6.1</td><td>2.5</td><td>virginica</td></tr><tr><td>6.5</td><td>3.2</td><td>5.1</td><td>2.0</td><td>virginica</td></tr><tr><td>6.4</td><td>2.7</td><td>5.3</td><td>1.9</td><td>virginica</td></tr><tr><td>6.8</td><td>3.0</td><td>5.5</td><td>2.1</td><td>virginica</td></tr><tr><td>5.7</td><td>2.5</td><td>5.0</td><td>2.0</td><td>virginica</td></tr><tr><td>5.8</td><td>2.8</td><td>5.1</td><td>2.4</td><td>virginica</td></tr><tr><td>6.4</td><td>3.2</td><td>5.3</td><td>2.3</td><td>virginica</td></tr><tr><td>6.5</td><td>3.0</td><td>5.5</td><td>1.8</td><td>virginica</td></tr><tr><td>7.7</td><td>3.8</td><td>6.7</td><td>2.2</td><td>virginica</td></tr><tr><td>7.7</td><td>2.6</td><td>6.9</td><td>2.3</td><td>virginica</td></tr><tr><td>6.0</td><td>2.2</td><td>5.0</td><td>1.5</td><td>virginica</td></tr><tr><td>6.9</td><td>3.2</td><td>5.7</td><td>2.3</td><td>virginica</td></tr><tr><td>5.6</td><td>2.8</td><td>4.9</td><td>2.0</td><td>virginica</td></tr><tr><td>7.7</td><td>2.8</td><td>6.7</td><td>2.0</td><td>virginica</td></tr><tr><td>6.3</td><td>2.7</td><td>4.9</td><td>1.8</td><td>virginica</td></tr><tr><td>6.7</td><td>3.3</td><td>5.7</td><td>2.1</td><td>virginica</td></tr><tr><td>7.2</td><td>3.2</td><td>6.0</td><td>1.8</td><td>virginica</td></tr><tr><td>6.2</td><td>2.8</td><td>4.8</td><td>1.8</td><td>virginica</td></tr><tr><td>6.1</td><td>3.0</td><td>4.9</td><td>1.8</td><td>virginica</td></tr><tr><td>6.4</td><td>2.8</td><td>5.6</td><td>2.1</td><td>virginica</td></tr><tr><td>7.2</td><td>3.0</td><td>5.8</td><td>1.6</td><td>virginica</td></tr><tr><td>7.4</td><td>2.8</td><td>6.1</td><td>1.9</td><td>virginica</td></tr><tr><td>7.9</td><td>3.8</td><td>6.4</td><td>2.0</td><td>virginica</td></tr><tr><td>6.4</td><td>2.8</td><td>5.6</td><td>2.2</td><td>virginica</td></tr><tr><td>6.3</td><td>2.8</td><td>5.1</td><td>1.5</td><td>virginica</td></tr><tr><td>6.1</td><td>2.6</td><td>5.6</td><td>1.4</td><td>virginica</td></tr><tr><td>7.7</td><td>3.0</td><td>6.1</td><td>2.3</td><td>virginica</td></tr><tr><td>6.3</td><td>3.4</td><td>5.6</td><td>2.4</td><td>virginica</td></tr><tr><td>6.4</td><td>3.1</td><td>5.5</td><td>1.8</td><td>virginica</td></tr><tr><td>6.0</td><td>3.0</td><td>4.8</td><td>1.8</td><td>virginica</td></tr><tr><td>6.9</td><td>3.1</td><td>5.4</td><td>2.1</td><td>virginica</td></tr><tr><td>6.7</td><td>3.1</td><td>5.6</td><td>2.4</td><td>virginica</td></tr><tr><td>6.9</td><td>3.1</td><td>5.1</td><td>2.3</td><td>virginica</td></tr><tr><td>5.8</td><td>2.7</td><td>5.1</td><td>1.9</td><td>virginica</td></tr><tr><td>6.8</td><td>3.2</td><td>5.9</td><td>2.3</td><td>virginica</td></tr><tr><td>6.7</td><td>3.3</td><td>5.7</td><td>2.5</td><td>virginica</td></tr><tr><td>6.7</td><td>3.0</td><td>5.2</td><td>2.3</td><td>virginica</td></tr><tr><td>6.3</td><td>2.5</td><td>5.0</td><td>1.9</td><td>virginica</td></tr><tr><td>6.5</td><td>3.0</td><td>5.2</td><td>2.0</td><td>virginica</td></tr><tr><td>6.2</td><td>3.4</td><td>5.4</td><td>2.3</td><td>virginica</td></tr><tr><td>5.9</td><td>3.0</td><td>5.1</td><td>1.8</td><td>virginica</td></tr>
+        </tbody>
+      </table>
+      </noscript>
+      <template id="lazy_tinytable_kgoj580ehos9jcuciyul">
+      <table class="tinytable" id="tinytable_kgoj580ehos9jcuciyul" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_1">Sepal.Length</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_1">Sepal.Width</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_1">Petal.Length</th>
+                <th scope="col" data-row="0" data-col="4" class="tinytable_css_1">Petal.Width</th>
+                <th scope="col" data-row="0" data-col="5" class="tinytable_css_1">Species</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+        </tbody>
+      </table>
+      </template>
+    </div>
+    <style>
+#tinytable_kgoj580ehos9jcuciyul > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+.container.tt-interactive {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
+  --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
+}
+/* Let measured headers size the columns. Shorter text in a wider font
+   can wrap without pushing other columns sideways. */
+.tt-interactive .tt-measured tbody td[data-col] { max-width: 0; overflow-wrap: anywhere; }
+.tt-interactive .tt-frame { position: relative; overflow: auto; }
+.tt-interactive .tt-drop-marker {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  width: 4px;
+  margin-left: -2px;
+  background: #2675e8;
+  box-shadow: 0 0 0 1px Canvas;
+}
+.tt-interactive .tt-drop-marker::before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: inherit;
+  box-shadow: 0 0 0 3px #2675e8;
+}
+@media (forced-colors: active) {
+  .tt-interactive .tt-drop-marker { background: Highlight; forced-color-adjust: none; }
+}
+.tt-interactive .tt-page-scroll { overflow: visible; }
+.tt-interactive .tt-sticky { position: sticky; top: 0; z-index: 2; background: Canvas; color: inherit; }
+.tt-interactive .tt-bar, .tt-interactive .tt-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45em;
+  font-size: .9em;
+}
+.tt-interactive .tt-pager { font-size: 1em; }
+.tt-interactive .tt-bar:not(:empty) { margin-block: .55em; }
+.tt-interactive .tt-bar [role=status] { margin-inline-end: auto; }
+.tt-interactive .tt-control {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: .22em .55em;
+  border: 1px solid var(--tt-ui-border);
+  border-radius: .32em;
+  max-width: 100%;
+}
+.tt-interactive .tt-control:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.tt-interactive button.tt-control, .tt-interactive .tt-sortable { cursor: pointer; }
+.tt-interactive button.tt-control:disabled { cursor: default; opacity: .4; }
+.tt-interactive button.tt-control:hover, .tt-interactive .tt-active,
+.tt-interactive .tt-selected { background-color: var(--tt-ui-fill); }
+.tt-interactive .tt-search { position: relative; width: min(12em, 70%); }
+.tt-interactive .tt-search input { box-sizing: border-box; width: 100%; padding-inline-end: 2em; }
+.tt-interactive .tt-search input::-webkit-search-cancel-button { display: none; }
+.tt-interactive .tt-search input:placeholder-shown + button { display: none; }
+.tt-interactive .tt-search button {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-end: 2px;
+  width: 1.8em;
+  padding: 0;
+  border: 0;
+  line-height: 1;
+}
+.tt-interactive .tt-panel {
+  color-scheme: light dark;
+  background: Canvas;
+  color: CanvasText;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: min(24rem, 90vw);
+  max-height: min(24rem, 75vh);
+  overflow: auto;
+  border: 1px solid var(--tt-ui-border);
+  border-radius: .45rem;
+  padding: .85em;
+  box-shadow: 0 4px 20px #0002;
+}
+.tt-interactive .tt-panel:not(:popover-open), .tt-interactive [hidden] { display: none !important; }
+.tt-interactive .tt-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+.tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
+.tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
+.tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
+.tt-interactive .tt-options { width: min(19em, 70vw); height: 16em; overflow: auto; }
+.tt-interactive .tt-options > div { position: relative; }
+.tt-interactive .tt-options label {
+  position: absolute;
+  margin: 0;
+  height: 2em;
+  white-space: nowrap;
+  min-width: 100%;
+}
+.tt-interactive .tt-bound select { flex: none; }
+.tt-interactive .tt-bound input { flex: auto; }
+.tt-interactive .tt-bound input[type=number] { width: 9em; }
+.tt-interactive .tt-panel input { min-width: 0; }
+.tt-interactive .tt-panel select { margin-inline-start: auto; }
+.tt-interactive th:has(.tt-grip) { position: relative; }
+.tt-interactive th button.tt-control { border: 0; padding: .1em .23em; }
+.tt-interactive th > button.tt-control:first-of-type:not(.tt-grip) { margin-inline-start: .2em; }
+.tt-interactive th .tt-grip {
+  position: absolute;
+  inset: 12% 0 12% auto;
+  width: .5em;
+  border-radius: 0;
+  border-right: 1px solid var(--tt-ui-border) !important;
+  cursor: col-resize;
+  touch-action: none;
+}
+.tt-interactive .tt-check { width: 1em; }
+@media print {
+  .tt-interactive .tt-bar, .tt-interactive .tt-control, .tt-interactive .tt-panel,
+  .tt-interactive .tt-check { display: none !important; }
+  .tt-interactive .tt-frame { max-height: none !important; overflow: visible; }
+  .tt-interactive .tt-sticky { position: static; }
+}
+</style>
+<script>
+// Enhance the existing table. Rows and cells retain their event handlers,
+// formatting and original coordinates throughout the lifetime of the view.
+(function (table, options) {
+  "use strict";
+  if (!table || table.dataset.interactive) return;
+  const cols = options.columns;
+  const lazy = table.tagName === "TEMPLATE";
+  if (lazy) {
+    // With scripting enabled, noscript contains the fallback as plain text.
+    // html_build.R emits only <tr>, <td> and generated classes in this body.
+    const source = table.previousElementSibling.textContent;
+    const data = source.slice(source.lastIndexOf("<tbody>"));
+    for (const col of cols) col.display = [];
+    // Quarto may re-encode plain text (for example > becomes &gt;) inside
+    // noscript. Decode only text captured between tags, never markup.
+    const decoder = document.createElement("textarea");
+    let index = 0;
+    for (const [, cls, value] of data.matchAll(/<td(?: class="([^"]*)")?>([^<]*)/g)) {
+      const col = cols[index++ % cols.length];
+      if (cls) (col.classes ??= [])[col.display.length] = cls;
+      if (value.includes("&")) {
+        decoder.innerHTML = value;
+        col.display.push(decoder.textContent);
+      } else col.display.push(value);
+    }
+    for (const col of cols) {
+      if (!col.labelRanks) continue;
+      const ranks = new Map();
+      col.ranks = col.display.map(value => {
+        if (!ranks.has(value)) ranks.set(value, col.labelRanks[ranks.size]);
+        return ranks.get(value);
+      });
+    }
+    const shell = table.content.querySelector("table");
+    table.replaceWith(shell);
+    table = shell;
+    table.dataset.lazy = "true";
+  }
+  const indices = cols.map((_, j) => j);
+  const headings = Array.from(table.tHead.rows);
+  const header = headings.pop();
+  const headers = Array.from(header.cells);
+  const body = table.tBodies[0];
+  const groups = new Set(options.groups);
+  const rows = [];
+  let group = null;
+  let pending = [];
+  const groupRows = new Map();
+  const text = cell => cell.textContent.trim();
+  const labels = headers.map((h, j) => text(h) || "Column " + (j + 1));
+  for (const [i, tr] of Array.from(body.rows).entries()) {
+    if (groups.has(i + 1)) {
+      pending.push(tr);
+      groupRows.set(tr, Array.from(tr.cells));
+      continue;
+    }
+    if (pending.length) {
+      group = pending;
+      pending = [];
+    }
+    const cells = Array.from(tr.cells);
+    rows.push({tr, cells, group, id: rows.length, text: cells.map(text)});
+  }
+  if (lazy) {
+    for (let id = 0; id < cols[0].display.length; id++) {
+      rows.push({id, text: cols.map(c => String(c.display[id] ?? "NA").trim())});
+    }
+  }
+  const spanners = headings.flatMap(tr => Array.from(tr.cells, cell => {
+    const start = Number(cell.dataset.col) - 1;
+    return {cell, members: indices.slice(start, start + cell.colSpan)};
+  }));
+  const root = table.parentElement;
+  root.classList.add("tt-interactive");
+  table.dataset.interactive = "true";
+
+  function el(tag, parent, content, cls) {
+    const node = document.createElement(tag);
+    if (content != null) node.textContent = content;
+    if (cls) node.className = cls;
+    if (parent) parent.append(node);
+    return node;
+  }
+  function button(parent, label, action, hint = label) {
+    const b = el("button", parent, label, "tt-control");
+    b.type = "button";
+    b.title = hint;
+    b.setAttribute("aria-label", hint);
+    b.addEventListener("click", action);
+    return b;
+  }
+  function input(parent, type, label, action) {
+    const field = el("input", parent, null, "tt-control");
+    field.type = type;
+    field.setAttribute("aria-label", label);
+    field.addEventListener("input", action);
+    return field;
+  }
+  const toolbar = el("div", root, null, "tt-bar");
+  const tags = el("div", root, null, "tt-bar");
+  const frame = el("div", root, null, "tt-frame");
+  frame.append(table);
+  if (options.height) frame.style.maxHeight = options.height;
+  if (options.sticky) {
+    table.tHead.classList.add("tt-sticky");
+    function matchSurface() {
+      for (let node = table; node; node = node.parentElement) {
+        const bg = getComputedStyle(node).backgroundColor;
+        if (bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
+          table.tHead.style.backgroundColor = bg;
+          return;
+        }
+      }
+      table.tHead.style.removeProperty("background-color");
+    }
+    matchSurface();
+    const observer = new MutationObserver(matchSurface);
+    for (let node = table; node; node = node.parentElement) {
+      observer.observe(node, {attributes: true, attributeFilter: ["class", "style", "data-bs-theme"]});
+    }
+    if (!options.height) frame.classList.add("tt-page-scroll");
+  }
+  const footer = el("div", root, null, "tt-bar");
+  const status = el("span", footer);
+  status.setAttribute("role", "status");
+  const pager = el("div", footer, null, "tt-pager");
+  const selected = new Set();
+  const searchCols = indices.filter(j => cols[j].search);
+  const spanCols = indices.filter(j => cols[j].span);
+  const filterFields = [];
+  const toggles = [];
+  let pageRows = [];
+  const sortButtons = [];
+  let matching = [];
+  let printing = false;
+  let page = 0;
+  // Keep intrinsic column widths stable when a page contains shorter values.
+  let initialWidths = [];
+  let search, selectAll, clearSelection;
+
+  function canMove(from, to) {
+    if (!cols[from]?.reorder || !cols[to]?.reorder) return false;
+    return spanners.every(s => s.members.includes(from) === s.members.includes(to));
+  }
+  function defaults() {
+    return {order: indices.slice(), hidden: [], widths: {}, sort: [], filters: {},
+      search: "", size: options.sizes[0] || 0};
+  }
+  // Storage is optional, including on file: URLs and in private browsing.
+  const scope = options.persist === true ?
+    document.querySelectorAll("table[data-interactive]").length : options.persist;
+  const key = "tinytable:" + location.pathname + ":" + scope;
+  const schema = JSON.stringify([1, labels, options.sizes, cols.map(c =>
+    [c.type, c.sort, c.filter, c.resize, c.reorder, c.hide, c.search, !!c.raw])]);
+  function restore() {
+    if (options.persist) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved?.schema === schema) {
+          const s = saved.state;
+          const record = obj => obj && typeof obj === "object" && !Array.isArray(obj);
+          if (record(s.filters) && record(s.widths) &&
+              Object.entries(s.filters).every(([j, f]) => cols[j]?.filter && record(f)) &&
+              Object.entries(s.widths).every(([j, w]) => cols[j]?.resize && Number.isFinite(w) && w > 0) &&
+              Array.isArray(s.order) && s.order.length === cols.length && indices.every(j => s.order.includes(j) &&
+              (s.order[j] === j || canMove(j, s.order[j]))) &&
+              s.hidden.every(j => cols[j].hide) && s.hidden.length < cols.length &&
+              s.sort.every(k => cols[k.j].sort && [1, -1].includes(k.dir)) && typeof s.search === "string" &&
+              (options.sizes.length ? options.sizes.includes(s.size) : s.size === 0)) return s;
+        }
+      } catch (_) { /* Ignore unavailable or obsolete preferences. */ }
+    }
+    return defaults();
+  }
+  let state = restore();
+  function save() {
+    if (!options.persist) return;
+    try { localStorage.setItem(key, JSON.stringify({schema, state})); } catch (_) {}
+  }
+
+  // Popovers stay outside the scrolling area and are dismissed by Escape.
+  function menu(parent, label, title, build) {
+    const panel = el("div", root, null, "tt-panel");
+    panel.setAttribute("popover", "auto");
+    panel.setAttribute("role", "group");
+    panel.setAttribute("aria-label", title);
+    const trigger = button(parent, label, event => {
+      event.preventDefault();
+      if (panel.matches(":popover-open")) return panel.hidePopover();
+      if (build) {
+        build(panel, heading);
+        build = null;
+      }
+      panel.showPopover();
+      const box = trigger.getBoundingClientRect();
+      panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
+      panel.style.top = Math.max(4, Math.min(box.bottom + 4, innerHeight - panel.offsetHeight - 8)) + "px";
+      panel.querySelector("input,select")?.focus();
+    }, title);
+    // Treat the trigger as part of the popover during pointer light dismiss.
+    trigger.popoverTargetElement = panel;
+    trigger.setAttribute("aria-expanded", "false");
+    panel.addEventListener("toggle", e => trigger.setAttribute("aria-expanded", String(e.newState === "open")));
+    panel.addEventListener("keydown", e => {
+      if (e.key === "Escape") trigger.focus();
+    });
+    const heading = el("div", panel, null, "tt-panel-heading");
+    el("strong", heading, title);
+    return trigger;
+  }
+
+  if (searchCols.length) {
+    const box = el("div", toolbar, null, "tt-search");
+    search = input(box, "search", "Search table", () => {
+      state.search = search.value;
+      update();
+    });
+    search.placeholder = "Search";
+    search.value = state.search;
+    const clear = button(box, "×", () => {
+      search.value = state.search = "";
+      search.focus();
+      update();
+    }, "Clear search");
+    search.addEventListener("keydown", e => {
+      if (e.key === "Escape" && search.value) {
+        e.preventDefault();
+        clear.click();
+      }
+    });
+  }
+  function syncToggle(j, shown) {
+    if (!toggles[j]) return;
+    toggles[j].checked = shown.includes(j);
+    toggles[j].disabled = toggles[j].checked && shown.length === 1;
+  }
+  if (cols.some(c => c.hide)) {
+    menu(toolbar, "Columns", "Visible columns", panel => {
+      const shown = visible();
+      for (const j of indices) {
+        if (!cols[j].hide) continue;
+        const label = el("label", panel);
+        toggles[j] = input(label, "checkbox", labels[j], () => {
+          state.hidden = indices.filter(i => toggles[i] && !toggles[i].checked);
+          layout();
+          render();
+        });
+        syncToggle(j, shown);
+        label.append(labels[j]);
+      }
+    });
+  }
+
+  // Work exclusively with the visible text unless the author opted into raw keys.
+  const value = (row, j) => cols[j].raw?.[row.id] ?? row.text[j];
+  const lower = str => str.toLocaleLowerCase();
+  function typed(s, type, integer64) {
+    if (type === "range") {
+      if (integer64 && /^[+-]?\d+$/.test(s)) return BigInt(s);
+      return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? Number(s) : null;
+    }
+    if (type === "datetime") {
+      const m = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)(:\d\d)?(\.\d+)?$/.exec(s);
+      if (!m) return null;
+      return m[1] + "T" + m[2] + (m[3] || ":00") + (m[4] || ".").padEnd(7, "0");
+    }
+    if (type === "date") return /^\d{4}-\d\d-\d\d$/.test(s) ? s : null;
+    if (type === "boolean") return /^(true|false)$/i.test(s) ? lower(s) : null;
+    return s;
+  }
+  function checkboxList(panel, values, change) {
+    const virtual = values.length > 100;
+    const allValues = values;
+    const find = virtual ? input(panel, "search", "Find values", () => {
+      const query = lower(find.value);
+      values = allValues.filter(v => lower(v).includes(query));
+      populate();
+    }) : null;
+    const list = virtual ? el("div", panel, null, "tt-options") : panel;
+    const content = virtual ? el("div", list) : list;
+    let selected = new Set();
+    const boxes = new Map();
+    function add(i) {
+      const v = values[i];
+      const label = el("label", content);
+      const box = input(label, "checkbox", v || "(blank)", () => {
+        if (box.checked) selected.add(v);
+        else selected.delete(v);
+        change("values", Array.from(selected));
+      });
+      box.checked = selected.has(v);
+      label.append(v || "(blank)");
+      boxes.set(i, box);
+      if (virtual) {
+        label.style.top = (2 * i) + "em";
+        label.title = v;
+        box.dataset.index = i;
+        box.setAttribute("aria-posinset", i + 1);
+        box.setAttribute("aria-setsize", values.length);
+        box.tabIndex = -1;
+        const next = boxes.get(i + 1);
+        if (next) content.insertBefore(label, next.parentElement);
+      }
+    }
+    function populate() {
+      content.replaceChildren();
+      boxes.clear();
+      list.scrollTop = 0;
+      list.setAttribute("aria-label", values.length + " values");
+      content.style.height = (2 * values.length) + "em";
+      for (let i = 0; i < Math.min(values.length, 12); i++) add(i);
+      if (boxes.size) boxes.get(0).tabIndex = 0;
+    }
+    if (virtual) {
+      find.placeholder = "Find values";
+      list.setAttribute("role", "group");
+      list.tabIndex = -1; // Firefox otherwise tabs to the scroll container before its options.
+      list.addEventListener("focusin", e => {
+        for (const box of boxes.values()) box.tabIndex = box === e.target ? 0 : -1;
+      });
+      // Keep a few rows above and below the viewport for keyboard navigation.
+      function draw() {
+        if (!values.length) return;
+        const step = content.getBoundingClientRect().height / values.length;
+        if (!step) return;
+        const start = Math.min(values.length - 1, Math.max(0, Math.floor(list.scrollTop / step) - 3));
+        const end = Math.min(values.length, Math.ceil((list.scrollTop + list.clientHeight) / step) + 3);
+        for (const [i, box] of boxes) {
+          if ((i < start || i >= end) && box !== document.activeElement) {
+            box.parentElement.remove();
+            boxes.delete(i);
+          }
+        }
+        for (let i = end - 1; i >= start; i--) if (!boxes.has(i)) add(i);
+        if (![...boxes.values()].some(box => box.tabIndex === 0)) boxes.get(start).tabIndex = 0;
+      }
+      list.addEventListener("scroll", draw);
+      list.addEventListener("keydown", e => {
+        const i = Number(e.target.dataset.index);
+        const keys = {ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: values.length - 1,
+          PageDown: Math.min(i + 8, values.length - 1), PageUp: Math.max(i - 8, 0)};
+        const next = keys[e.key];
+        if (!Number.isInteger(next)) return;
+        e.preventDefault();
+        if (next < 0 || next >= values.length) return;
+        if (!boxes.has(next)) {
+          list.scrollTop = next * content.getBoundingClientRect().height / values.length;
+          draw();
+        }
+        boxes.get(next).focus();
+      });
+      populate();
+    } else {
+      values.forEach((_, i) => add(i));
+    }
+    return f => {
+      selected = new Set(f.values);
+      if (find?.value) {
+        find.value = "";
+        values = allValues;
+        populate();
+      }
+      for (const [i, box] of boxes) box.checked = selected.has(values[i]);
+    };
+  }
+
+  function filterColumn(j) {
+    const col = cols[j];
+    let type = col.filter, keys, reset;
+    const parse = v => typed(v, type, col.type === "integer64");
+    function prepare() {
+      if (keys) return;
+      const missing = new Set(col.missing);
+      const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
+      const automatic = type === "auto";
+      if (automatic) {
+        type = col.type === "integer64" ? "range" : col.type;
+        if (type === "text" && new Set(values).size <= 10) type = "select";
+      }
+      keys = type === "text" || type === "select" ? values :
+        values.map(v => v === null ? null : parse(v));
+      if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
+        type = "text";
+        keys = values;
+      }
+    }
+    // An automatic filter can change type when formatting or cardinality changes.
+    if (state.filters[j]) {
+      prepare();
+      const allowed = type === "select" ? ["values"] : type === "boolean" ? ["Value"] :
+        type === "text" ? ["Contains"] : ["Minimum", "Maximum", "Minimum comparison", "Maximum comparison"];
+      if (col.missing.length) allowed.push("Missing");
+      const saved = state.filters[j];
+      if (Object.keys(saved).some(name => !allowed.includes(name) ||
+          (name === "values" ? !Array.isArray(saved[name]) : typeof saved[name] !== "string"))) {
+        delete state.filters[j];
+      }
+    }
+    const fields = [];
+    const current = () => state.filters[j] || {};
+    function change(name, v) {
+      const f = current();
+      if (!v || !v.length) delete f[name];
+      else f[name] = v;
+      if (Object.keys(f).length) state.filters[j] = f;
+      else delete state.filters[j];
+      reset.disabled = !state.filters[j];
+      // A comparator alone is a preference. Keep the page and missing rows.
+      if (name.endsWith(" comparison") && !f[name.split(" ")[0]]) save();
+      else update();
+    }
+    function clear() {
+      delete state.filters[j];
+      sync();
+    }
+    function sync() { fields.forEach(fn => fn(current())); }
+    const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      prepare();
+      reset = button(heading, "↺", () => {
+        clear();
+        update();
+        panel.querySelector("input,select")?.focus();
+      }, "Clear filter");
+      fields.push(() => { reset.disabled = !state.filters[j]; });
+      function choices(name, items, parent = el("label", panel, name)) {
+        const box = el("select", parent, null, "tt-control");
+        box.setAttribute("aria-label", name);
+        items.forEach(([v, title, description]) => {
+          const option = el("option", box, title);
+          option.value = v;
+          if (description) option.setAttribute("aria-label", description);
+        });
+        box.onchange = () => change(name, box.value);
+        fields.push(f => { box.value = f[name] || ""; });
+      }
+      if (type === "select") {
+        const ranks = new Map();
+        keys.forEach((key, i) => {
+          if (key !== null && !ranks.has(key)) ranks.set(key, col.ranks?.[i]);
+        });
+        const values = Array.from(ranks.keys());
+        if (col.ranks) values.sort((a, b) => ranks.get(a) - ranks.get(b));
+        fields.push(checkboxList(panel, values, change));
+      } else if (type === "boolean") {
+        choices("Value", [["", "All"], ["true", "True"], ["false", "False"]]);
+      } else {
+        const textFilter = type === "text";
+        const kind = type === "range" ? "number" : type === "datetime" ? "datetime-local" : type;
+        for (const name of textFilter ? ["Contains"] : ["Minimum", "Maximum"]) {
+          const row = textFilter ? el("label", panel, name) : el("div", panel, null, "tt-bound");
+          const min = name === "Minimum";
+          if (!textFilter) {
+            choices(name + " comparison", min
+              ? [["", "≥", "Greater than or equal to"], ["strict", ">", "Greater than"]]
+              : [["", "≤", "Less than or equal to"], ["strict", "<", "Less than"]], row);
+          }
+          const field = input(row, kind, name + " " + labels[j], () => change(name, field.value));
+          if (kind === "number") field.placeholder = min ? "Min" : "Max";
+          if (kind === "number" || kind === "datetime-local") field.step = "any";
+          fields.push(f => { field.value = f[name] || ""; });
+        }
+      }
+      if (col.missing.length) choices("Missing", [["", "Default"], ["only", "Only missing"],
+        ["exclude", "Exclude missing"], ["include", "Include missing"]]);
+      sync();
+    });
+
+    // Persisted filters can be active before their menus have ever opened.
+    function predicate() {
+      prepare();
+      const f = current();
+      const contains = f.Contains && lower(f.Contains);
+      const selected = f.values && new Set(f.values);
+      const min = f.Minimum && parse(f.Minimum);
+      const max = f.Maximum && parse(f.Maximum);
+      return row => {
+        const k = keys[row.id];
+        if (f.Missing === "only") return k === null;
+        if (k === null) return f.Missing === "include";
+        if (contains && !lower(k).includes(contains)) return false;
+        if (selected && !selected.has(k)) return false;
+        if (f.Value && k !== f.Value) return false;
+        if (f.Minimum && (f["Minimum comparison"] ? k <= min : k < min)) return false;
+        if (f.Maximum && (f["Maximum comparison"] ? k >= max : k > max)) return false;
+        return true;
+      };
+    }
+    filterFields[j] = {trigger, clear, predicate};
+  }
+
+  function sortBy(j, multi) {
+    const previous = state.sort.find(k => k.j === j);
+    if (!multi) state.sort = [];
+    if (!previous) state.sort.push({j, dir: 1});
+    else if (previous.dir === 1) {
+      previous.dir = -1;
+      if (!multi) state.sort.push(previous);
+    } else state.sort = state.sort.filter(k => k.j !== j);
+    update();
+  }
+  function compare(a, b) {
+    for (const {j, dir} of state.sort) {
+      const x = cols[j].ranks[a.id], y = cols[j].ranks[b.id];
+      if (x === y) continue;
+      if (x === null) return 1;
+      if (y === null) return -1;
+      return (x - y) * dir;
+    }
+    return a.id - b.id;
+  }
+  function update() {
+    page = 0;
+    const query = lower(state.search.trim());
+    const active = indices.filter(j => filterFields[j] && state.filters[j] &&
+      Object.keys(state.filters[j]).some(name => !name.endsWith(" comparison")));
+    tags.replaceChildren();
+    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", active.includes(j)));
+    const predicates = active.map(j => filterFields[j].predicate());
+    function removeFilters(columns) {
+      columns.forEach(j => filterFields[j].clear());
+      update();
+      const target = filterFields[columns[0]].trigger;
+      (target.closest("th").hidden ? toolbar.querySelector("button") : target)?.focus();
+    }
+    active.forEach(j => button(tags, labels[j] + " ×", () => removeFilters([j]), "Clear filter " + labels[j]));
+    if (active.length > 1) button(tags, "Clear filters", () => removeFilters(active));
+    sortButtons.forEach((b, j) => {
+      const pos = state.sort.findIndex(k => k.j === j);
+      const asc = state.sort[pos]?.dir === 1;
+      b.textContent = pos < 0 ? "↕" : (asc ? "↑" : "↓") + (state.sort.length > 1 ? pos + 1 : "");
+      if (pos === 0) headers[j].setAttribute("aria-sort", asc ? "ascending" : "descending");
+      else headers[j].removeAttribute("aria-sort");
+    });
+    const buckets = new Map();
+    for (const row of rows) {
+      if (query && !searchCols.some(j => lower(row.text[j]).includes(query) ||
+          (cols[j].raw && lower(value(row, j)).includes(query)))) continue;
+      if (!predicates.every(matches => matches(row))) continue;
+      if (!buckets.has(row.group)) buckets.set(row.group, []);
+      buckets.get(row.group).push(row);
+    }
+    matching = [];
+    for (const bucket of buckets.values()) {
+      if (state.sort.length) bucket.sort(compare);
+      for (const row of bucket) matching.push(row);
+    }
+    render();
+  }
+
+  function move(from, to) {
+    if (from === to || !canMove(from, to)) return;
+    const order = state.order;
+    // Only move eligible columns. Fixed columns keep their original slots.
+    const movable = order.filter(j => canMove(from, j));
+    const target = movable.indexOf(to);
+    movable.splice(movable.indexOf(from), 1);
+    movable.splice(target, 0, from);
+    state.order = order.map(j => canMove(from, j) ? movable.shift() : j);
+    layout();
+    render();
+    headers[from].focus();
+  }
+  function resize(j, width) {
+    width = Math.max(48, Math.round(width));
+    state.widths[j] = width;
+    headers[j].style.minWidth = width + "px";
+    headers[j].style.width = width + "px";
+    save();
+  }
+  let dragged, dropTarget;
+  const marker = el("div", null, null, "tt-drop-marker");
+  function clearTarget() {
+    marker.remove();
+    dropTarget = undefined;
+  }
+  function endDrag() {
+    clearTarget();
+    dragged = undefined;
+  }
+  headers.forEach((h, j) => {
+    const col = cols[j];
+    if (col.sort) {
+      sortButtons[j] = button(h, "↕", e => sortBy(j, e.shiftKey), "Sort by " + labels[j]);
+      h.addEventListener("click", e => {
+        if (!e.target.closest("button,input,a,select")) sortBy(j, e.shiftKey);
+      });
+      h.classList.add("tt-sortable");
+    }
+    if (col.filter) filterColumn(j);
+    if (col.reorder) {
+      h.draggable = true;
+      h.tabIndex = 0;
+      h.title = "Drag or press Alt + Left/Right to move";
+      h.addEventListener("dragstart", e => {
+        dragged = j;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", labels[j]);
+      });
+      h.addEventListener("dragend", endDrag);
+      h.addEventListener("dragover", e => {
+        if (dragged === j || !canMove(dragged, j)) return clearTarget();
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        dropTarget = j;
+        // move() fills the target slot, on the edge away from the source.
+        const box = h.getBoundingClientRect();
+        const edge = headers[dragged].getBoundingClientRect().left < box.left ? box.right : box.left;
+        const bounds = frame.getBoundingClientRect();
+        const x = edge - bounds.left + frame.scrollLeft;
+        marker.style.left = Math.max(2, Math.min(x, frame.scrollWidth - 2)) + "px";
+        marker.style.top = box.top - bounds.top + frame.scrollTop + "px";
+        marker.style.height = table.getBoundingClientRect().bottom - box.top + "px";
+        if (!marker.parentNode) frame.append(marker);
+      });
+      h.addEventListener("dragleave", e => {
+        if (dropTarget === j && !h.contains(e.relatedTarget)) clearTarget();
+      });
+      h.addEventListener("drop", e => {
+        e.preventDefault();
+        const from = dragged;
+        endDrag();
+        move(from, j);
+      });
+      h.addEventListener("keydown", e => {
+        if (!e.altKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        const allowed = visible().filter(k => canMove(j, k));
+        move(j, allowed[allowed.indexOf(j) + (e.key === "ArrowLeft" ? -1 : 1)]);
+      });
+    }
+    if (col.resize) {
+      const grip = button(h, "", () => {}, "Resize " + labels[j]);
+      grip.classList.add("tt-grip");
+      grip.title = "Drag or use Left/Right to resize";
+      grip.onkeydown = e => {
+        if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        resize(j, h.offsetWidth + (e.key === "ArrowLeft" ? -10 : 10));
+      };
+      grip.onpointerdown = e => {
+        e.preventDefault();
+        const start = e.clientX, width = h.offsetWidth;
+        grip.setPointerCapture(e.pointerId);
+        grip.onpointermove = ev => resize(j, width + ev.clientX - start);
+        grip.onlostpointercapture = () => { grip.onpointermove = null; };
+      };
+    }
+  });
+  function visible() { return state.order.filter(j => !state.hidden.includes(j)); }
+  function layout() {
+    const shown = visible();
+    for (const j of state.order) {
+      const hidden = !shown.includes(j);
+      const h = headers[j];
+      h.hidden = hidden;
+      syncToggle(j, shown);
+      if (state.widths[j]) h.style.width = h.style.minWidth = state.widths[j] + "px";
+      else {
+        h.style.removeProperty("width");
+        h.style.minWidth = initialWidths[j] ? initialWidths[j] + "px" : "";
+      }
+      header.append(h);
+      if (!lazy) for (const row of rows) {
+        row.cells[j].hidden = hidden;
+        row.tr.append(row.cells[j]);
+      }
+    }
+    for (const {cell, members} of spanners) {
+      const count = members.filter(j => shown.includes(j)).length;
+      cell.hidden = count === 0;
+      cell.colSpan = Math.max(1, count);
+    }
+    for (const [tr, cells] of groupRows) {
+      if (cells.length === 1) cells[0].colSpan = shown.length + Number(!!options.select);
+      else {
+        if (options.select && tr.cells.length === cells.length) tr.insertCell(0).className = "tt-check";
+        for (const j of state.order) {
+          cells[j].hidden = !shown.includes(j);
+          tr.append(cells[j]);
+        }
+      }
+    }
+    if (table.tFoot) {
+      for (const tr of table.tFoot.rows) tr.cells[0].colSpan = shown.length + Number(!!options.select);
+    }
+  }
+
+  function selectionChanged() {
+    syncSelection();
+    table.dispatchEvent(new CustomEvent("tinytable:selection", {
+      bubbles: true, detail: {rows: Array.from(selected, id => id + 1)}
+    }));
+  }
+  function syncSelection() {
+    if (!options.select) return;
+    for (const row of pageRows) {
+      row.check.checked = selected.has(row.id);
+      row.tr.classList.toggle("tt-selected", selected.has(row.id));
+    }
+    if (selectAll) {
+      const count = matching.filter(row => selected.has(row.id)).length;
+      selectAll.checked = !!count && count === matching.length;
+      selectAll.indeterminate = count > 0 && count < matching.length;
+      selectAll.disabled = !matching.length;
+    }
+    clearSelection.hidden = !selected.size;
+    clearSelection.textContent = "Clear selection (" + selected.size + ")";
+  }
+  if (options.select) {
+    const first = document.createElement("th");
+    table.tHead.rows[0].prepend(first);
+    first.scope = "col";
+    first.setAttribute("aria-label", "Row selection");
+    first.rowSpan = headings.length + 1;
+    first.className = "tt-check";
+    const multiple = options.select === "multiple";
+    if (multiple) {
+      selectAll = input(first, "checkbox", "Select all matching rows", () => {
+        for (const row of matching) {
+          if (selectAll.checked) selected.add(row.id);
+          else selected.delete(row.id);
+        }
+        selectionChanged();
+      });
+    }
+    clearSelection = button(toolbar, "Clear selection", () => { selected.clear(); selectionChanged(); });
+  }
+  function addSelection(row) {
+    const cell = row.tr.insertCell(0);
+    cell.className = "tt-check";
+    const toggle = () => {
+      const wasSelected = selected.has(row.id);
+      if (options.select !== "multiple") selected.clear();
+      if (wasSelected) selected.delete(row.id);
+      else selected.add(row.id);
+      selectionChanged();
+    };
+    row.check = input(cell, "checkbox", "Select row " + (row.id + 1), toggle);
+    row.tr.addEventListener("click", e => {
+      if (!e.target.closest("input,button,a,summary,select,textarea,label") &&
+          !window.getSelection()?.toString()) toggle();
+    });
+  }
+
+  // Lazy rows live only for the current page (or one print operation). Keep
+  // original column indices independent of the current visual order.
+  function pageRow(data) {
+    const row = {...data, tr: el("tr"), cells: []};
+    for (const j of state.order) {
+      const col = cols[j];
+      const cell = el("td", row.tr, col.display[row.id] ?? "NA", col.classes?.[row.id]);
+      cell.dataset.row = row.id + 1;
+      cell.dataset.col = j + 1;
+      cell.hidden = state.hidden.includes(j);
+      row.cells[j] = cell;
+    }
+    return row;
+  }
+
+  const sizes = options.sizes;
+  if (sizes.length > 1) {
+    const label = el("label", footer, "Rows per page ");
+    const box = el("select", label, null, "tt-control");
+    for (const size of sizes.slice().sort((a,b) => a-b)) el("option", box, size);
+    box.value = state.size;
+    box.onchange = () => { state.size = Number(box.value); page = 0; render(); };
+    box.classList.add("tt-size");
+    footer.append(pager);
+  }
+  const firstPage = button(pager, "«", () => { page = 0; render(); }, "First page");
+  const prevPage = button(pager, "‹", () => { page--; render(); }, "Previous page");
+  const pageInfo = el("span", pager);
+  const nextPage = button(pager, "›", () => { page++; render(); }, "Next page");
+  const lastPage = button(pager, "»", () => { page = Math.ceil(matching.length / state.size) - 1; render(); }, "Last page");
+
+  // MathJax's initial document scan can miss detached pages. Serialize
+  // typesetting and skip rows that left the page while startup was pending.
+  const typeset = new WeakSet();
+  let mathQueue = Promise.resolve();
+  function typesetPage() {
+    const math = window.MathJax;
+    if (!math?.typesetPromise || lazy) return;
+    mathQueue = mathQueue.then(() => math.startup?.promise).then(async () => {
+      const fresh = Array.from(body.rows).filter(tr => !typeset.has(tr));
+      if (!fresh.length) return;
+      await math.typesetPromise(fresh);
+      fresh.forEach(tr => typeset.add(tr));
+    }).catch(error => console.warn("tinytable: MathJax typesetting failed", error));
+  }
+  if (document.readyState !== "complete") window.addEventListener("load", typesetPage, {once: true});
+
+  function render() {
+    const count = matching.length;
+    const size = printing ? 0 : state.size;
+    const start = size * page;
+    const end = size ? Math.min(start + size, count) : count;
+    const pages = size ? Math.ceil(count / size) : 1;
+    pager.hidden = pages < 2;
+    firstPage.disabled = prevPage.disabled = page === 0;
+    nextPage.disabled = lastPage.disabled = page >= pages - 1;
+    pageInfo.textContent = (page + 1) + " / " + pages;
+    status.textContent = count ? (start + 1) + "–" + end + " of " + count +
+      (count < rows.length ? " matching (of " + rows.length + ")" : " rows") : "No matching rows";
+    const fragment = document.createDocumentFragment();
+    let previous;
+    const anchors = new Map();
+    pageRows = matching.slice(start, end);
+    if (lazy) pageRows = pageRows.map(pageRow);
+    for (const row of pageRows) {
+      if (options.select && !row.check) addSelection(row);
+      if (row.group && row.group !== previous?.group) fragment.append(...row.group);
+      for (const j of spanCols) {
+        const cell = row.cells[j], keys = cols[j].span;
+        const merge = previous && previous.group === row.group &&
+          keys[row.id] != null && keys[row.id] === keys[previous.id];
+        cell.hidden = merge || state.hidden.includes(j);
+        cell.rowSpan = 1;
+        if (merge) anchors.get(j).rowSpan++;
+        else anchors.set(j, cell);
+      }
+      fragment.append(row.tr);
+      previous = row;
+    }
+    if (end === count && count && pending.length) fragment.append(...pending);
+    body.replaceChildren(fragment);
+    typesetPage();
+    syncSelection();
+    save();
+  }
+
+  function exportText(sep) {
+    const shown = visible();
+    const data = [labels];
+    for (const row of matching) {
+      if (!selected.size || selected.has(row.id)) data.push(row.text);
+    }
+    function quote(s) {
+      // Keep spreadsheet applications from interpreting text as a formula.
+      if (/^[=+@-]/.test(s) && !Number.isFinite(Number(s))) s = "'" + s;
+      return s.includes(sep) || /["\r\n]/.test(s) ? '"' + s.replaceAll('"', '""') + '"' : s;
+    }
+    return data.map(row => shown.map(j => quote(row[j])).join(sep)).join("\r\n");
+  }
+  if (options.csv) button(toolbar, "CSV", () => {
+    const url = URL.createObjectURL(new Blob(["\ufeff", exportText(",")], {type: "text/csv;charset=utf-8"}));
+    const link = el("a");
+    link.href = url;
+    link.download = "table.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, "Download CSV");
+  if (options.clipboard) button(toolbar, "Copy", async () => {
+    try {
+      await navigator.clipboard.writeText(exportText("\t"));
+      status.textContent = "Copied to clipboard";
+    } catch (_) { status.textContent = "Clipboard unavailable. Check browser permissions."; }
+  }, "Copy to clipboard");
+  if (options.reset) button(toolbar, "↺", () => {
+    state = defaults();
+    if (search) search.value = "";
+    const size = footer.querySelector(".tt-size");
+    if (size) size.value = state.size;
+    selected.clear();
+    filterFields.forEach(f => f.clear());
+    layout();
+    update();
+    if (options.select) selectionChanged();
+  }, "Reset");
+  window.addEventListener("beforeprint", () => { printing = true; render(); });
+  window.addEventListener("afterprint", () => { printing = false; render(); });
+  if (options.sizes.length && table.style.width === "auto") {
+    // Measure one representative row without constructing every lazy row.
+    if (lazy) {
+      const sample = body.insertRow();
+      if (options.select) sample.insertCell().className = "tt-check";
+      for (const col of cols) {
+        let longest = 0;
+        col.display.forEach((s, i) => {
+          if (s.length > col.display[longest].length) longest = i;
+        });
+        el("td", sample, col.display[longest], col.classes?.[longest]);
+      }
+    }
+    initialWidths = headers.map(h => h.getBoundingClientRect().width);
+    if (lazy) {
+      body.replaceChildren();
+      table.classList.add("tt-measured");
+    }
+    headers.forEach(h => { h.style.boxSizing = "border-box"; });
+  }
+  layout();
+  update();
+})
+(document.getElementById('lazy_tinytable_kgoj580ehos9jcuciyul'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[10,25,50],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"range","labelRanks":[9,7,5,4,8,12,2,6,1,16,15,10,13,3,11,28,22,27,23,21,24,17,18,19,14,25,20,26,29,33,31,30,34,32,35],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"range","labelRanks":[15,10,12,11,16,19,14,9,17,20,23,18,13,21,22,3,8,4,7,1,2,5,6],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"range","labelRanks":[5,4,6,8,7,2,3,1,9,24,22,26,17,23,11,16,12,19,13,21,18,25,20,27,15,14,28,10,37,36,33,35,41,39,38,30,32,42,43,34,40,31,29],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"range","labelRanks":[2,4,3,1,5,6,11,12,10,13,7,8,15,9,14,22,16,18,19,17,21,20],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"auto","type":"select","labelRanks":[1,2,3],"missing":[]}]});
+</script>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tt</span>(mtcars) <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">format_tt</span>(<span class="at">j =</span> <span class="st">"mpg"</span>, <span class="at">digits =</span> <span class="dv">1</span>, <span class="at">num_fmt =</span> <span class="st">"decimal"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">interactive_tt</span>(<span class="at">filter =</span> <span class="fu">list</span>(<span class="at">cyl =</span> <span class="st">"select"</span>, <span class="at">mpg =</span> <span class="st">"range"</span>), <span class="at">raw =</span> <span class="st">"mpg"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script>
+    <script>
+      // The table is complete without scripts. Only adapt rules to live theme changes.
+      if (window.TinyTableRules) {
+        window.TinyTableRules.tables.add("tinytable_lrma224yt4tae6utk1la");
+        window.addEventListener("load", window.TinyTableRules.watch, { once: true });
+      }
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
+    <style>
+    #tinytable_lrma224yt4tae6utk1la td.tinytable_css_1, #tinytable_lrma224yt4tae6utk1la th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.05em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.08em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%;  }
+    </style>
+    <div class="container">
+      <table class="tinytable" id="tinytable_lrma224yt4tae6utk1la" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+        
+        <thead>
+              <tr>
+                <th scope="col" data-row="0" data-col="1" class="tinytable_css_1">mpg</th>
+                <th scope="col" data-row="0" data-col="2" class="tinytable_css_1">cyl</th>
+                <th scope="col" data-row="0" data-col="3" class="tinytable_css_1">disp</th>
+                <th scope="col" data-row="0" data-col="4" class="tinytable_css_1">hp</th>
+                <th scope="col" data-row="0" data-col="5" class="tinytable_css_1">drat</th>
+                <th scope="col" data-row="0" data-col="6" class="tinytable_css_1">wt</th>
+                <th scope="col" data-row="0" data-col="7" class="tinytable_css_1">qsec</th>
+                <th scope="col" data-row="0" data-col="8" class="tinytable_css_1">vs</th>
+                <th scope="col" data-row="0" data-col="9" class="tinytable_css_1">am</th>
+                <th scope="col" data-row="0" data-col="10" class="tinytable_css_1">gear</th>
+                <th scope="col" data-row="0" data-col="11" class="tinytable_css_1">carb</th>
+              </tr>
+        </thead>
+        
+        <tbody>
+                <tr><td data-row="1" data-col="1">21</td><td data-row="1" data-col="2">6</td><td data-row="1" data-col="3">160.0</td><td data-row="1" data-col="4">110</td><td data-row="1" data-col="5">3.90</td><td data-row="1" data-col="6">2.620</td><td data-row="1" data-col="7">16.46</td><td data-row="1" data-col="8">0</td><td data-row="1" data-col="9">1</td><td data-row="1" data-col="10">4</td><td data-row="1" data-col="11">4</td></tr>
+                <tr><td data-row="2" data-col="1">21</td><td data-row="2" data-col="2">6</td><td data-row="2" data-col="3">160.0</td><td data-row="2" data-col="4">110</td><td data-row="2" data-col="5">3.90</td><td data-row="2" data-col="6">2.875</td><td data-row="2" data-col="7">17.02</td><td data-row="2" data-col="8">0</td><td data-row="2" data-col="9">1</td><td data-row="2" data-col="10">4</td><td data-row="2" data-col="11">4</td></tr>
+                <tr><td data-row="3" data-col="1">22.8</td><td data-row="3" data-col="2">4</td><td data-row="3" data-col="3">108.0</td><td data-row="3" data-col="4">93</td><td data-row="3" data-col="5">3.85</td><td data-row="3" data-col="6">2.320</td><td data-row="3" data-col="7">18.61</td><td data-row="3" data-col="8">1</td><td data-row="3" data-col="9">1</td><td data-row="3" data-col="10">4</td><td data-row="3" data-col="11">1</td></tr>
+                <tr><td data-row="4" data-col="1">21.4</td><td data-row="4" data-col="2">6</td><td data-row="4" data-col="3">258.0</td><td data-row="4" data-col="4">110</td><td data-row="4" data-col="5">3.08</td><td data-row="4" data-col="6">3.215</td><td data-row="4" data-col="7">19.44</td><td data-row="4" data-col="8">1</td><td data-row="4" data-col="9">0</td><td data-row="4" data-col="10">3</td><td data-row="4" data-col="11">1</td></tr>
+                <tr><td data-row="5" data-col="1">18.7</td><td data-row="5" data-col="2">8</td><td data-row="5" data-col="3">360.0</td><td data-row="5" data-col="4">175</td><td data-row="5" data-col="5">3.15</td><td data-row="5" data-col="6">3.440</td><td data-row="5" data-col="7">17.02</td><td data-row="5" data-col="8">0</td><td data-row="5" data-col="9">0</td><td data-row="5" data-col="10">3</td><td data-row="5" data-col="11">2</td></tr>
+                <tr><td data-row="6" data-col="1">18.1</td><td data-row="6" data-col="2">6</td><td data-row="6" data-col="3">225.0</td><td data-row="6" data-col="4">105</td><td data-row="6" data-col="5">2.76</td><td data-row="6" data-col="6">3.460</td><td data-row="6" data-col="7">20.22</td><td data-row="6" data-col="8">1</td><td data-row="6" data-col="9">0</td><td data-row="6" data-col="10">3</td><td data-row="6" data-col="11">1</td></tr>
+                <tr><td data-row="7" data-col="1">14.3</td><td data-row="7" data-col="2">8</td><td data-row="7" data-col="3">360.0</td><td data-row="7" data-col="4">245</td><td data-row="7" data-col="5">3.21</td><td data-row="7" data-col="6">3.570</td><td data-row="7" data-col="7">15.84</td><td data-row="7" data-col="8">0</td><td data-row="7" data-col="9">0</td><td data-row="7" data-col="10">3</td><td data-row="7" data-col="11">4</td></tr>
+                <tr><td data-row="8" data-col="1">24.4</td><td data-row="8" data-col="2">4</td><td data-row="8" data-col="3">146.7</td><td data-row="8" data-col="4">62</td><td data-row="8" data-col="5">3.69</td><td data-row="8" data-col="6">3.190</td><td data-row="8" data-col="7">20.00</td><td data-row="8" data-col="8">1</td><td data-row="8" data-col="9">0</td><td data-row="8" data-col="10">4</td><td data-row="8" data-col="11">2</td></tr>
+                <tr><td data-row="9" data-col="1">22.8</td><td data-row="9" data-col="2">4</td><td data-row="9" data-col="3">140.8</td><td data-row="9" data-col="4">95</td><td data-row="9" data-col="5">3.92</td><td data-row="9" data-col="6">3.150</td><td data-row="9" data-col="7">22.90</td><td data-row="9" data-col="8">1</td><td data-row="9" data-col="9">0</td><td data-row="9" data-col="10">4</td><td data-row="9" data-col="11">2</td></tr>
+                <tr><td data-row="10" data-col="1">19.2</td><td data-row="10" data-col="2">6</td><td data-row="10" data-col="3">167.6</td><td data-row="10" data-col="4">123</td><td data-row="10" data-col="5">3.92</td><td data-row="10" data-col="6">3.440</td><td data-row="10" data-col="7">18.30</td><td data-row="10" data-col="8">1</td><td data-row="10" data-col="9">0</td><td data-row="10" data-col="10">4</td><td data-row="10" data-col="11">4</td></tr>
+                <tr><td data-row="11" data-col="1">17.8</td><td data-row="11" data-col="2">6</td><td data-row="11" data-col="3">167.6</td><td data-row="11" data-col="4">123</td><td data-row="11" data-col="5">3.92</td><td data-row="11" data-col="6">3.440</td><td data-row="11" data-col="7">18.90</td><td data-row="11" data-col="8">1</td><td data-row="11" data-col="9">0</td><td data-row="11" data-col="10">4</td><td data-row="11" data-col="11">4</td></tr>
+                <tr><td data-row="12" data-col="1">16.4</td><td data-row="12" data-col="2">8</td><td data-row="12" data-col="3">275.8</td><td data-row="12" data-col="4">180</td><td data-row="12" data-col="5">3.07</td><td data-row="12" data-col="6">4.070</td><td data-row="12" data-col="7">17.40</td><td data-row="12" data-col="8">0</td><td data-row="12" data-col="9">0</td><td data-row="12" data-col="10">3</td><td data-row="12" data-col="11">3</td></tr>
+                <tr><td data-row="13" data-col="1">17.3</td><td data-row="13" data-col="2">8</td><td data-row="13" data-col="3">275.8</td><td data-row="13" data-col="4">180</td><td data-row="13" data-col="5">3.07</td><td data-row="13" data-col="6">3.730</td><td data-row="13" data-col="7">17.60</td><td data-row="13" data-col="8">0</td><td data-row="13" data-col="9">0</td><td data-row="13" data-col="10">3</td><td data-row="13" data-col="11">3</td></tr>
+                <tr><td data-row="14" data-col="1">15.2</td><td data-row="14" data-col="2">8</td><td data-row="14" data-col="3">275.8</td><td data-row="14" data-col="4">180</td><td data-row="14" data-col="5">3.07</td><td data-row="14" data-col="6">3.780</td><td data-row="14" data-col="7">18.00</td><td data-row="14" data-col="8">0</td><td data-row="14" data-col="9">0</td><td data-row="14" data-col="10">3</td><td data-row="14" data-col="11">3</td></tr>
+                <tr><td data-row="15" data-col="1">10.4</td><td data-row="15" data-col="2">8</td><td data-row="15" data-col="3">472.0</td><td data-row="15" data-col="4">205</td><td data-row="15" data-col="5">2.93</td><td data-row="15" data-col="6">5.250</td><td data-row="15" data-col="7">17.98</td><td data-row="15" data-col="8">0</td><td data-row="15" data-col="9">0</td><td data-row="15" data-col="10">3</td><td data-row="15" data-col="11">4</td></tr>
+                <tr><td data-row="16" data-col="1">10.4</td><td data-row="16" data-col="2">8</td><td data-row="16" data-col="3">460.0</td><td data-row="16" data-col="4">215</td><td data-row="16" data-col="5">3.00</td><td data-row="16" data-col="6">5.424</td><td data-row="16" data-col="7">17.82</td><td data-row="16" data-col="8">0</td><td data-row="16" data-col="9">0</td><td data-row="16" data-col="10">3</td><td data-row="16" data-col="11">4</td></tr>
+                <tr><td data-row="17" data-col="1">14.7</td><td data-row="17" data-col="2">8</td><td data-row="17" data-col="3">440.0</td><td data-row="17" data-col="4">230</td><td data-row="17" data-col="5">3.23</td><td data-row="17" data-col="6">5.345</td><td data-row="17" data-col="7">17.42</td><td data-row="17" data-col="8">0</td><td data-row="17" data-col="9">0</td><td data-row="17" data-col="10">3</td><td data-row="17" data-col="11">4</td></tr>
+                <tr><td data-row="18" data-col="1">32.4</td><td data-row="18" data-col="2">4</td><td data-row="18" data-col="3">78.7</td><td data-row="18" data-col="4">66</td><td data-row="18" data-col="5">4.08</td><td data-row="18" data-col="6">2.200</td><td data-row="18" data-col="7">19.47</td><td data-row="18" data-col="8">1</td><td data-row="18" data-col="9">1</td><td data-row="18" data-col="10">4</td><td data-row="18" data-col="11">1</td></tr>
+                <tr><td data-row="19" data-col="1">30.4</td><td data-row="19" data-col="2">4</td><td data-row="19" data-col="3">75.7</td><td data-row="19" data-col="4">52</td><td data-row="19" data-col="5">4.93</td><td data-row="19" data-col="6">1.615</td><td data-row="19" data-col="7">18.52</td><td data-row="19" data-col="8">1</td><td data-row="19" data-col="9">1</td><td data-row="19" data-col="10">4</td><td data-row="19" data-col="11">2</td></tr>
+                <tr><td data-row="20" data-col="1">33.9</td><td data-row="20" data-col="2">4</td><td data-row="20" data-col="3">71.1</td><td data-row="20" data-col="4">65</td><td data-row="20" data-col="5">4.22</td><td data-row="20" data-col="6">1.835</td><td data-row="20" data-col="7">19.90</td><td data-row="20" data-col="8">1</td><td data-row="20" data-col="9">1</td><td data-row="20" data-col="10">4</td><td data-row="20" data-col="11">1</td></tr>
+                <tr><td data-row="21" data-col="1">21.5</td><td data-row="21" data-col="2">4</td><td data-row="21" data-col="3">120.1</td><td data-row="21" data-col="4">97</td><td data-row="21" data-col="5">3.70</td><td data-row="21" data-col="6">2.465</td><td data-row="21" data-col="7">20.01</td><td data-row="21" data-col="8">1</td><td data-row="21" data-col="9">0</td><td data-row="21" data-col="10">3</td><td data-row="21" data-col="11">1</td></tr>
+                <tr><td data-row="22" data-col="1">15.5</td><td data-row="22" data-col="2">8</td><td data-row="22" data-col="3">318.0</td><td data-row="22" data-col="4">150</td><td data-row="22" data-col="5">2.76</td><td data-row="22" data-col="6">3.520</td><td data-row="22" data-col="7">16.87</td><td data-row="22" data-col="8">0</td><td data-row="22" data-col="9">0</td><td data-row="22" data-col="10">3</td><td data-row="22" data-col="11">2</td></tr>
+                <tr><td data-row="23" data-col="1">15.2</td><td data-row="23" data-col="2">8</td><td data-row="23" data-col="3">304.0</td><td data-row="23" data-col="4">150</td><td data-row="23" data-col="5">3.15</td><td data-row="23" data-col="6">3.435</td><td data-row="23" data-col="7">17.30</td><td data-row="23" data-col="8">0</td><td data-row="23" data-col="9">0</td><td data-row="23" data-col="10">3</td><td data-row="23" data-col="11">2</td></tr>
+                <tr><td data-row="24" data-col="1">13.3</td><td data-row="24" data-col="2">8</td><td data-row="24" data-col="3">350.0</td><td data-row="24" data-col="4">245</td><td data-row="24" data-col="5">3.73</td><td data-row="24" data-col="6">3.840</td><td data-row="24" data-col="7">15.41</td><td data-row="24" data-col="8">0</td><td data-row="24" data-col="9">0</td><td data-row="24" data-col="10">3</td><td data-row="24" data-col="11">4</td></tr>
+                <tr><td data-row="25" data-col="1">19.2</td><td data-row="25" data-col="2">8</td><td data-row="25" data-col="3">400.0</td><td data-row="25" data-col="4">175</td><td data-row="25" data-col="5">3.08</td><td data-row="25" data-col="6">3.845</td><td data-row="25" data-col="7">17.05</td><td data-row="25" data-col="8">0</td><td data-row="25" data-col="9">0</td><td data-row="25" data-col="10">3</td><td data-row="25" data-col="11">2</td></tr>
+                <tr><td data-row="26" data-col="1">27.3</td><td data-row="26" data-col="2">4</td><td data-row="26" data-col="3">79.0</td><td data-row="26" data-col="4">66</td><td data-row="26" data-col="5">4.08</td><td data-row="26" data-col="6">1.935</td><td data-row="26" data-col="7">18.90</td><td data-row="26" data-col="8">1</td><td data-row="26" data-col="9">1</td><td data-row="26" data-col="10">4</td><td data-row="26" data-col="11">1</td></tr>
+                <tr><td data-row="27" data-col="1">26</td><td data-row="27" data-col="2">4</td><td data-row="27" data-col="3">120.3</td><td data-row="27" data-col="4">91</td><td data-row="27" data-col="5">4.43</td><td data-row="27" data-col="6">2.140</td><td data-row="27" data-col="7">16.70</td><td data-row="27" data-col="8">0</td><td data-row="27" data-col="9">1</td><td data-row="27" data-col="10">5</td><td data-row="27" data-col="11">2</td></tr>
+                <tr><td data-row="28" data-col="1">30.4</td><td data-row="28" data-col="2">4</td><td data-row="28" data-col="3">95.1</td><td data-row="28" data-col="4">113</td><td data-row="28" data-col="5">3.77</td><td data-row="28" data-col="6">1.513</td><td data-row="28" data-col="7">16.90</td><td data-row="28" data-col="8">1</td><td data-row="28" data-col="9">1</td><td data-row="28" data-col="10">5</td><td data-row="28" data-col="11">2</td></tr>
+                <tr><td data-row="29" data-col="1">15.8</td><td data-row="29" data-col="2">8</td><td data-row="29" data-col="3">351.0</td><td data-row="29" data-col="4">264</td><td data-row="29" data-col="5">4.22</td><td data-row="29" data-col="6">3.170</td><td data-row="29" data-col="7">14.50</td><td data-row="29" data-col="8">0</td><td data-row="29" data-col="9">1</td><td data-row="29" data-col="10">5</td><td data-row="29" data-col="11">4</td></tr>
+                <tr><td data-row="30" data-col="1">19.7</td><td data-row="30" data-col="2">6</td><td data-row="30" data-col="3">145.0</td><td data-row="30" data-col="4">175</td><td data-row="30" data-col="5">3.62</td><td data-row="30" data-col="6">2.770</td><td data-row="30" data-col="7">15.50</td><td data-row="30" data-col="8">0</td><td data-row="30" data-col="9">1</td><td data-row="30" data-col="10">5</td><td data-row="30" data-col="11">6</td></tr>
+                <tr><td data-row="31" data-col="1">15</td><td data-row="31" data-col="2">8</td><td data-row="31" data-col="3">301.0</td><td data-row="31" data-col="4">335</td><td data-row="31" data-col="5">3.54</td><td data-row="31" data-col="6">3.570</td><td data-row="31" data-col="7">14.60</td><td data-row="31" data-col="8">0</td><td data-row="31" data-col="9">1</td><td data-row="31" data-col="10">5</td><td data-row="31" data-col="11">8</td></tr>
+                <tr><td data-row="32" data-col="1">21.4</td><td data-row="32" data-col="2">4</td><td data-row="32" data-col="3">121.0</td><td data-row="32" data-col="4">109</td><td data-row="32" data-col="5">4.11</td><td data-row="32" data-col="6">2.780</td><td data-row="32" data-col="7">18.60</td><td data-row="32" data-col="8">1</td><td data-row="32" data-col="9">1</td><td data-row="32" data-col="10">4</td><td data-row="32" data-col="11">2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <style>
+#tinytable_lrma224yt4tae6utk1la > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }
+.container.tt-interactive {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
+  --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
+}
+/* Let measured headers size the columns. Shorter text in a wider font
+   can wrap without pushing other columns sideways. */
+.tt-interactive .tt-measured tbody td[data-col] { max-width: 0; overflow-wrap: anywhere; }
+.tt-interactive .tt-frame { position: relative; overflow: auto; }
+.tt-interactive .tt-drop-marker {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  width: 4px;
+  margin-left: -2px;
+  background: #2675e8;
+  box-shadow: 0 0 0 1px Canvas;
+}
+.tt-interactive .tt-drop-marker::before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: inherit;
+  box-shadow: 0 0 0 3px #2675e8;
+}
+@media (forced-colors: active) {
+  .tt-interactive .tt-drop-marker { background: Highlight; forced-color-adjust: none; }
+}
+.tt-interactive .tt-page-scroll { overflow: visible; }
+.tt-interactive .tt-sticky { position: sticky; top: 0; z-index: 2; background: Canvas; color: inherit; }
+.tt-interactive .tt-bar, .tt-interactive .tt-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45em;
+  font-size: .9em;
+}
+.tt-interactive .tt-pager { font-size: 1em; }
+.tt-interactive .tt-bar:not(:empty) { margin-block: .55em; }
+.tt-interactive .tt-bar [role=status] { margin-inline-end: auto; }
+.tt-interactive .tt-control {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: .22em .55em;
+  border: 1px solid var(--tt-ui-border);
+  border-radius: .32em;
+  max-width: 100%;
+}
+.tt-interactive .tt-control:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.tt-interactive button.tt-control, .tt-interactive .tt-sortable { cursor: pointer; }
+.tt-interactive button.tt-control:disabled { cursor: default; opacity: .4; }
+.tt-interactive button.tt-control:hover, .tt-interactive .tt-active,
+.tt-interactive .tt-selected { background-color: var(--tt-ui-fill); }
+.tt-interactive .tt-search { position: relative; width: min(12em, 70%); }
+.tt-interactive .tt-search input { box-sizing: border-box; width: 100%; padding-inline-end: 2em; }
+.tt-interactive .tt-search input::-webkit-search-cancel-button { display: none; }
+.tt-interactive .tt-search input:placeholder-shown + button { display: none; }
+.tt-interactive .tt-search button {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-end: 2px;
+  width: 1.8em;
+  padding: 0;
+  border: 0;
+  line-height: 1;
+}
+.tt-interactive .tt-panel {
+  color-scheme: light dark;
+  background: Canvas;
+  color: CanvasText;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: min(24rem, 90vw);
+  max-height: min(24rem, 75vh);
+  overflow: auto;
+  border: 1px solid var(--tt-ui-border);
+  border-radius: .45rem;
+  padding: .85em;
+  box-shadow: 0 4px 20px #0002;
+}
+.tt-interactive .tt-panel:not(:popover-open), .tt-interactive [hidden] { display: none !important; }
+.tt-interactive .tt-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+.tt-interactive .tt-panel-heading button { border: 0; padding: 0; width: 1.6em; height: 1.6em; flex: none; }
+.tt-interactive .tt-panel-heading button:disabled { visibility: hidden; }
+.tt-interactive .tt-panel label, .tt-interactive .tt-bound { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
+.tt-interactive .tt-options { width: min(19em, 70vw); height: 16em; overflow: auto; }
+.tt-interactive .tt-options > div { position: relative; }
+.tt-interactive .tt-options label {
+  position: absolute;
+  margin: 0;
+  height: 2em;
+  white-space: nowrap;
+  min-width: 100%;
+}
+.tt-interactive .tt-bound select { flex: none; }
+.tt-interactive .tt-bound input { flex: auto; }
+.tt-interactive .tt-bound input[type=number] { width: 9em; }
+.tt-interactive .tt-panel input { min-width: 0; }
+.tt-interactive .tt-panel select { margin-inline-start: auto; }
+.tt-interactive th:has(.tt-grip) { position: relative; }
+.tt-interactive th button.tt-control { border: 0; padding: .1em .23em; }
+.tt-interactive th > button.tt-control:first-of-type:not(.tt-grip) { margin-inline-start: .2em; }
+.tt-interactive th .tt-grip {
+  position: absolute;
+  inset: 12% 0 12% auto;
+  width: .5em;
+  border-radius: 0;
+  border-right: 1px solid var(--tt-ui-border) !important;
+  cursor: col-resize;
+  touch-action: none;
+}
+.tt-interactive .tt-check { width: 1em; }
+@media print {
+  .tt-interactive .tt-bar, .tt-interactive .tt-control, .tt-interactive .tt-panel,
+  .tt-interactive .tt-check { display: none !important; }
+  .tt-interactive .tt-frame { max-height: none !important; overflow: visible; }
+  .tt-interactive .tt-sticky { position: static; }
+}
+</style>
+<script>
+// Enhance the existing table. Rows and cells retain their event handlers,
+// formatting and original coordinates throughout the lifetime of the view.
+(function (table, options) {
+  "use strict";
+  if (!table || table.dataset.interactive) return;
+  const cols = options.columns;
+  const lazy = table.tagName === "TEMPLATE";
+  if (lazy) {
+    // With scripting enabled, noscript contains the fallback as plain text.
+    // html_build.R emits only <tr>, <td> and generated classes in this body.
+    const source = table.previousElementSibling.textContent;
+    const data = source.slice(source.lastIndexOf("<tbody>"));
+    for (const col of cols) col.display = [];
+    // Quarto may re-encode plain text (for example > becomes &gt;) inside
+    // noscript. Decode only text captured between tags, never markup.
+    const decoder = document.createElement("textarea");
+    let index = 0;
+    for (const [, cls, value] of data.matchAll(/<td(?: class="([^"]*)")?>([^<]*)/g)) {
+      const col = cols[index++ % cols.length];
+      if (cls) (col.classes ??= [])[col.display.length] = cls;
+      if (value.includes("&")) {
+        decoder.innerHTML = value;
+        col.display.push(decoder.textContent);
+      } else col.display.push(value);
+    }
+    for (const col of cols) {
+      if (!col.labelRanks) continue;
+      const ranks = new Map();
+      col.ranks = col.display.map(value => {
+        if (!ranks.has(value)) ranks.set(value, col.labelRanks[ranks.size]);
+        return ranks.get(value);
+      });
+    }
+    const shell = table.content.querySelector("table");
+    table.replaceWith(shell);
+    table = shell;
+    table.dataset.lazy = "true";
+  }
+  const indices = cols.map((_, j) => j);
+  const headings = Array.from(table.tHead.rows);
+  const header = headings.pop();
+  const headers = Array.from(header.cells);
+  const body = table.tBodies[0];
+  const groups = new Set(options.groups);
+  const rows = [];
+  let group = null;
+  let pending = [];
+  const groupRows = new Map();
+  const text = cell => cell.textContent.trim();
+  const labels = headers.map((h, j) => text(h) || "Column " + (j + 1));
+  for (const [i, tr] of Array.from(body.rows).entries()) {
+    if (groups.has(i + 1)) {
+      pending.push(tr);
+      groupRows.set(tr, Array.from(tr.cells));
+      continue;
+    }
+    if (pending.length) {
+      group = pending;
+      pending = [];
+    }
+    const cells = Array.from(tr.cells);
+    rows.push({tr, cells, group, id: rows.length, text: cells.map(text)});
+  }
+  if (lazy) {
+    for (let id = 0; id < cols[0].display.length; id++) {
+      rows.push({id, text: cols.map(c => String(c.display[id] ?? "NA").trim())});
+    }
+  }
+  const spanners = headings.flatMap(tr => Array.from(tr.cells, cell => {
+    const start = Number(cell.dataset.col) - 1;
+    return {cell, members: indices.slice(start, start + cell.colSpan)};
+  }));
+  const root = table.parentElement;
+  root.classList.add("tt-interactive");
+  table.dataset.interactive = "true";
+
+  function el(tag, parent, content, cls) {
+    const node = document.createElement(tag);
+    if (content != null) node.textContent = content;
+    if (cls) node.className = cls;
+    if (parent) parent.append(node);
+    return node;
+  }
+  function button(parent, label, action, hint = label) {
+    const b = el("button", parent, label, "tt-control");
+    b.type = "button";
+    b.title = hint;
+    b.setAttribute("aria-label", hint);
+    b.addEventListener("click", action);
+    return b;
+  }
+  function input(parent, type, label, action) {
+    const field = el("input", parent, null, "tt-control");
+    field.type = type;
+    field.setAttribute("aria-label", label);
+    field.addEventListener("input", action);
+    return field;
+  }
+  const toolbar = el("div", root, null, "tt-bar");
+  const tags = el("div", root, null, "tt-bar");
+  const frame = el("div", root, null, "tt-frame");
+  frame.append(table);
+  if (options.height) frame.style.maxHeight = options.height;
+  if (options.sticky) {
+    table.tHead.classList.add("tt-sticky");
+    function matchSurface() {
+      for (let node = table; node; node = node.parentElement) {
+        const bg = getComputedStyle(node).backgroundColor;
+        if (bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
+          table.tHead.style.backgroundColor = bg;
+          return;
+        }
+      }
+      table.tHead.style.removeProperty("background-color");
+    }
+    matchSurface();
+    const observer = new MutationObserver(matchSurface);
+    for (let node = table; node; node = node.parentElement) {
+      observer.observe(node, {attributes: true, attributeFilter: ["class", "style", "data-bs-theme"]});
+    }
+    if (!options.height) frame.classList.add("tt-page-scroll");
+  }
+  const footer = el("div", root, null, "tt-bar");
+  const status = el("span", footer);
+  status.setAttribute("role", "status");
+  const pager = el("div", footer, null, "tt-pager");
+  const selected = new Set();
+  const searchCols = indices.filter(j => cols[j].search);
+  const spanCols = indices.filter(j => cols[j].span);
+  const filterFields = [];
+  const toggles = [];
+  let pageRows = [];
+  const sortButtons = [];
+  let matching = [];
+  let printing = false;
+  let page = 0;
+  // Keep intrinsic column widths stable when a page contains shorter values.
+  let initialWidths = [];
+  let search, selectAll, clearSelection;
+
+  function canMove(from, to) {
+    if (!cols[from]?.reorder || !cols[to]?.reorder) return false;
+    return spanners.every(s => s.members.includes(from) === s.members.includes(to));
+  }
+  function defaults() {
+    return {order: indices.slice(), hidden: [], widths: {}, sort: [], filters: {},
+      search: "", size: options.sizes[0] || 0};
+  }
+  // Storage is optional, including on file: URLs and in private browsing.
+  const scope = options.persist === true ?
+    document.querySelectorAll("table[data-interactive]").length : options.persist;
+  const key = "tinytable:" + location.pathname + ":" + scope;
+  const schema = JSON.stringify([1, labels, options.sizes, cols.map(c =>
+    [c.type, c.sort, c.filter, c.resize, c.reorder, c.hide, c.search, !!c.raw])]);
+  function restore() {
+    if (options.persist) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved?.schema === schema) {
+          const s = saved.state;
+          const record = obj => obj && typeof obj === "object" && !Array.isArray(obj);
+          if (record(s.filters) && record(s.widths) &&
+              Object.entries(s.filters).every(([j, f]) => cols[j]?.filter && record(f)) &&
+              Object.entries(s.widths).every(([j, w]) => cols[j]?.resize && Number.isFinite(w) && w > 0) &&
+              Array.isArray(s.order) && s.order.length === cols.length && indices.every(j => s.order.includes(j) &&
+              (s.order[j] === j || canMove(j, s.order[j]))) &&
+              s.hidden.every(j => cols[j].hide) && s.hidden.length < cols.length &&
+              s.sort.every(k => cols[k.j].sort && [1, -1].includes(k.dir)) && typeof s.search === "string" &&
+              (options.sizes.length ? options.sizes.includes(s.size) : s.size === 0)) return s;
+        }
+      } catch (_) { /* Ignore unavailable or obsolete preferences. */ }
+    }
+    return defaults();
+  }
+  let state = restore();
+  function save() {
+    if (!options.persist) return;
+    try { localStorage.setItem(key, JSON.stringify({schema, state})); } catch (_) {}
+  }
+
+  // Popovers stay outside the scrolling area and are dismissed by Escape.
+  function menu(parent, label, title, build) {
+    const panel = el("div", root, null, "tt-panel");
+    panel.setAttribute("popover", "auto");
+    panel.setAttribute("role", "group");
+    panel.setAttribute("aria-label", title);
+    const trigger = button(parent, label, event => {
+      event.preventDefault();
+      if (panel.matches(":popover-open")) return panel.hidePopover();
+      if (build) {
+        build(panel, heading);
+        build = null;
+      }
+      panel.showPopover();
+      const box = trigger.getBoundingClientRect();
+      panel.style.left = Math.max(4, Math.min(box.left, innerWidth - panel.offsetWidth - 8)) + "px";
+      panel.style.top = Math.max(4, Math.min(box.bottom + 4, innerHeight - panel.offsetHeight - 8)) + "px";
+      panel.querySelector("input,select")?.focus();
+    }, title);
+    // Treat the trigger as part of the popover during pointer light dismiss.
+    trigger.popoverTargetElement = panel;
+    trigger.setAttribute("aria-expanded", "false");
+    panel.addEventListener("toggle", e => trigger.setAttribute("aria-expanded", String(e.newState === "open")));
+    panel.addEventListener("keydown", e => {
+      if (e.key === "Escape") trigger.focus();
+    });
+    const heading = el("div", panel, null, "tt-panel-heading");
+    el("strong", heading, title);
+    return trigger;
+  }
+
+  if (searchCols.length) {
+    const box = el("div", toolbar, null, "tt-search");
+    search = input(box, "search", "Search table", () => {
+      state.search = search.value;
+      update();
+    });
+    search.placeholder = "Search";
+    search.value = state.search;
+    const clear = button(box, "×", () => {
+      search.value = state.search = "";
+      search.focus();
+      update();
+    }, "Clear search");
+    search.addEventListener("keydown", e => {
+      if (e.key === "Escape" && search.value) {
+        e.preventDefault();
+        clear.click();
+      }
+    });
+  }
+  function syncToggle(j, shown) {
+    if (!toggles[j]) return;
+    toggles[j].checked = shown.includes(j);
+    toggles[j].disabled = toggles[j].checked && shown.length === 1;
+  }
+  if (cols.some(c => c.hide)) {
+    menu(toolbar, "Columns", "Visible columns", panel => {
+      const shown = visible();
+      for (const j of indices) {
+        if (!cols[j].hide) continue;
+        const label = el("label", panel);
+        toggles[j] = input(label, "checkbox", labels[j], () => {
+          state.hidden = indices.filter(i => toggles[i] && !toggles[i].checked);
+          layout();
+          render();
+        });
+        syncToggle(j, shown);
+        label.append(labels[j]);
+      }
+    });
+  }
+
+  // Work exclusively with the visible text unless the author opted into raw keys.
+  const value = (row, j) => cols[j].raw?.[row.id] ?? row.text[j];
+  const lower = str => str.toLocaleLowerCase();
+  function typed(s, type, integer64) {
+    if (type === "range") {
+      if (integer64 && /^[+-]?\d+$/.test(s)) return BigInt(s);
+      return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? Number(s) : null;
+    }
+    if (type === "datetime") {
+      const m = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)(:\d\d)?(\.\d+)?$/.exec(s);
+      if (!m) return null;
+      return m[1] + "T" + m[2] + (m[3] || ":00") + (m[4] || ".").padEnd(7, "0");
+    }
+    if (type === "date") return /^\d{4}-\d\d-\d\d$/.test(s) ? s : null;
+    if (type === "boolean") return /^(true|false)$/i.test(s) ? lower(s) : null;
+    return s;
+  }
+  function checkboxList(panel, values, change) {
+    const virtual = values.length > 100;
+    const allValues = values;
+    const find = virtual ? input(panel, "search", "Find values", () => {
+      const query = lower(find.value);
+      values = allValues.filter(v => lower(v).includes(query));
+      populate();
+    }) : null;
+    const list = virtual ? el("div", panel, null, "tt-options") : panel;
+    const content = virtual ? el("div", list) : list;
+    let selected = new Set();
+    const boxes = new Map();
+    function add(i) {
+      const v = values[i];
+      const label = el("label", content);
+      const box = input(label, "checkbox", v || "(blank)", () => {
+        if (box.checked) selected.add(v);
+        else selected.delete(v);
+        change("values", Array.from(selected));
+      });
+      box.checked = selected.has(v);
+      label.append(v || "(blank)");
+      boxes.set(i, box);
+      if (virtual) {
+        label.style.top = (2 * i) + "em";
+        label.title = v;
+        box.dataset.index = i;
+        box.setAttribute("aria-posinset", i + 1);
+        box.setAttribute("aria-setsize", values.length);
+        box.tabIndex = -1;
+        const next = boxes.get(i + 1);
+        if (next) content.insertBefore(label, next.parentElement);
+      }
+    }
+    function populate() {
+      content.replaceChildren();
+      boxes.clear();
+      list.scrollTop = 0;
+      list.setAttribute("aria-label", values.length + " values");
+      content.style.height = (2 * values.length) + "em";
+      for (let i = 0; i < Math.min(values.length, 12); i++) add(i);
+      if (boxes.size) boxes.get(0).tabIndex = 0;
+    }
+    if (virtual) {
+      find.placeholder = "Find values";
+      list.setAttribute("role", "group");
+      list.tabIndex = -1; // Firefox otherwise tabs to the scroll container before its options.
+      list.addEventListener("focusin", e => {
+        for (const box of boxes.values()) box.tabIndex = box === e.target ? 0 : -1;
+      });
+      // Keep a few rows above and below the viewport for keyboard navigation.
+      function draw() {
+        if (!values.length) return;
+        const step = content.getBoundingClientRect().height / values.length;
+        if (!step) return;
+        const start = Math.min(values.length - 1, Math.max(0, Math.floor(list.scrollTop / step) - 3));
+        const end = Math.min(values.length, Math.ceil((list.scrollTop + list.clientHeight) / step) + 3);
+        for (const [i, box] of boxes) {
+          if ((i < start || i >= end) && box !== document.activeElement) {
+            box.parentElement.remove();
+            boxes.delete(i);
+          }
+        }
+        for (let i = end - 1; i >= start; i--) if (!boxes.has(i)) add(i);
+        if (![...boxes.values()].some(box => box.tabIndex === 0)) boxes.get(start).tabIndex = 0;
+      }
+      list.addEventListener("scroll", draw);
+      list.addEventListener("keydown", e => {
+        const i = Number(e.target.dataset.index);
+        const keys = {ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: values.length - 1,
+          PageDown: Math.min(i + 8, values.length - 1), PageUp: Math.max(i - 8, 0)};
+        const next = keys[e.key];
+        if (!Number.isInteger(next)) return;
+        e.preventDefault();
+        if (next < 0 || next >= values.length) return;
+        if (!boxes.has(next)) {
+          list.scrollTop = next * content.getBoundingClientRect().height / values.length;
+          draw();
+        }
+        boxes.get(next).focus();
+      });
+      populate();
+    } else {
+      values.forEach((_, i) => add(i));
+    }
+    return f => {
+      selected = new Set(f.values);
+      if (find?.value) {
+        find.value = "";
+        values = allValues;
+        populate();
+      }
+      for (const [i, box] of boxes) box.checked = selected.has(values[i]);
+    };
+  }
+
+  function filterColumn(j) {
+    const col = cols[j];
+    let type = col.filter, keys, reset;
+    const parse = v => typed(v, type, col.type === "integer64");
+    function prepare() {
+      if (keys) return;
+      const missing = new Set(col.missing);
+      const values = rows.map(r => missing.has(r.id + 1) ? null : value(r, j));
+      const automatic = type === "auto";
+      if (automatic) {
+        type = col.type === "integer64" ? "range" : col.type;
+        if (type === "text" && new Set(values).size <= 10) type = "select";
+      }
+      keys = type === "text" || type === "select" ? values :
+        values.map(v => v === null ? null : parse(v));
+      if (automatic && keys !== values && keys.some((k, i) => k === null && values[i] !== null)) {
+        type = "text";
+        keys = values;
+      }
+    }
+    // An automatic filter can change type when formatting or cardinality changes.
+    if (state.filters[j]) {
+      prepare();
+      const allowed = type === "select" ? ["values"] : type === "boolean" ? ["Value"] :
+        type === "text" ? ["Contains"] : ["Minimum", "Maximum", "Minimum comparison", "Maximum comparison"];
+      if (col.missing.length) allowed.push("Missing");
+      const saved = state.filters[j];
+      if (Object.keys(saved).some(name => !allowed.includes(name) ||
+          (name === "values" ? !Array.isArray(saved[name]) : typeof saved[name] !== "string"))) {
+        delete state.filters[j];
+      }
+    }
+    const fields = [];
+    const current = () => state.filters[j] || {};
+    function change(name, v) {
+      const f = current();
+      if (!v || !v.length) delete f[name];
+      else f[name] = v;
+      if (Object.keys(f).length) state.filters[j] = f;
+      else delete state.filters[j];
+      reset.disabled = !state.filters[j];
+      // A comparator alone is a preference. Keep the page and missing rows.
+      if (name.endsWith(" comparison") && !f[name.split(" ")[0]]) save();
+      else update();
+    }
+    function clear() {
+      delete state.filters[j];
+      sync();
+    }
+    function sync() { fields.forEach(fn => fn(current())); }
+    const trigger = menu(headers[j], "▽", "Filter " + labels[j], (panel, heading) => {
+      prepare();
+      reset = button(heading, "↺", () => {
+        clear();
+        update();
+        panel.querySelector("input,select")?.focus();
+      }, "Clear filter");
+      fields.push(() => { reset.disabled = !state.filters[j]; });
+      function choices(name, items, parent = el("label", panel, name)) {
+        const box = el("select", parent, null, "tt-control");
+        box.setAttribute("aria-label", name);
+        items.forEach(([v, title, description]) => {
+          const option = el("option", box, title);
+          option.value = v;
+          if (description) option.setAttribute("aria-label", description);
+        });
+        box.onchange = () => change(name, box.value);
+        fields.push(f => { box.value = f[name] || ""; });
+      }
+      if (type === "select") {
+        const ranks = new Map();
+        keys.forEach((key, i) => {
+          if (key !== null && !ranks.has(key)) ranks.set(key, col.ranks?.[i]);
+        });
+        const values = Array.from(ranks.keys());
+        if (col.ranks) values.sort((a, b) => ranks.get(a) - ranks.get(b));
+        fields.push(checkboxList(panel, values, change));
+      } else if (type === "boolean") {
+        choices("Value", [["", "All"], ["true", "True"], ["false", "False"]]);
+      } else {
+        const textFilter = type === "text";
+        const kind = type === "range" ? "number" : type === "datetime" ? "datetime-local" : type;
+        for (const name of textFilter ? ["Contains"] : ["Minimum", "Maximum"]) {
+          const row = textFilter ? el("label", panel, name) : el("div", panel, null, "tt-bound");
+          const min = name === "Minimum";
+          if (!textFilter) {
+            choices(name + " comparison", min
+              ? [["", "≥", "Greater than or equal to"], ["strict", ">", "Greater than"]]
+              : [["", "≤", "Less than or equal to"], ["strict", "<", "Less than"]], row);
+          }
+          const field = input(row, kind, name + " " + labels[j], () => change(name, field.value));
+          if (kind === "number") field.placeholder = min ? "Min" : "Max";
+          if (kind === "number" || kind === "datetime-local") field.step = "any";
+          fields.push(f => { field.value = f[name] || ""; });
+        }
+      }
+      if (col.missing.length) choices("Missing", [["", "Default"], ["only", "Only missing"],
+        ["exclude", "Exclude missing"], ["include", "Include missing"]]);
+      sync();
+    });
+
+    // Persisted filters can be active before their menus have ever opened.
+    function predicate() {
+      prepare();
+      const f = current();
+      const contains = f.Contains && lower(f.Contains);
+      const selected = f.values && new Set(f.values);
+      const min = f.Minimum && parse(f.Minimum);
+      const max = f.Maximum && parse(f.Maximum);
+      return row => {
+        const k = keys[row.id];
+        if (f.Missing === "only") return k === null;
+        if (k === null) return f.Missing === "include";
+        if (contains && !lower(k).includes(contains)) return false;
+        if (selected && !selected.has(k)) return false;
+        if (f.Value && k !== f.Value) return false;
+        if (f.Minimum && (f["Minimum comparison"] ? k <= min : k < min)) return false;
+        if (f.Maximum && (f["Maximum comparison"] ? k >= max : k > max)) return false;
+        return true;
+      };
+    }
+    filterFields[j] = {trigger, clear, predicate};
+  }
+
+  function sortBy(j, multi) {
+    const previous = state.sort.find(k => k.j === j);
+    if (!multi) state.sort = [];
+    if (!previous) state.sort.push({j, dir: 1});
+    else if (previous.dir === 1) {
+      previous.dir = -1;
+      if (!multi) state.sort.push(previous);
+    } else state.sort = state.sort.filter(k => k.j !== j);
+    update();
+  }
+  function compare(a, b) {
+    for (const {j, dir} of state.sort) {
+      const x = cols[j].ranks[a.id], y = cols[j].ranks[b.id];
+      if (x === y) continue;
+      if (x === null) return 1;
+      if (y === null) return -1;
+      return (x - y) * dir;
+    }
+    return a.id - b.id;
+  }
+  function update() {
+    page = 0;
+    const query = lower(state.search.trim());
+    const active = indices.filter(j => filterFields[j] && state.filters[j] &&
+      Object.keys(state.filters[j]).some(name => !name.endsWith(" comparison")));
+    tags.replaceChildren();
+    filterFields.forEach(({trigger}, j) => trigger.classList.toggle("tt-active", active.includes(j)));
+    const predicates = active.map(j => filterFields[j].predicate());
+    function removeFilters(columns) {
+      columns.forEach(j => filterFields[j].clear());
+      update();
+      const target = filterFields[columns[0]].trigger;
+      (target.closest("th").hidden ? toolbar.querySelector("button") : target)?.focus();
+    }
+    active.forEach(j => button(tags, labels[j] + " ×", () => removeFilters([j]), "Clear filter " + labels[j]));
+    if (active.length > 1) button(tags, "Clear filters", () => removeFilters(active));
+    sortButtons.forEach((b, j) => {
+      const pos = state.sort.findIndex(k => k.j === j);
+      const asc = state.sort[pos]?.dir === 1;
+      b.textContent = pos < 0 ? "↕" : (asc ? "↑" : "↓") + (state.sort.length > 1 ? pos + 1 : "");
+      if (pos === 0) headers[j].setAttribute("aria-sort", asc ? "ascending" : "descending");
+      else headers[j].removeAttribute("aria-sort");
+    });
+    const buckets = new Map();
+    for (const row of rows) {
+      if (query && !searchCols.some(j => lower(row.text[j]).includes(query) ||
+          (cols[j].raw && lower(value(row, j)).includes(query)))) continue;
+      if (!predicates.every(matches => matches(row))) continue;
+      if (!buckets.has(row.group)) buckets.set(row.group, []);
+      buckets.get(row.group).push(row);
+    }
+    matching = [];
+    for (const bucket of buckets.values()) {
+      if (state.sort.length) bucket.sort(compare);
+      for (const row of bucket) matching.push(row);
+    }
+    render();
+  }
+
+  function move(from, to) {
+    if (from === to || !canMove(from, to)) return;
+    const order = state.order;
+    // Only move eligible columns. Fixed columns keep their original slots.
+    const movable = order.filter(j => canMove(from, j));
+    const target = movable.indexOf(to);
+    movable.splice(movable.indexOf(from), 1);
+    movable.splice(target, 0, from);
+    state.order = order.map(j => canMove(from, j) ? movable.shift() : j);
+    layout();
+    render();
+    headers[from].focus();
+  }
+  function resize(j, width) {
+    width = Math.max(48, Math.round(width));
+    state.widths[j] = width;
+    headers[j].style.minWidth = width + "px";
+    headers[j].style.width = width + "px";
+    save();
+  }
+  let dragged, dropTarget;
+  const marker = el("div", null, null, "tt-drop-marker");
+  function clearTarget() {
+    marker.remove();
+    dropTarget = undefined;
+  }
+  function endDrag() {
+    clearTarget();
+    dragged = undefined;
+  }
+  headers.forEach((h, j) => {
+    const col = cols[j];
+    if (col.sort) {
+      sortButtons[j] = button(h, "↕", e => sortBy(j, e.shiftKey), "Sort by " + labels[j]);
+      h.addEventListener("click", e => {
+        if (!e.target.closest("button,input,a,select")) sortBy(j, e.shiftKey);
+      });
+      h.classList.add("tt-sortable");
+    }
+    if (col.filter) filterColumn(j);
+    if (col.reorder) {
+      h.draggable = true;
+      h.tabIndex = 0;
+      h.title = "Drag or press Alt + Left/Right to move";
+      h.addEventListener("dragstart", e => {
+        dragged = j;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", labels[j]);
+      });
+      h.addEventListener("dragend", endDrag);
+      h.addEventListener("dragover", e => {
+        if (dragged === j || !canMove(dragged, j)) return clearTarget();
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        dropTarget = j;
+        // move() fills the target slot, on the edge away from the source.
+        const box = h.getBoundingClientRect();
+        const edge = headers[dragged].getBoundingClientRect().left < box.left ? box.right : box.left;
+        const bounds = frame.getBoundingClientRect();
+        const x = edge - bounds.left + frame.scrollLeft;
+        marker.style.left = Math.max(2, Math.min(x, frame.scrollWidth - 2)) + "px";
+        marker.style.top = box.top - bounds.top + frame.scrollTop + "px";
+        marker.style.height = table.getBoundingClientRect().bottom - box.top + "px";
+        if (!marker.parentNode) frame.append(marker);
+      });
+      h.addEventListener("dragleave", e => {
+        if (dropTarget === j && !h.contains(e.relatedTarget)) clearTarget();
+      });
+      h.addEventListener("drop", e => {
+        e.preventDefault();
+        const from = dragged;
+        endDrag();
+        move(from, j);
+      });
+      h.addEventListener("keydown", e => {
+        if (!e.altKey || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        const allowed = visible().filter(k => canMove(j, k));
+        move(j, allowed[allowed.indexOf(j) + (e.key === "ArrowLeft" ? -1 : 1)]);
+      });
+    }
+    if (col.resize) {
+      const grip = button(h, "", () => {}, "Resize " + labels[j]);
+      grip.classList.add("tt-grip");
+      grip.title = "Drag or use Left/Right to resize";
+      grip.onkeydown = e => {
+        if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        resize(j, h.offsetWidth + (e.key === "ArrowLeft" ? -10 : 10));
+      };
+      grip.onpointerdown = e => {
+        e.preventDefault();
+        const start = e.clientX, width = h.offsetWidth;
+        grip.setPointerCapture(e.pointerId);
+        grip.onpointermove = ev => resize(j, width + ev.clientX - start);
+        grip.onlostpointercapture = () => { grip.onpointermove = null; };
+      };
+    }
+  });
+  function visible() { return state.order.filter(j => !state.hidden.includes(j)); }
+  function layout() {
+    const shown = visible();
+    for (const j of state.order) {
+      const hidden = !shown.includes(j);
+      const h = headers[j];
+      h.hidden = hidden;
+      syncToggle(j, shown);
+      if (state.widths[j]) h.style.width = h.style.minWidth = state.widths[j] + "px";
+      else {
+        h.style.removeProperty("width");
+        h.style.minWidth = initialWidths[j] ? initialWidths[j] + "px" : "";
+      }
+      header.append(h);
+      if (!lazy) for (const row of rows) {
+        row.cells[j].hidden = hidden;
+        row.tr.append(row.cells[j]);
+      }
+    }
+    for (const {cell, members} of spanners) {
+      const count = members.filter(j => shown.includes(j)).length;
+      cell.hidden = count === 0;
+      cell.colSpan = Math.max(1, count);
+    }
+    for (const [tr, cells] of groupRows) {
+      if (cells.length === 1) cells[0].colSpan = shown.length + Number(!!options.select);
+      else {
+        if (options.select && tr.cells.length === cells.length) tr.insertCell(0).className = "tt-check";
+        for (const j of state.order) {
+          cells[j].hidden = !shown.includes(j);
+          tr.append(cells[j]);
+        }
+      }
+    }
+    if (table.tFoot) {
+      for (const tr of table.tFoot.rows) tr.cells[0].colSpan = shown.length + Number(!!options.select);
+    }
+  }
+
+  function selectionChanged() {
+    syncSelection();
+    table.dispatchEvent(new CustomEvent("tinytable:selection", {
+      bubbles: true, detail: {rows: Array.from(selected, id => id + 1)}
+    }));
+  }
+  function syncSelection() {
+    if (!options.select) return;
+    for (const row of pageRows) {
+      row.check.checked = selected.has(row.id);
+      row.tr.classList.toggle("tt-selected", selected.has(row.id));
+    }
+    if (selectAll) {
+      const count = matching.filter(row => selected.has(row.id)).length;
+      selectAll.checked = !!count && count === matching.length;
+      selectAll.indeterminate = count > 0 && count < matching.length;
+      selectAll.disabled = !matching.length;
+    }
+    clearSelection.hidden = !selected.size;
+    clearSelection.textContent = "Clear selection (" + selected.size + ")";
+  }
+  if (options.select) {
+    const first = document.createElement("th");
+    table.tHead.rows[0].prepend(first);
+    first.scope = "col";
+    first.setAttribute("aria-label", "Row selection");
+    first.rowSpan = headings.length + 1;
+    first.className = "tt-check";
+    const multiple = options.select === "multiple";
+    if (multiple) {
+      selectAll = input(first, "checkbox", "Select all matching rows", () => {
+        for (const row of matching) {
+          if (selectAll.checked) selected.add(row.id);
+          else selected.delete(row.id);
+        }
+        selectionChanged();
+      });
+    }
+    clearSelection = button(toolbar, "Clear selection", () => { selected.clear(); selectionChanged(); });
+  }
+  function addSelection(row) {
+    const cell = row.tr.insertCell(0);
+    cell.className = "tt-check";
+    const toggle = () => {
+      const wasSelected = selected.has(row.id);
+      if (options.select !== "multiple") selected.clear();
+      if (wasSelected) selected.delete(row.id);
+      else selected.add(row.id);
+      selectionChanged();
+    };
+    row.check = input(cell, "checkbox", "Select row " + (row.id + 1), toggle);
+    row.tr.addEventListener("click", e => {
+      if (!e.target.closest("input,button,a,summary,select,textarea,label") &&
+          !window.getSelection()?.toString()) toggle();
+    });
+  }
+
+  // Lazy rows live only for the current page (or one print operation). Keep
+  // original column indices independent of the current visual order.
+  function pageRow(data) {
+    const row = {...data, tr: el("tr"), cells: []};
+    for (const j of state.order) {
+      const col = cols[j];
+      const cell = el("td", row.tr, col.display[row.id] ?? "NA", col.classes?.[row.id]);
+      cell.dataset.row = row.id + 1;
+      cell.dataset.col = j + 1;
+      cell.hidden = state.hidden.includes(j);
+      row.cells[j] = cell;
+    }
+    return row;
+  }
+
+  const sizes = options.sizes;
+  if (sizes.length > 1) {
+    const label = el("label", footer, "Rows per page ");
+    const box = el("select", label, null, "tt-control");
+    for (const size of sizes.slice().sort((a,b) => a-b)) el("option", box, size);
+    box.value = state.size;
+    box.onchange = () => { state.size = Number(box.value); page = 0; render(); };
+    box.classList.add("tt-size");
+    footer.append(pager);
+  }
+  const firstPage = button(pager, "«", () => { page = 0; render(); }, "First page");
+  const prevPage = button(pager, "‹", () => { page--; render(); }, "Previous page");
+  const pageInfo = el("span", pager);
+  const nextPage = button(pager, "›", () => { page++; render(); }, "Next page");
+  const lastPage = button(pager, "»", () => { page = Math.ceil(matching.length / state.size) - 1; render(); }, "Last page");
+
+  // MathJax's initial document scan can miss detached pages. Serialize
+  // typesetting and skip rows that left the page while startup was pending.
+  const typeset = new WeakSet();
+  let mathQueue = Promise.resolve();
+  function typesetPage() {
+    const math = window.MathJax;
+    if (!math?.typesetPromise || lazy) return;
+    mathQueue = mathQueue.then(() => math.startup?.promise).then(async () => {
+      const fresh = Array.from(body.rows).filter(tr => !typeset.has(tr));
+      if (!fresh.length) return;
+      await math.typesetPromise(fresh);
+      fresh.forEach(tr => typeset.add(tr));
+    }).catch(error => console.warn("tinytable: MathJax typesetting failed", error));
+  }
+  if (document.readyState !== "complete") window.addEventListener("load", typesetPage, {once: true});
+
+  function render() {
+    const count = matching.length;
+    const size = printing ? 0 : state.size;
+    const start = size * page;
+    const end = size ? Math.min(start + size, count) : count;
+    const pages = size ? Math.ceil(count / size) : 1;
+    pager.hidden = pages < 2;
+    firstPage.disabled = prevPage.disabled = page === 0;
+    nextPage.disabled = lastPage.disabled = page >= pages - 1;
+    pageInfo.textContent = (page + 1) + " / " + pages;
+    status.textContent = count ? (start + 1) + "–" + end + " of " + count +
+      (count < rows.length ? " matching (of " + rows.length + ")" : " rows") : "No matching rows";
+    const fragment = document.createDocumentFragment();
+    let previous;
+    const anchors = new Map();
+    pageRows = matching.slice(start, end);
+    if (lazy) pageRows = pageRows.map(pageRow);
+    for (const row of pageRows) {
+      if (options.select && !row.check) addSelection(row);
+      if (row.group && row.group !== previous?.group) fragment.append(...row.group);
+      for (const j of spanCols) {
+        const cell = row.cells[j], keys = cols[j].span;
+        const merge = previous && previous.group === row.group &&
+          keys[row.id] != null && keys[row.id] === keys[previous.id];
+        cell.hidden = merge || state.hidden.includes(j);
+        cell.rowSpan = 1;
+        if (merge) anchors.get(j).rowSpan++;
+        else anchors.set(j, cell);
+      }
+      fragment.append(row.tr);
+      previous = row;
+    }
+    if (end === count && count && pending.length) fragment.append(...pending);
+    body.replaceChildren(fragment);
+    typesetPage();
+    syncSelection();
+    save();
+  }
+
+  function exportText(sep) {
+    const shown = visible();
+    const data = [labels];
+    for (const row of matching) {
+      if (!selected.size || selected.has(row.id)) data.push(row.text);
+    }
+    function quote(s) {
+      // Keep spreadsheet applications from interpreting text as a formula.
+      if (/^[=+@-]/.test(s) && !Number.isFinite(Number(s))) s = "'" + s;
+      return s.includes(sep) || /["\r\n]/.test(s) ? '"' + s.replaceAll('"', '""') + '"' : s;
+    }
+    return data.map(row => shown.map(j => quote(row[j])).join(sep)).join("\r\n");
+  }
+  if (options.csv) button(toolbar, "CSV", () => {
+    const url = URL.createObjectURL(new Blob(["\ufeff", exportText(",")], {type: "text/csv;charset=utf-8"}));
+    const link = el("a");
+    link.href = url;
+    link.download = "table.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, "Download CSV");
+  if (options.clipboard) button(toolbar, "Copy", async () => {
+    try {
+      await navigator.clipboard.writeText(exportText("\t"));
+      status.textContent = "Copied to clipboard";
+    } catch (_) { status.textContent = "Clipboard unavailable. Check browser permissions."; }
+  }, "Copy to clipboard");
+  if (options.reset) button(toolbar, "↺", () => {
+    state = defaults();
+    if (search) search.value = "";
+    const size = footer.querySelector(".tt-size");
+    if (size) size.value = state.size;
+    selected.clear();
+    filterFields.forEach(f => f.clear());
+    layout();
+    update();
+    if (options.select) selectionChanged();
+  }, "Reset");
+  window.addEventListener("beforeprint", () => { printing = true; render(); });
+  window.addEventListener("afterprint", () => { printing = false; render(); });
+  if (options.sizes.length && table.style.width === "auto") {
+    // Measure one representative row without constructing every lazy row.
+    if (lazy) {
+      const sample = body.insertRow();
+      if (options.select) sample.insertCell().className = "tt-check";
+      for (const col of cols) {
+        let longest = 0;
+        col.display.forEach((s, i) => {
+          if (s.length > col.display[longest].length) longest = i;
+        });
+        el("td", sample, col.display[longest], col.classes?.[longest]);
+      }
+    }
+    initialWidths = headers.map(h => h.getBoundingClientRect().width);
+    if (lazy) {
+      body.replaceChildren();
+      table.classList.add("tt-measured");
+    }
+    headers.forEach(h => { h.style.boxSizing = "border-box"; });
+  }
+  layout();
+  update();
+})
+(document.getElementById('tinytable_lrma224yt4tae6utk1la'),{"csv":false,"clipboard":false,"reset":true,"select":false,"sticky":false,"height":null,"persist":false,"sizes":[],"groups":[],"columns":[{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"range","type":"range","ranks":[16,16,19,17,13,12,3,20,19,14,11,9,10,6,1,1,4,24,23,25,18,7,6,2,14,22,21,23,8,15,5,17],"missing":[],"raw":["21","21","22.8","21.4","18.7","18.1","14.3","24.4","22.8","19.2","17.8","16.4","17.3","15.2","10.4","10.4","14.7","32.4","30.4","33.9","21.5","15.5","15.2","13.3","19.2","27.3","26","30.4","15.8","19.7","15","21.4"]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":"select","type":"range","ranks":[2,2,1,2,3,2,3,1,1,2,2,3,3,3,3,3,3,1,1,1,1,3,3,3,3,1,1,1,3,2,3,1],"missing":[]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[13,13,6,16,23,15,23,12,10,14,14,17,17,17,27,26,25,3,2,1,7,20,19,21,24,4,8,5,22,11,18,9]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[11,11,6,11,15,9,20,2,7,13,13,16,16,16,17,18,19,4,1,3,8,14,14,20,15,4,5,12,21,15,22,10]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[16,16,15,5,6,1,7,11,17,17,17,4,4,4,2,3,8,18,22,20,12,1,6,13,5,18,21,14,20,10,9,19]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[9,12,7,16,18,19,21,15,13,18,18,26,22,23,27,29,28,6,2,3,8,20,17,24,25,4,5,1,14,10,21,11]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[6,10,22,24,10,29,5,27,30,19,23,13,15,18,17,16,14,25,20,26,28,8,12,3,11,23,7,9,1,4,2,21]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[1,1,2,2,1,2,1,2,2,2,2,1,1,1,1,1,1,2,2,2,2,1,1,1,1,2,1,2,1,1,1,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1,1,2,2,2,2,2,2,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[2,2,2,1,1,1,1,2,2,2,2,1,1,1,1,1,1,2,2,2,1,1,1,1,1,2,3,3,3,3,3,2]},{"sort":true,"search":true,"resize":false,"hide":false,"reorder":false,"filter":null,"type":"range","ranks":[4,4,1,1,2,1,4,2,2,4,4,3,3,3,4,4,4,1,2,1,1,2,2,4,2,1,2,2,4,5,6,2]}]});
+</script>
+<!-- hack to avoid NA insertion in last line -->
+</div>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../man/plot_tt.html" class="pagination-link" aria-label="`plot_tt`">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><code>plot_tt</code></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../man/save_tt.html" class="pagination-link" aria-label="`save_tt`">
+        <span class="nav-page-text"><code>save_tt</code></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -365,7 +365,11 @@ style_tt_lazy <- function(
   }
 
   if (auto_rowspan && nrow(settings)) {
-    settings <- append_auto_rowspans(x, selection, settings)
+    if (x@output == "html" && length(x@html_interactive)) {
+      out <- interactive_spans(out, selection)
+    } else {
+      settings <- append_auto_rowspans(x, selection, settings)
+    }
   }
 
   if (length(callbacks) && nrow(settings)) {

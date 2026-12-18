@@ -123,6 +123,26 @@ format_scientific <- function(vec, digits, num_zero, num_mark_big, num_mark_dec)
   out
 }
 
+# sprintf() does not round exact decimal ties the same way on every platform:
+# R on Windows formats numbers with its own printf, and does not turn 1015
+# into "1.02e+03" as other systems do. Move exact ties to the even neighbour
+# before printing and leave every other value untouched.
+# `places` is the number of digits kept after the decimal point, and can be
+# negative. `x` is a tie when 2 * x * 10^places is an odd integer. Since 5 is
+# odd, y = x * 2^(places + 1) is then odd too, and a multiple of 5^-places when
+# rounding left of the decimal point. Powers of 2 keep this arithmetic exact.
+round_decimal_ties <- function(x, places) {
+  y <- abs(x) * 2^(places + 1)
+  y[is.na(y) | y >= 2^53] <- 0 # every double this large is an even integer
+  tie <- y %% 2 == 1
+  left <- tie & places < 0
+  tie[left] <- y[left] %% 5^-places[left] == 0
+  # the digit that is kept is even when y is 1 modulo 4: round toward zero
+  half <- ifelse(y[tie] %% 4 == 1, -0.5, 0.5) * 10^-places[tie]
+  x[tie] <- x[tie] + sign(x[tie]) * half
+  x
+}
+
 format_engineering <- function(vec, digits, num_zero, num_mark_dec) {
   finite <- is.finite(vec)
   out <- character(length(vec))
@@ -134,6 +154,7 @@ format_engineering <- function(vec, digits, num_zero, num_mark_dec) {
   # Find the decimal exponent without scaling the double. Round the original
   # value once, keeping enough digits to shift the decimal point by 0, 1 or 2.
   exponent <- as.integer(sub(".*e", "", sprintf("%.16e", x)))
+  x <- round_decimal_ties(x, digits + exponent %% 3L - exponent)
   sci <- sprintf("%.*e", digits + exponent %% 3L, x)
 
   # Rounding can change the exponent, e.g. 999.999 becomes 1.00e+03.

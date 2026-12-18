@@ -80,6 +80,7 @@ The \code{tt} function renders a table in different formats with various styling
 \item \code{style_tt()}: style fonts, colors, alignment, etc.
 \item \code{format_tt()}: format numbers, dates, strings, etc.
 \item \code{group_tt()}: row or column group labels.
+\item \code{\link[=interactive_tt]{interactive_tt()}} adds sorting, search, and filters to HTML tables.
 \item \code{save_tt()}: save the table to a file or return the table as a string.
 \item \code{print()}: print to a specific format, ex: \code{print(x, "latex")}
 \item \verb{theme_*()} functions apply a collection of format-specific or visual transformations to a \code{tinytable.}
@@ -140,33 +141,6 @@ span the full cell. HTML CSS and LaTeX commands are specific to their own format
 Use \code{format_tt(markdown = TRUE)} for simple inline emphasis, code and links.
 For full Pandoc Markdown processing in a knitted document, set the
 \code{tinytable_print_output} option to \code{"markdown"} and accept Markdown's styling limits.
-}
-
-\section{Tabulator (interactive tables)}{
-
-
-\strong{Experimental Feature:} The Tabulator.js integration is experimental and the API may change in future versions.
-
-The Tabulator.js library provides powerful interactive table features including sorting, filtering, pagination, data export, and real-time editing capabilities. This theme customizes the appearance and behavior of Tabulator tables.
-
-\strong{Features:}
-\itemize{
-\item Sorting and filtering of all columns
-\item Pagination with configurable page sizes
-\item Search functionality across all columns
-\item Multiple CSS themes and custom styling
-\item Real-time data export options
-\item Accessibility features (ARIA compliant)
-}
-
-\strong{Limitations:}
-\itemize{
-\item \code{style_tt()} supports most styling options (bold, italic, color, background, fontsize, etc.) with cell-level precision. Styles persist across sorting and pagination. Column-wide alignment only (row-specific \code{align}/\code{alignv} with \code{i} argument not supported)
-\item Row-based formatting (\code{format_tt()} with \code{i} argument) not supported
-\item Global stylesheets affect all tables in multi-table documents
-\item Date formatting uses Luxon tokens, not R's \code{strptime} format
-\item Boolean formatting requires \code{format_tt()} with \code{bool} argument for custom display
-}
 }
 
 \section{Global options}{

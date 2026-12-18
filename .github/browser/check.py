@@ -7,6 +7,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
+from interactive import check_interactive
+
+interactive = ("display", "grouped", "full", "both", "paged", "inserted", "blocked", "encoded")
 
 pages = Path(sys.argv[1]).resolve()
 engine = sys.argv[2]
@@ -18,7 +21,7 @@ cdn = "https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@"
 
 def check(page, case, mode, scripts=True):
     # Older documents load frozen paths. New ones must use the exact revision.
-    portable = case.startswith("custom-") or case in ("contrast", "portable", "bootstrap", "tabulator")
+    portable = case in interactive or case.startswith("custom-") or case in ("contrast", "portable", "bootstrap", "tabulator")
     legacy = case == "legacy"
     quarto = case in ("flatly", "darkly", "toggle")
     prefix = "main/inst/" if legacy else f"{revision}/inst/assets/"
@@ -39,18 +42,28 @@ def check(page, case, mode, scripts=True):
         if url.startswith(site):
             path = (pages / urlsplit(url).path.lstrip("/")).resolve()
             if path.is_relative_to(pages) and path.is_file():
+                if case == "blocked":
+                    return route.fulfill(path=path, headers={"Content-Security-Policy": "script-src 'none'"})
                 return route.fulfill(path=path)
         errors.append(f"Unexpected request: {url}")
         route.abort()
 
     page.route("**/*", serve)
     page.on("pageerror", lambda error: errors.append(str(error)))
+    if case == "inserted":
+        page.add_init_script("""window.MathJax = {typesetPromise: async rows => {
+            rows.forEach(row => row.dataset.typeset = 'yes');
+        }}""")
     page.goto(f"{site}{case}.html")
     assert not errors, errors
     assert seen == (set() if portable else set(assets)), seen
     assert page.evaluate('matchMedia("(prefers-color-scheme: dark)").matches') == (
         mode == "dark"
     )
+    if case in interactive:
+        check_interactive(page, case, scripts)
+        assert not errors, errors
+        return
     if case == "tabulator":
         rows = page.locator(".tabulator-row")
         rows.first.wait_for(state="visible")
@@ -239,6 +252,7 @@ with sync_playwright() as pw:
     browser = getattr(pw, engine).launch(executable_path=os.getenv("BROWSER_PATH"))
     print(engine, browser.version)
     for case in (
+        *interactive,
         "contrast",
         "custom-tinytable",
         "custom-bootstrap",
@@ -262,7 +276,7 @@ with sync_playwright() as pw:
                 raise
             finally:
                 page.close()
-    for case in ("linked", "portable"):
+    for case in ("linked", "portable", "full", "paged"):
         print(case, "without JavaScript", flush=True)
         page = browser.new_page(java_script_enabled=False, color_scheme="light")
         check(page, case, "light", scripts=False)

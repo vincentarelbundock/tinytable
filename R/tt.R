@@ -6,6 +6,7 @@
 #' * `style_tt()`: style fonts, colors, alignment, etc.
 #' * `format_tt()`: format numbers, dates, strings, etc.
 #' * `group_tt()`: row or column group labels.
+#' * [interactive_tt()] adds sorting, search, and filters to HTML tables.
 #' * `save_tt()`: save the table to a file or return the table as a string.
 #' * `print()`: print to a specific format, ex: `print(x, "latex")`
 #' * `theme_*()` functions apply a collection of format-specific or visual transformations to a `tinytable.`
@@ -47,7 +48,6 @@
 #' @template dependencies
 #' @template latex_preamble
 #' @template limitations_word_markdown
-#' @template tabulator
 #' @template global_options
 #' @template order_of_operations
 #'
@@ -188,11 +188,16 @@ tt.default <- function(
     tab <- format_tt(tab, digits = digits)
   }
 
-  # baseline character format
-  # twice because format() leaves Date type, which cannot be partially reasigned
-  # with indexed format_tt(i)
-  tab <- data.frame(lapply(tab, format))
-  tab <- data.frame(lapply(tab, trimws))
+  # Plain vectors can be formatted and trimmed together. Other columns may
+  # need the intermediate data frame for class-specific format() methods.
+  if (nrow(tab) >= 512L && all(vapply(tab, function(v) {
+    is.null(attributes(v)) && (is.numeric(v) || is.character(v))
+  }, logical(1)))) {
+    tab <- data.frame(lapply(tab, format_plain_column))
+  } else {
+    tab <- data.frame(lapply(tab, format))
+    tab <- data.frame(lapply(tab, trimws))
+  }
   colnames(tab) <- colnames(x)
 
   # `tinytable_init()` rather than `new("tinytable", ...)`: the `initialize`
@@ -301,4 +306,14 @@ tt.data.table <- function(x, ...) {
 #' @export
 tt.tbl_df <- function(x, ...) {
   tt.default(x, ...)
+}
+
+# Format all distinct values together so format() sees the full precision range.
+# Sample first to avoid building a dictionary for mostly unique columns.
+format_plain_column <- function(v) {
+  if (length(unique(v[seq_len(256L)])) < 128L) {
+    values <- unique(v)
+    return(trimws(format(values))[match(v, values)])
+  }
+  trimws(format(v))
 }

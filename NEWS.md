@@ -2,6 +2,7 @@
 
 ## Development
 
+* `interactive_tt()` adds sorting, search, column filters, pagination, export, row selection and column controls to standard HTML tables. R formatting and styling are preserved. Original values are embedded only for columns selected with `raw` (#713).
 * Tabulator preserves escaped and formatted text when omitting row groups. It now respects output-specific formatting, uses plot values for bars, and separates JavaScript numbers from display decimal marks.
 * Repeated row group insertions, multi-cell footnotes and column subsetting preserve the intended cells. Binding tables moves the second table's footnote markers with its rows and columns.
 * Formatting functions now report errors instead of silently returning the original values. Decimal formatting honors `num_zero = TRUE` for whole-number columns.

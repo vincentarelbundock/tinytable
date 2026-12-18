@@ -65,6 +65,13 @@ subset.tinytable <- function(x, subset, select, drop = FALSE, ...) {
   x@data_body <- x@data_body[r, kept, drop = FALSE]
   x@data <- x@data[r, kept, drop = FALSE]
 
+  if (is.null(attr(x, "html_interactive", exact = TRUE))) x@html_interactive <- list()
+  if (length(x@html_interactive)) {
+    for (name in c(interactive_selectors, "filter")) {
+      x@html_interactive[[name]] <- x@html_interactive[[name]][kept]
+    }
+  }
+
   for (k in seq_along(x@notes)) {
     n <- x@notes[[k]]
     if (is.list(n) && any(!n$j %in% seq_len(new_ncol))) {

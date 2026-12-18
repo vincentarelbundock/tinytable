@@ -119,6 +119,19 @@ setMethod(
       )
     }
 
+    # class
+    cl <- x@html_class
+    if (!grepl("(^|[[:space:]])tinytable([[:space:]]|$)", cl)) {
+      cl <- paste("tinytable", cl)
+    }
+
+    template <- sub(
+      "$tinytable_HTML_CLASS",
+      cl,
+      template,
+      fixed = TRUE
+    )
+
     # (pseudo-)unique table IDs
     id <- get_id("")
     x@id <- id
@@ -129,6 +142,14 @@ setMethod(
       template,
       fixed = TRUE
     )
+    if (length(x@html_interactive)) {
+      cells <- x@style_other
+      label <- cells$i %in% x@group_index_i & cells$j == 1 & cells$colspan == ncol(x)
+      manual <- cells$rowspan > 1 | (cells$colspan > 1 & !label)
+      if (any(manual & cells$i >= 0, na.rm = TRUE)) {
+        stop("Interactive tables do not support manual cell spans. Use automatic row spans or group_tt().", call. = FALSE)
+      }
+    }
     styles <- html_cell_styles(x)
     template[grep("tinytable css entries after", template)] <- paste(styles$rules, collapse = "\n")
 
@@ -162,30 +183,63 @@ setMethod(
 
     i_idx <- seq_len(nrow(x@data_body))
 
-    # Generate all cells at once using matrix operations
-    row_indices <- rep(i_idx, each = ncol(x@data_body))
-    col_indices <- rep(
-      seq_len(ncol(x@data_body)),
-      times = nrow(x@data_body)
-    )
-    cell_values <- as.vector(t(x@data_body))
-
     attrs <- as.vector(t(styles$attrs[x@nhead + i_idx, , drop = FALSE]))
-    cells <- sprintf(
-      '<td data-row="%d" data-col="%d"%s>%s</td>',
-      row_indices, col_indices, attrs, cell_values
-    )
-    # Keep row boundaries even if all cells of a row are covered.
-    cells[is.na(attrs)] <- ""
-    cells <- matrix(cells, ncol = ncol(x), byrow = TRUE)
-    body <- paste0("  <tr>", do.call(paste0, unname(as.data.frame(cells))), "</tr>")
-
     idx <- grep("$tinytable_HTML_BODY", template, fixed = TRUE)
-    template <- c(
-      template[1:(idx - 1)],
-      paste(strrep(" ", 13), body),
-      template[(idx + 1):length(template)]
-    )
+
+    # A browser with scripts enabled reads noscript as text, skipping DOM
+    # construction for the full static fallback. Only the header and footer
+    # are repeated in the live template. Rich content still uses the browser's
+    # HTML parser to handle entities, plots, math, and row groups.
+    opt <- x@html_interactive
+    if (isTRUE(opt$allow_lazy) && !isFALSE(opt$pagination) && length(i_idx) >= 100L &&
+        min(opt$pagination) < length(i_idx) && !length(x@group_index_i) &&
+        !mathjax && quartoprocessing &&
+        all(vapply(x@data_body, function(v) is.character(v) && !any(grepl("[<&\r]", v)), logical(1))) &&
+        !anyNA(attrs) && !any(grepl("span=", attrs, fixed = TRUE)) &&
+        !any(grepl("</?(noscript|template)", template, ignore.case = TRUE))) {
+      start <- grep("^      <table class=", template)
+      end <- which(template == "      </table>")
+      shell <- c(
+        "      </noscript>",
+        sprintf('      <template id="lazy_tinytable_%s">', id),
+        template[setdiff(start:end, idx)],
+        "      </template>"
+      )
+      template <- append(template, shell, after = end)
+      template <- append(template, "      <noscript>", after = start - 1L)
+      idx <- idx + 1L
+      x@html_interactive$lazy <- TRUE
+      # Plain text and generated classes are the only fields read by table.js.
+      # HTML permits omitting td and tr end tags before the next cell or row.
+      # Pandoc parses tables even when Quarto processing is disabled. Its
+      # HTML reader needs explicit end tags in knitted documents.
+      knit <- isTRUE(getOption("knitr.in.progress"))
+      td <- if (knit) "</td>" else ""
+      tr <- if (knit) "</tr>" else ""
+      if (!any(nzchar(attrs))) {
+        # Join columns directly, without allocating one string per cell.
+        columns <- unname(as.list(x@data_body))
+        body <- do.call(paste, c(columns, list(sep = paste0(td, "<td>"))))
+        body <- paste0("<tr><td>", body, td, tr, collapse = "")
+      } else {
+        cells <- paste0("<td", attrs, ">", as.vector(t(x@data_body)), td)
+        cells <- matrix(cells, ncol = ncol(x), byrow = TRUE)
+        body <- paste0("<tr>", do.call(paste0, unname(as.data.frame(cells))), tr, collapse = "")
+      }
+      template[idx] <- if (knit) body else paste0(body, "</tr>")
+    } else {
+      cells <- sprintf(
+        '<td data-row="%d" data-col="%d"%s>%s</td>',
+        rep(i_idx, each = ncol(x@data_body)),
+        rep(seq_len(ncol(x@data_body)), times = nrow(x@data_body)),
+        attrs, as.vector(t(x@data_body))
+      )
+      # Keep row boundaries even if all cells of a row are covered.
+      cells[is.na(attrs)] <- ""
+      cells <- matrix(cells, ncol = ncol(x), byrow = TRUE)
+      body <- paste0("  <tr>", do.call(paste0, unname(as.data.frame(cells))), "</tr>")
+      template[idx] <- paste(paste(strrep(" ", 13), body), collapse = "\n")
+    }
 
     x@table_string <- paste(template, collapse = "\n")
 

@@ -62,6 +62,8 @@ build_format <- function(x, output) {
 }
 
 build_tt <- function(x, output = NULL, data_only = FALSE) {
+  # Objects serialized before interactive_tt() lack this S4 slot.
+  if (is.null(attr(x, "html_interactive", exact = TRUE))) x@html_interactive <- list()
   x <- sanitize_output(x, output)
   output <- infer_output(x)
 
@@ -81,6 +83,12 @@ build_tt <- function(x, output = NULL, data_only = FALSE) {
     stop("Unsupported output format: '", output, "'. Supported formats are: html, latex, markdown, typst, docx, dataframe", call. = FALSE)
   )
 
+  if (output == "html" && length(x@html_interactive)) {
+    if (x@html_engine == "tabulator") {
+      stop("Use interactive_tt() with the standard or Bootstrap HTML engine.", call. = FALSE)
+    }
+    if (!length(x@names)) stop("Interactive tables require column headers.", call. = FALSE)
+  }
   x <- build_format(x, output)
 
   # insert group rows into body

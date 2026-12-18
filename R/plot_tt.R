@@ -276,8 +276,11 @@ plot_tt_lazy <- function(
 
     # Rank hack: prepend zero-padded rank to filename to allow sorting based on
     # file names in interactive tables like tabulator
-    last_values <- sapply(data, plot_data_rank)
-    ranks <- rank(last_values, ties.method = "first")
+    ranks <- if (is_html && length(x@html_interactive)) {
+      seq_along(data)
+    } else {
+      rank(sapply(data, plot_data_rank), ties.method = "first")
+    }
     n_digits <- nchar(as.character(length(data)))
     zero_padded_ranks <- sprintf(paste0("%0", n_digits, "d"), ranks)
 
@@ -415,6 +418,22 @@ plot_tt_lazy <- function(
   }
 
   x@data_body <- out
+
+  if (is_html && length(x@html_interactive) && !is.null(data)) {
+    idx <- match(i, x@index_body)
+    body <- which(!is.na(idx))
+    for (k in seq_along(j)) {
+      if (!length(body) || !x@html_interactive$sort[j[k]]) next
+      values <- lapply(data[(k - 1L) * length(i) + body], plot_data_rank)
+      # Custom plots can consume arbitrary data with no numeric sorting key.
+      if (!all(vapply(values, function(v) is.numeric(v) && length(v) == 1L, logical(1)))) next
+      key <- as.character(j[k])
+      score <- x@html_interactive$plots[[key]]
+      if (is.null(score)) score <- rep(NA_real_, nrow(x@data))
+      score[idx[body]] <- unlist(values, use.names = FALSE)
+      x@html_interactive$plots[[key]] <- score
+    }
+  }
 
   # Mark columns with HTML content for HTML formatter in Tabulator
   # For custom functions with PNG images, also add rank fields for sorting
