@@ -128,3 +128,18 @@ both <- function(x, sel) format_tt(x, j = c(sel, b), digits = 2)
 expect_error(both(input, stop("invalid selector")), "invalid selector")
 once <- format_tt(tab, i = "colnames", j = c(1, 1), fn = make.unique)
 expect_identical(colnames(build_tt(once, "html")), c("a", "b"))
+
+local({
+  probe <- new.env()
+  sel <- bquote({
+    assign("ran", TRUE, envir = .(probe))
+    1L
+  })
+  expect_error(format_tt(input, j = c(sel), digits = 2))
+  expect_null(probe$ran)
+})
+labels <- data.frame(f = factor(c("a", "b")))
+for (rows in list(NULL, 2L)) {
+  formatted <- format_tt(tt(labels), i = rows, other = identity)
+  expect_identical(build_tt(formatted, "html")@data_body$f, c("a", "b"))
+}

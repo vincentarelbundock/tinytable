@@ -68,7 +68,7 @@ nse_j <- function(data, j_expr, pf, predicates) {
         if (length(bad)) stop("Unknown column in `j`: ", paste(bad, collapse = ", "), call. = FALSE)
         return(column_positions(labels, names(data)))
       }
-      return(do.call(c, values))
+      return(do.call(c, values, quote = TRUE))
     }
   }
 
