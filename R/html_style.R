@@ -673,3 +673,13 @@ setMethod(
     return(x)
   }
 )
+
+html_width_style <- function(x) {
+  width <- x@width
+  if (length(width) <= 1L || length(width) != ncol(x) || sum(width) == 0) {
+    x@style <- data.frame()
+    return(x)
+  }
+  css <- sprintf("width: %s;", format_markup_unit(width / sum(width) * 100, "%"))
+  style_tt_lazy(x, j = seq_along(width), html_css = css)
+}

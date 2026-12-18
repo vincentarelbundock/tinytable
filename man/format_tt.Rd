@@ -131,7 +131,7 @@ as \code{12e+03} by default or \code{12.00e+03} with \code{num_zero = TRUE}.
 
 \item{linebreak}{NULL or a single string. If it is a string, replaces that string with appropriate line break sequences depending on the output format (HTML: \verb{<br>}, LaTeX: \verb{\\\\\\\\}, Typst: \verb{\\\\ }). Markdown output is excluded from line break replacement.}
 
-\item{output}{Apply formatting only if the \code{tt()} object is rendered in the specified format. A character vector of one or more of "latex", "html", "typst", or "markdown". If \code{NULL} (default), apply formatting regardless of the output format.}
+\item{output}{Apply formatting only if the \code{tt()} object is rendered in the specified format. A character vector of one or more of "latex", "html", "typst", "docx", or "markdown". If \code{NULL} (default), apply formatting regardless of the output format.}
 
 \item{num_zero_leading}{Logical. When \code{digits} is set, use \code{FALSE} to display
 fractions such as \code{0.35} and \code{-0.35} as \code{.35} and \code{-.35}. Values rounded to

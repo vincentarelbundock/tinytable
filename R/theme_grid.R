@@ -9,6 +9,10 @@ theme_grid <- function(x, ...) {
   x <- theme_latex(x, inner = "hlines, vlines,")
   x <- theme_html(x, engine = "bootstrap", class = "table table-bordered")
 
+  x <- build_prepare(x, function(x) {
+    style_tt(x, i = (1 - x@nhead):nrow(x), line = "tblr", line_width = 0.05)
+  }, output = "docx")
+
   # finalize: after table is drawn
   fn <- function(x) {
     x@table_string <- sub(

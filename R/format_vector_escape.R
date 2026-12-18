@@ -7,6 +7,14 @@ format_vector_escape <- function(vec, output = "latex", ...) {
     return(vec)
   }
 
+  if (identical(output, "docx")) {
+    # XML escaping always happens at serialization. Mark literal text so
+    # the later inline renderer skips both Markdown and dollar math.
+    keep <- !is.na(vec) & nzchar(vec)
+    vec[keep] <- paste0("\016", gsub("[\016\017]", "", vec[keep]), "\017")
+    return(vec)
+  }
+
   # Define escape patterns for each output format
   escape_patterns <- list(
     latex = list(

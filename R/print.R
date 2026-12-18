@@ -73,12 +73,18 @@ knit_print.tinytable <- function(
     return(print_png(x, output))
   }
 
+  # The table may have been constructed outside the knitting directory.
+  if (identical(output, "docx") || (is.null(output) && identical(knitr::pandoc_to(), "docx"))) {
+    x@output_dir <- getwd()
+  }
   # lazy styles get evaluated here, at the very end
   x <- build_tt(x, output = output)
   out <- x@table_string
 
   if (isTRUE(x@output %in% c("html", "typst"))) {
     out <- knitr_fence(out, x@output)
+  } else if (x@output == "docx") {
+    out <- docx_knit(x)
   }
 
   class(out) <- "knit_asis"
@@ -116,6 +122,7 @@ pkgdown_print.tinytable <- function(x, visible = TRUE) {
 #' + `"html"`: HTML table. In interactive mode, displayed in the viewer pane.
 #' + `"latex"`: LaTeX table using tabularray.
 #' + `"markdown"`: plain text markdown table.
+#' + `"docx"`: WordprocessingML for an editable Word table.
 #' + `"typst"`: Typst table.
 #' + `"dataframe"`: formatted data frame.
 #' + `"knitr"`: PNG screenshot via `webshot2`, returned through `knitr::include_graphics()`. Useful for embedding styled tables in Rmarkdown or Quarto documents. Requires the `webshot2` package.
@@ -151,6 +158,10 @@ print.tinytable <- function(
   }
 
   output <- infer_output(x)
+  if (identical(output, "docx") && isTRUE(getOption("knitr.in.progress"))) {
+    cat(knit_print.tinytable(x, output = "docx"), "\n")
+    return(invisible(x))
+  }
 
   dir <- getOption("tinytable_tempdir", default = tempdir())
   dir <- sub("\\/$", "", dir)
@@ -177,6 +188,8 @@ print.tinytable <- function(
     } else {
       return(out)
     }
+  } else if (output == "docx") {
+    cat(docx_fragment(x), "\n")
   } else if (output %in% c("latex", "typst", "markdown")) {
     cat(tab, "\n")
   } else if (output == "html") {

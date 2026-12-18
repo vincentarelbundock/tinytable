@@ -5,6 +5,7 @@
 #' @param x The tinytable object to be saved.
 #' @param output String or file path.
 #' + If `output` is "markdown", "latex", "html", or "typst", the table is returned in a string as an `R` object.
+#' + If `output` is "docx", return a WordprocessingML fragment. Use a .docx file path to create a document with embedded images.
 #' + If `output` is "dataframe", the formatted table is returned as a data frame.
 #' + If `output` is a valid file path, the table is saved to file. The supported extensions are: .docx, .html, .png, .pdf, .tex, .typ, and .md (with aliases .txt, .Rmd and .qmd).
 #' + If `theme_html(portable = TRUE)` or `theme_typst(portable = TRUE)` is used,
@@ -35,7 +36,9 @@ save_tt <- function(
   assert_flag(overwrite)
 
 
-  if (identical(output, "markdown")) {
+  if (identical(output, "docx")) {
+    return(docx_fragment(build_tt(x, output = "docx")))
+  } else if (identical(output, "markdown")) {
     out <- build_tt(x, output = "markdown")@table_string
     return(as.character(out))
   } else if (identical(output, "html")) {
@@ -79,10 +82,10 @@ save_tt <- function(
     "rmd" = "markdown",
     "qmd" = "markdown",
     "txt" = "markdown",
-    "docx" = "markdown",
+    "docx" = "docx",
     "typ" = "typst",
     stop(
-      "The supported file extensions are: .png, .html, .pdf, .tex, .typ, .qmd, .Rmd, .txt, .docx, and .md. Supported output formats are: markdown, latex, typst, html, and dataframe.",
+      "The supported file extensions are: .png, .html, .pdf, .tex, .typ, .qmd, .Rmd, .txt, .docx, and .md. Supported output formats are: markdown, latex, typst, docx, html, and dataframe.",
       call. = FALSE
     )
   )
@@ -152,8 +155,7 @@ save_tt <- function(
     }
     unlink(f)
   } else if (file_ext == "docx") {
-    assert_dependency("pandoc")
-    pandoc::pandoc_convert(text = x@table_string, to = "docx", output = output)
+    docx_save(x, output)
   }
 
   return(invisible(path.expand(output)))

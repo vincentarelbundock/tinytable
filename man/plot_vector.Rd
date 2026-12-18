@@ -20,7 +20,7 @@ plot_vector(
 )
 }
 \arguments{
-\item{output}{Output format. One of "html", "latex", "typst", "markdown", etc.}
+\item{output}{Output format. One of "html", "latex", "typst", "docx", "markdown", etc.}
 
 \item{fun}{String or function to generate inline plots.
 \itemize{
@@ -61,6 +61,7 @@ plot_vector(
 \item{...}{Extra arguments are passed to the function in \code{fun}. Important: Custom plotting functions must always have \code{...} as an argument.}
 }
 \value{
+For \code{output = "docx"}, the result contains local image paths.
 A character vector with plot file paths or HTML tags.
 }
 \description{

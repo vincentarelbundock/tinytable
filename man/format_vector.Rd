@@ -30,7 +30,7 @@ format_vector(
 \arguments{
 \item{x}{A vector to be formatted.}
 
-\item{output}{Output format. One of "html", "latex", "typst", "markdown", etc.}
+\item{output}{Output format. One of "html", "latex", "typst", "docx", "markdown", etc.}
 
 \item{digits}{Number of significant digits or decimal places, depending on the \code{num_fmt} argument.
 \itemize{
@@ -97,6 +97,7 @@ zero by default. Add \code{print-zero-integer=false} to the format string in
 \code{options(tinytable_siunitx_table_format = ...)} to omit it even for zero.}
 }
 \value{
+For \code{output = "docx"}, the result contains WordprocessingML runs.
 A character vector with formatted values.
 }
 \description{

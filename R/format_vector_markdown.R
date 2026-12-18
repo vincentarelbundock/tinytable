@@ -3,7 +3,10 @@ format_vector_markdown <- function(vec, output_format, ...) {
     return(NULL)
   }
 
-  if (output_format %in% c("html", "bootstrap", "tabulator")) {
+  if (output_format == "docx") {
+    if (!length(vec)) return(vec)
+    ifelse(is.na(vec), NA_character_, paste0("\005", vec, "\006"))
+  } else if (output_format %in% c("html", "bootstrap", "tabulator")) {
     vapply(
       vec,
       function(k) {

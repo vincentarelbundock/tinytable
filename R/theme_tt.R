@@ -11,6 +11,7 @@
 #' @export
 theme_tt <- function(x, theme, ...) {
   format_functions <- paste(c(
+    "* theme_docx()",
     "* theme_html()",
     "* theme_latex()",
     "* theme_typst()"

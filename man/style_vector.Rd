@@ -21,7 +21,7 @@ style_vector(
 \arguments{
 \item{x}{A vector to be styled.}
 
-\item{output}{Output format for styling. One of "html", "latex", "typst", "markdown", "ansi". Defaults to "html".}
+\item{output}{Output format for styling. One of "html", "latex", "typst", "docx", "markdown", "ansi". Defaults to "html".}
 
 \item{bold}{Logical; if \code{TRUE}, text is styled in bold. Must be of length 1 or \code{length(x)}.}
 
@@ -56,6 +56,7 @@ style_vector(
 \item{indent}{Text indentation in em units. Must be of length 1 or \code{length(x)}. Positive values only.}
 }
 \value{
+For \code{output = "docx"}, the result contains WordprocessingML paragraphs.
 A character vector with applied styling.
 }
 \description{

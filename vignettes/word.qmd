@@ -1,36 +1,97 @@
-
 # Microsoft Word `.docx`
 
-To create Word documents, `tinytable` proceeds in two steps:
+Use `save_tt()` to create a Word document containing an editable table.
+You can change the text, resize columns, and edit cell colors in Word.
 
-1. Generate a markdown table.
-2. Call the external [Pandoc software](https://pandoc.org/) to convert the markdown table to a Word document.
-
-This workflow is powerful, because Pandoc recognizes many different table structures, including column and row spans, header groups, etc.
-
-Unfortunately, this workflow also limits the range of styling options available in Word. Indeed, many arguments in the `style_tt()` function do not have formal markdown notation to represent them, and are thus unavailable. For example, while `italic`, `bold`, and `strikeout`, are supported, `color` and `background` are not.
-
-Beyond these constraints, the `tinytable` functionality related to formatting, grouping, and more remain relevant to Word. Please visit [https://vincentarelbundock.github.io/tinytable/](https://vincentarelbundock.github.io/tinytable/) to learn more.
-
-## Images to Word
-
-Users who want full styling capabilities in Word can save tables as image files and insert them in their documents. Here is an example Quarto notebook illustrating this workflow.
-
-````{verbatim}
----
-format: docx
----
-
-```{r}
-#| out-width: "50%"
+```r
 library(tinytable)
 
-options(tinytable_save_overwrite = TRUE)
+cars <- tt(
+  head(mtcars[, c("mpg", "cyl", "hp")]),
+  width = c(.4, .3, .3),
+  caption = "Fuel economy and engine specifications",
+  notes = "Fuel economy is measured in miles per US gallon."
+) |>
+  group_tt(j = list(Engine = 2:3)) |>
+  theme_striped() |>
+  style_tt(i = -1:0, background = "#234567", color = "white",
+           bold = TRUE, align = "c") |>
+  style_tt(i = 0, line = "b", line_color = "#007755", line_width = .15) |>
+  style_tt(i = 1:6, j = 1:3, align = "r") |>
+  style_tt(i = "notes", italic = TRUE, fontsize = .9)
 
-tt(mtcars[1:10, 1:5]) |>
-  style_tt(j = 2:3, background = "black", color = "white") |>
-  save_tt("table_01.png")
-
-knitr::include_graphics("table_01.png")
+save_tt(cars, "cars.docx")
 ```
-````
+
+Standalone Word export uses `utils::zip()` to package the document.
+If a working `zip` command is unavailable, install the optional R package
+with `install.packages("zip")`. Pandoc and Microsoft Word are unnecessary
+for creating the file.
+
+## Quarto and R Markdown
+
+For a Quarto document with `format: docx` or an R Markdown document with
+`output: word_document`, print the table object as the last expression
+in a chunk. For a loop, use `print()` in a chunk with `results = "asis"`.
+The knitr method passes raw WordprocessingML to Pandoc. The table never
+passes through a Markdown table representation.
+Use `output = "docx"` in `style_tt()`, `format_tt()` or `plot_tt()` to
+apply a change exclusively to Word.
+
+```r
+cars |>
+  style_tt(j = 1, i = 1:6, color = "navy", output = "docx") |>
+  theme_docx(number_caption = TRUE)
+```
+
+Headers repeat on each page by default. Use `theme_docx(repeat_header = FALSE)`
+to disable this or `theme_docx(split = TRUE)` to allow long rows to break
+across pages. The optional `table_style` argument takes a Word table style ID
+from your reference document. Explicit cell formatting takes precedence.
+Caption numbers are Word sequence fields. Update fields in Word to refresh
+the sequence. Raw XML tables bypass Pandoc's table processing, including
+automatic cross-references.
+
+## Content and layout
+
+- Word sizes tables to their content unless you specify `width`.
+- Markdown in cells, group labels, captions and notes is literal by default.
+  `format_tt(markdown = TRUE)` supports simple bold, italic, strikeout, code,
+  superscript, subscript and HTTP(S) links. For Pandoc's full Markdown
+  processing, set `options(tinytable_print_output = "markdown")` when knitting.
+  That path uses Markdown's more limited table styling.
+- Dollar-delimited math supports simple Office equations, including Greek
+  letters, fractions, square roots, scripts, accents such as `\hat{\beta}`
+  and plain text such as `\text{Adj. }`. Both `$x^2$` and `$$x^2$$` produce
+  an inline equation. Unsupported commands remain
+  visible as source. For example, `format_tt(math = TRUE)` turns `"x^2"`
+  into an editable equation.
+- `plot_tt()` embeds generated plots and local PNG, JPEG and GIF files.
+  When knitting, Pandoc also handles SVG files and HTTP(S) image URLs.
+  Set `width_plot` and `height_plot` to the image dimensions for JPEG and GIF
+  files in standalone documents. For PNG files the dimensions are read directly.
+- Word uses 11 points per em. Decimal alignment falls back to centering.
+  Borders span the entire cell, even with `line_trim`. CSS and LaTeX options
+  are specific to their respective formats.
+- `save_tt(cars, "docx")` returns the XML fragment for debugging. To include
+  images, write a `.docx` file or knit the table in a document.
+
+## Mixing text, math and graphics in a cell
+
+Use `format_tt(markdown = TRUE)` for inline Markdown and dollar signs for
+equations. In Word, `plot_tt()` also recognizes this markup around the
+`%s` placeholder in `sprintf`. The example below places a bold label before
+each miniature chart. To use an existing illustration instead, replace
+`fun` and `data` with `images` containing one local file path per row.
+
+```r
+sales <- data.frame(Item = c("**Burger**", "*Tofu*"),
+                    Change = c("$104-84=20$", "$78-35=43$"),
+                    Trend = "")
+tt(sales, width = c(.25, .30, .45), height = 2) |>
+  format_tt(j = 1, markdown = TRUE) |>
+  plot_tt(j = 3, fun = "line", color = "teal",
+          data = list(data.frame(x = 1:4, y = c(84, 90, 87, 104)),
+                      data.frame(x = 1:4, y = c(35, 43, 60, 78))),
+          sprintf = "**Orders**  %s")
+```

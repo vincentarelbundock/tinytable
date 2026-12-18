@@ -7,11 +7,13 @@
 #' ANSI escape codes by setting `theme_markdown(ansi = TRUE)`. This allows for rich formatting in 
 #' compatible terminal environments.
 #'
-#' @section Word limitations:
+#' @section Word output:
 #'
-#' Word tables only support these styles: italic, bold, strikeout. The `width` argument is also unavailable.
-#' Moreover, the `style_tt()` function cannot be used to style headers inserted by the `group_tt()` function;
-#' instead, you should style the headers directly in the header definition using markdown syntax:
-#' `group_tt(i = list("*italic header*" = 2))`. These limitations are due to the fact that we create 
-#' Word documents by converting a markdown table to .docx via the Pandoc software, which requires 
-#' going through a text-only intermediate format.
+#' Word tables are editable. Cell styles, colors, borders, row and column groups,
+#' merged cells, widths, captions and notes are written directly as WordprocessingML.
+#' Use `theme_docx()` to control pagination and caption numbering.
+#' Word uses 11 points per em. Decimal alignment centers the text. Trimmed rules
+#' span the full cell. HTML CSS and LaTeX commands are specific to their own formats.
+#' Use `format_tt(markdown = TRUE)` for simple inline emphasis, code and links.
+#' For full Pandoc Markdown processing in a knitted document, set the
+#' `tinytable_print_output` option to `"markdown"` and accept Markdown's styling limits.

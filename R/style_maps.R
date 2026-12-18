@@ -56,11 +56,11 @@ style_backend_inputs <- function(x, keep) {
 #' l/c/r codes and routes "d" to siunitx d-columns separately.
 #'
 #' @param code Character vector of alignment codes (l, c, d, r)
-#' @param target Backend name: "css", "typst", or "tabulator"
+#' @param target Backend name: "css", "typst", "docx", or "tabulator"
 #' @return Character vector of backend-specific alignment values
 #' @keywords internal
 #' @noRd
-map_align <- function(code, target = c("css", "typst", "tabulator")) {
+map_align <- function(code, target = c("css", "typst", "tabulator", "docx")) {
   target <- match.arg(target)
   map <- c(l = "left", c = "center", d = "center", r = "right")
   idx <- which(code %in% names(map))

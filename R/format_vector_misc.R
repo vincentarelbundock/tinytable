@@ -65,6 +65,8 @@ format_vector_linebreak <- function(vec, linebreak = NULL, output = NULL, ...) {
     if (any(grepl(linebreak, vec, fixed = TRUE))) {
       vec <- sprintf("{%s}", vec)
     }
+  } else if (output == "docx") {
+    lb <- "\n"
   } else if (output == "typst") {
     # needs a space in typst
     lb <- " \\ "
@@ -80,7 +82,10 @@ format_vector_quarto <- function(vec, output_format, ...) {
     return(NULL)
   }
 
-  if (output_format %in% c("html", "bootstrap", "tabulator")) {
+  if (output_format == "docx") {
+    if (!length(vec)) return(vec)
+    ifelse(is.na(vec), NA_character_, paste0("\005", vec, "\006"))
+  } else if (output_format %in% c("html", "bootstrap", "tabulator")) {
     sprintf('<span data-qmd="%s"></span>', vec)
   } else if (output_format == "latex") {
     assert_dependency("base64enc")

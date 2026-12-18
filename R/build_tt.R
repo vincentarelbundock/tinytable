@@ -66,9 +66,10 @@ build_tt <- function(x, output = NULL) {
     },
     latex = swap_class(x, "tinytable_tabularray"),
     markdown = swap_class(x, "tinytable_grid"),
+    docx = swap_class(x, "tinytable_docx"),
     typst = swap_class(x, "tinytable_typst"),
     dataframe = swap_class(x, "tinytable_dataframe"),
-    stop("Unsupported output format: '", output, "'. Supported formats are: html, latex, markdown, typst, dataframe", call. = FALSE)
+    stop("Unsupported output format: '", output, "'. Supported formats are: html, latex, markdown, typst, docx, dataframe", call. = FALSE)
   )
 
   x@output <- output
@@ -95,12 +96,20 @@ build_tt <- function(x, output = NULL) {
 
   # pre-process: theme_*() calls that need formatting conditional on @output
   # this is useful after rbind() because we now have the final indices and headers
+  # Word permits just one border per edge. Resolve default theme rules
+  # before explicit styles, even though themes compute their rows lazily.
+  if (output == "docx") {
+    explicit_styles <- x@lazy_style
+    x@lazy_style <- list()
+  }
   for (p in x@lazy_prepare) {
     o <- attr(p, "output")
     if (is.null(o) || x@output %in% o) {
       x <- p(x)
     }
   }
+
+  if (output == "docx") x@lazy_style <- c(x@lazy_style, explicit_styles)
 
   # plots and images
   for (l in x@lazy_plot) {
@@ -146,6 +155,10 @@ build_tt <- function(x, output = NULL) {
     p <- lazy_style[[k]]
     o <- attr(p, "output")
     if (is.null(o) || x@output %in% o) {
+      # With no column names, the bottom group occupies style row 0.
+      if (output == "docx" && !length(x@names) && isTRUE(attr(p, "tt_group_j"))) {
+        p$i <- p$i + 1L
+      }
       p[["x"]] <- x
       x <- eval(p)
       if (nrow(x@style) > 0L) style_frames[[k]] <- x@style
@@ -210,7 +223,7 @@ build_tt <- function(x, output = NULL) {
   }
 
   x@table_string <- lines_drop_consecutive_empty(x@table_string)
-  if (x@markdown_style == "gfm") {
+  if (output == "markdown" && x@markdown_style == "gfm") {
     assert_dependency("pandoc")
     x@table_string <- paste(
       pandoc::pandoc_convert(text = x@table_string, to = "gfm"),

@@ -2,6 +2,12 @@
 
 ## Development
 
+* **Breaking change for Word documents**. Cells, group labels, captions and notes now treat Markdown as literal text by default. Use `format_tt(markdown = TRUE)` for simple inline formatting. To restore Pandoc's Markdown tables and citations in knitted documents, set `options(tinytable_print_output = "markdown")`. Native Word output supports a subset of TeX and preserves unsupported equations as source.
+
+* `subset()` keeps column widths aligned with selected and reordered columns. In HTML, setting column widths or row height with `tt()` preserves the selected theme's options.
+
+* Word export now creates editable tables with colors, text styles, borders, merged cells, widths, and embedded images. Standalone `.docx` files use the system zip command or the optional `zip` package. Quarto and R Markdown use the same Word renderer. See `theme_docx()` for pagination and caption numbering.
+
 * LaTeX columns with `align = "d"` now retain scientific exponents. Issue #731.
 * Typst tables with `format_tt(math = TRUE)` now keep missing values outside math mode so the document compiles. Issue #733.
 * Scientific notation with `num_zero = FALSE` now trims trailing zeros from the mantissa and preserves the exponent, including `e+00`. Issue #724.
