@@ -48,7 +48,9 @@ theme_html(
 
 \item{script}{String. Custom JavaScript code or script tags to inject into the HTML output. Useful for loading external JavaScript libraries like Plotly, D3, etc.}
 
-\item{portable}{Logical. Sets whether to create portable HTML output with embedded Javascript, CSS, and base64-encoded images.}
+\item{portable}{Logical. By default, HTML tables link to a fixed revision of tinytable's CSS and JavaScript on jsDelivr.
+Set to \code{TRUE} to embed the installed copies and encode local images as base64.
+Custom URLs and third-party resources such as Bootstrap, Tabulator, and MathJax may still require network access.}
 
 \item{tabulator_columns}{Custom column definitions.}
 

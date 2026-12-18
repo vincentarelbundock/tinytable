@@ -44,6 +44,8 @@ strip_random_sequential <- function(x, stem = "tinytable_css_") {
   replaced
 }
 strip_random <- function(x) {
+  # Check the actual pin in test-assets.R, independent of markup snapshots.
+  x <- gsub("tinytable@[0-9a-f]{40}/inst/assets/", "tinytable@SHA/inst/assets/", x)
   for (stem in c(
     "tableFns_",
     "tinytable_(?!css)",

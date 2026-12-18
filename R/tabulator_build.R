@@ -11,8 +11,7 @@
 tabulator_js_cdn <- "https://cdn.jsdelivr.net/npm/tabulator-tables@6.3/dist/js/tabulator.min.js"
 tabulator_cdn_base <- "https://cdn.jsdelivr.net/npm/tabulator-tables@6.3/dist/css/"
 tabulator_css_cdn <- paste0(tabulator_cdn_base, "tabulator.min.css")
-tinytable_tabulator_theme_cdn <- "https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tabulator_tinytable.min.css"
-tinytable_js_cdn <- "https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"
+tinytable_tabulator_theme_cdn <- asset_url("tabulator_tinytable.min.css")
 fontawesome_css_cdn <- "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css"
 
 tabulator_default_css_block <- sprintf(

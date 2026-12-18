@@ -11,7 +11,9 @@
 #'   - A URL to an external stylesheet (must start with http/https and end with .css)
 #'   - Inline CSS content as a string
 #' @param script String. Custom JavaScript code or script tags to inject into the HTML output. Useful for loading external JavaScript libraries like Plotly, D3, etc.
-#' @param portable Logical. Sets whether to create portable HTML output with embedded Javascript, CSS, and base64-encoded images.
+#' @param portable Logical. By default, HTML tables link to a fixed revision of tinytable's CSS and JavaScript on jsDelivr.
+#'   Set to `TRUE` to embed the installed copies and encode local images as base64.
+#'   Custom URLs and third-party resources such as Bootstrap, Tabulator, and MathJax may still require network access.
 #' @param tabulator_stylesheet Character string. CSS stylesheet theme for Tabulator.js tables.
 #'   Default is "bootstrap5". Available options: "default", "simple", "midnight", "modern",
 #'   "site", "site_dark", "bootstrap3", "bootstrap4", "bootstrap5", "semanticui", "bulma",
@@ -80,12 +82,6 @@ theme_html <- function(
 
   if (!is.null(css_rule)) {
     assert_string(css_rule)
-    # Handle shortcut strings
-    if (css_rule == "tinytable") {
-      css_rule <- "https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css"
-    } else if (css_rule == "dark") {
-      css_rule <- "https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable_dark.css"
-    }
     x@html_css_rule <- css_rule
   }
 

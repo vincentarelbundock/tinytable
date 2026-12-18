@@ -114,11 +114,8 @@ styles_to_css <- function(x) {
 }
 
 
-# Borders are drawn on the ::before and ::after pseudo-elements by the
-# stylesheet in inst/tinytable.css. The default HTML output loads that
-# stylesheet from a CDN, where an older version may still draw solid rules
-# only. Emitting these rules alongside the table's own CSS makes dashed and
-# dotted rules work with any version of the stylesheet.
+# Match inst/assets/tinytable.css even with an older custom stylesheet
+# that draws only solid rules on the ::before and ::after pseudo-elements.
 line_type_css <- function(table_id) {
   sprintf(
     '    #%s :is(td, th)[class*="tinytable_css_"]::before { border-top: calc(var(--border-top) * var(--line-width-top)) var(--line-type-top, solid) var(--line-color-top); border-right: calc(var(--border-right) * var(--line-width-right)) var(--line-type-right, solid) var(--line-color-right); border-left: calc(var(--border-left) * var(--line-width-left)) var(--line-type-left, solid) var(--line-color-left); }

@@ -1,9 +1,9 @@
-.PHONY: help check-ascii website tabulator-dev tabulator-prod tabulator-build tabulator-watch tabulator-clean tabulator-check tabulator-install tabulator-serve
+.PHONY: help assets-check assets-update assets-legacy check-ascii website tabulator-dev tabulator-prod tabulator-build tabulator-watch tabulator-clean tabulator-check tabulator-install tabulator-serve
 
 TABULATOR_SCSS_FILE := inst/tabulator_tinytable.scss
 TABULATOR_SCSS_DEP := inst/tabulator.scss
 TABULATOR_CSS_FILE := inst/tabulator_tinytable.css
-TABULATOR_CSS_MIN_FILE := inst/tabulator_tinytable.min.css
+TABULATOR_CSS_MIN_FILE := inst/assets/tabulator_tinytable.min.css
 TABULATOR_EXAMPLE_FILE := inst/example.html
 
 SASS_DEV_FLAGS := --style=expanded --source-map
@@ -47,6 +47,15 @@ website: ## render vignettes and website
 	rm -rf docs
 	Rscript -e "altdoc::render_docs(verbose = TRUE, freeze = TRUE)"
 	cp -r man/figures docs/man/
+
+assets-legacy: ## Verify the frozen files used by existing HTML documents
+	shasum -a 256 -c .github/assets/legacy.sha256
+
+assets-check: assets-legacy ## Compare local HTML assets with the pinned CDN files
+	Rscript .github/assets/check.R
+
+assets-update: assets-legacy ## Pin the latest published asset commit after CDN verification
+	Rscript .github/assets/check.R update
 
 tabulator-dev: ## Compile Tabulator SCSS for development (expanded with source maps)
 	@echo "Compiling Tabulator SCSS for development..."

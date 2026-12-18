@@ -36,7 +36,7 @@ setMethod(
       fixed = TRUE
     )
 
-    # Clean up JS markers (formatters are now in inst/tinytable.js)
+    # Clean up JS markers (formatters are now in inst/assets/tinytable.js)
     x@tabulator_options <- gsub("\n// NEEDS_HISTOGRAM_JS", "", x@tabulator_options, fixed = TRUE)
     x@tabulator_options <- gsub("\n// NEEDS_SPARKLINE_JS", "", x@tabulator_options, fixed = TRUE)
 
@@ -47,17 +47,8 @@ setMethod(
       x@table_string <- tabulator_inline_theme_css(x@table_string)
     }
 
-    # Inject tinytable.js (inline if portable, external link otherwise)
+    js_tag <- html_asset_script(x@html_portable)
     if (isTRUE(x@html_portable)) {
-      # Inline the JS for portable HTML
-      js_file <- system.file("tinytable.js", package = "tinytable")
-      if (file.exists(js_file)) {
-        js_content <- paste(readLines(js_file, warn = FALSE), collapse = "\n")
-        js_tag <- sprintf("<script>\n%s\n</script>", js_content)
-      } else {
-        js_tag <- ""
-      }
-
       tabulator_inline <- tabulator_inline_tabulator_js()
       if (!is.null(tabulator_inline)) {
         inline_tag <- paste0("    <script>\n", tabulator_inline, "\n    </script>")
@@ -73,9 +64,6 @@ setMethod(
           call. = FALSE
         )
       }
-    } else {
-      # External link (will work when package is installed)
-      js_tag <- sprintf('<script src="%s"></script>', tinytable_js_cdn)
     }
 
     x@table_string <- gsub(
@@ -133,12 +121,7 @@ tabulator_inline_tabulator_js <- function() {
 }
 
 tabulator_inline_theme_css <- function(table_string) {
-  css_path <- system.file("tabulator_tinytable.min.css", package = "tinytable")
-  if (!file.exists(css_path)) {
-    return(table_string)
-  }
-
-  css_content <- paste(readLines(css_path, warn = FALSE), collapse = "\n")
+  css_content <- asset_text("tabulator_tinytable.min.css")
   pattern <- sprintf('([ \t]*)<link href="%s" rel="stylesheet">', tinytable_tabulator_theme_cdn)
 
   match <- regexpr(pattern, table_string, perl = TRUE)
