@@ -27,7 +27,13 @@
 #' * Multiple strings insert multiple notes sequentially: `list("Hello world", "Foo bar")`
 #' * A named list inserts a list with the name as superscript: `list("a" = list("Hello World"))`
 #' * A named list with positions inserts markers as superscripts inside table cells: `list("a" = list(i = 0:1, j = 2, text = "Hello World"))`
-#' @param colnames `TRUE`, `FALSE`, or "label". If "label", use the `attr(x$col,"label")` attribute if available and fall back on column names otherwise.
+#' @param colnames Use `TRUE` to show column names or `FALSE` to hide them.
+#'   Use `"label"` to display each column's `"label"` attribute when available,
+#'   falling back to its name. A function receives the vector of column names
+#'   once, including `"rowname"` when `rownames = TRUE`, and must return one
+#'   non-missing character label per column. Quoted `j` selectors in
+#'   `style_tt()` and `format_tt()` match displayed labels. Conditions in `i`
+#'   and the `select` argument of `subset()` use the original data names.
 #' @param rownames Logical. If `TRUE`, rownames are included as the first column
 #' @param escape Logical. If `TRUE`, escape special characters in the table. Equivalent to `format_tt(tt(x), escape = TRUE)`.
 #' @param engine Character string specifying the HTML engine: "tinytable", "bootstrap", or "tabulator". Equivalent to `theme_html(tt(x), engine = engine)`. When `NULL` (the default), the `tinytable_html_engine` global option is honored by `theme_html()`.
@@ -73,6 +79,10 @@
 #' attr(dat$hp, "label") <- "Horse Power"
 #' tt(dat, colnames = "label")
 #'
+#' # Transform column names for display
+#' dat <- data.frame(sample_size = 100, mean_age = 42)
+#' tt(dat, colnames = \(x) tools::toTitleCase(gsub("_", " ", x)))
+#'
 #' @export
 # Generic function
 tt <- function(x, ...) {
@@ -112,6 +122,13 @@ tt.default <- function(
     assert_choice(theme, names(theme_dictionary), null.ok = TRUE)
   }
 
+  # A function in this argument would mask colnames() during construction.
+  colnames_fn <- NULL
+  if (is.function(colnames)) {
+    colnames_fn <- colnames
+    colnames <- TRUE
+  }
+
   # x should be a data frame, not a tibble or slopes, for indexing convenience
   assert_data_frame(x, min_rows = 1, min_cols = 1)
   if (!isTRUE(identical(class(x), "data.frame"))) {
@@ -127,7 +144,7 @@ tt.default <- function(
   }
 
   if (!(is.logical(colnames) && length(colnames) == 1) && !identical(colnames, "label")) {
-    stop("The `colnames` argument must be TRUE, FALSE, or 'label'.", call. = FALSE)
+    stop("The `colnames` argument must be TRUE, FALSE, 'label', or a function.", call. = FALSE)
   }
 
   # factors should all be characters (for replace, etc.)
@@ -190,6 +207,14 @@ tt.default <- function(
     height = height,
     colnames = colnames
   )
+
+  if (!is.null(colnames_fn)) {
+    labels <- colnames_fn(names(out))
+    if (!is.character(labels) || !is.null(dim(labels)) || length(labels) != ncol(out) || anyNA(labels)) {
+      stop("The `colnames` function must return a character vector with one label per column and no missing values.", call. = FALSE)
+    }
+    names(out) <- unname(labels)
+  }
 
   if (is.null(theme)) {
     out <- theme_tinytable(out)

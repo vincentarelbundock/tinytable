@@ -362,6 +362,31 @@ tt(thumbdrives) |>
 ```
 
 
+### SI prefixes for measurements
+
+Use `num_suffix = TRUE` to abbreviate large counts with K, M, B, or T.
+For measurements, `scales::cut_si()` chooses an SI prefix for each value and
+attaches it to the unit. For example, the same column can show millivolts,
+kilovolts, and gigavolts.
+
+```{r}
+dat <- data.frame(Voltage = c(0.012, 12000, 12e9))
+volts <- scales::label_number(
+  accuracy = 0.01,
+  scale_cut = scales::cut_si("V"),
+  drop0trailing = TRUE
+)
+
+tt(dat) |>
+  format_tt(j = "Voltage", fn = volts)
+```
+
+The labeller's `accuracy` controls precision because `digits` does not apply to
+the output of `fn`. For example, 1500 V displays as 1.5 kV.
+
+The first value is 12 mV. Engineering notation expresses the same measurement
+with an explicit power of ten, $12 \times 10^{-3}$ V.
+
 ## Captions, notes, groups, and column names
 
 The `format_tt()` function can also be used to format captions, notes, and column names.

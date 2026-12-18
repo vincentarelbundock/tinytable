@@ -23,7 +23,8 @@ format_vector(
   quarto = FALSE,
   fn = NULL,
   sprintf = NULL,
-  linebreak = NULL
+  linebreak = NULL,
+  num_zero_leading = TRUE
 )
 }
 \arguments{
@@ -85,6 +86,14 @@ with \code{digits = 2} and \code{num_zero = TRUE}.
 \item{sprintf}{String passed to the \code{?sprintf} function to format numbers or interpolate strings with a user-defined pattern (similar to the \code{glue} package, but using Base R).}
 
 \item{linebreak}{NULL or a single string. If it is a string, replaces that string with appropriate line break sequences depending on the output format (HTML: \verb{<br>}, LaTeX: \verb{\\\\\\\\}, Typst: \verb{\\\\ }). Markdown output is excluded from line break replacement.}
+
+\item{num_zero_leading}{Logical. When \code{digits} is set, use \code{FALSE} to display
+fractions such as \code{0.35} and \code{-0.35} as \code{.35} and \code{-.35}. Values rounded to
+zero keep their leading zero. Scientific notation and the Tabulator HTML
+engine are unaffected.
+In LaTeX, \code{style_tt(align = "d")} uses siunitx, which restores the leading
+zero by default. Add \code{print-zero-integer=false} to the format string in
+\code{options(tinytable_siunitx_table_format = ...)} to omit it even for zero.}
 }
 \value{
 A character vector with formatted values.
@@ -98,6 +107,9 @@ This function formats a vector by passing it to \code{format_tt()}. All formatti
 \examples{
 # Format numeric vector
 format_vector(c(1234.567, 9876.543), digits = 2, num_mark_big = ",")
+
+# Omit leading zeros for correlations
+format_vector(c(-0.35, 0.82), digits = 2, num_zero_leading = FALSE)
 
 # Format dates
 dates <- as.Date(c("2023-01-01", "2023-12-31"))
