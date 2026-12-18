@@ -182,6 +182,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">Interactive tables</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../vignettes/tabulator.html">
+ <span class="dropdown-text">Tabulator</span></a>
+  </li>
+        <li>
     <a class="dropdown-item" href="../vignettes/tips.html">
  <span class="dropdown-text">Tips and Tricks</span></a>
   </li>  
@@ -311,6 +315,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../vignettes/tabulator.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tabulator</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
   <a href="../vignettes/tips.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Tips and tricks</span></a>
   </div>
@@ -804,6 +814,9 @@ Build only the visible page of large plain-text tables. Set to <code>FALSE</code
   --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
   --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
 }
+/* Let measured headers size the columns. Shorter text in a wider font
+   can wrap without pushing other columns sideways. */
+.tt-interactive .tt-measured tbody td[data-col] { max-width: 0; overflow-wrap: anywhere; }
 .tt-interactive .tt-frame { position: relative; overflow: auto; }
 .tt-interactive .tt-drop-marker {
   position: absolute;
@@ -1804,7 +1817,10 @@ Build only the visible page of large plain-text tables. Set to <code>FALSE</code
       }
     }
     initialWidths = headers.map(h => h.getBoundingClientRect().width);
-    if (lazy) body.replaceChildren();
+    if (lazy) {
+      body.replaceChildren();
+      table.classList.add("tt-measured");
+    }
     headers.forEach(h => { h.style.boxSizing = "border-box"; });
   }
   layout();
@@ -1895,6 +1911,9 @@ Build only the visible page of large plain-text tables. Set to <code>FALSE</code
   --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
   --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
 }
+/* Let measured headers size the columns. Shorter text in a wider font
+   can wrap without pushing other columns sideways. */
+.tt-interactive .tt-measured tbody td[data-col] { max-width: 0; overflow-wrap: anywhere; }
 .tt-interactive .tt-frame { position: relative; overflow: auto; }
 .tt-interactive .tt-drop-marker {
   position: absolute;
@@ -2895,7 +2914,10 @@ Build only the visible page of large plain-text tables. Set to <code>FALSE</code
       }
     }
     initialWidths = headers.map(h => h.getBoundingClientRect().width);
-    if (lazy) body.replaceChildren();
+    if (lazy) {
+      body.replaceChildren();
+      table.classList.add("tt-measured");
+    }
     headers.forEach(h => { h.style.boxSizing = "border-box"; });
   }
   layout();

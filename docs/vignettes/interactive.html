@@ -71,7 +71,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../vignettes/tips.html" rel="next">
+<link href="../vignettes/tabulator.html" rel="next">
 <link href="../vignettes/notebooks.html" rel="prev">
 <link href="../favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
@@ -181,6 +181,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="dropdown-item" href="../vignettes/interactive.html">
  <span class="dropdown-text">Interactive tables</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../vignettes/tabulator.html">
+ <span class="dropdown-text">Tabulator</span></a>
+  </li>
         <li>
     <a class="dropdown-item" href="../vignettes/tips.html">
  <span class="dropdown-text">Tips and Tricks</span></a>
@@ -311,6 +315,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../vignettes/tabulator.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tabulator</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
   <a href="../vignettes/tips.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Tips and tricks</span></a>
   </div>
@@ -627,6 +637,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
   --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
 }
+/* Let measured headers size the columns. Shorter text in a wider font
+   can wrap without pushing other columns sideways. */
+.tt-interactive .tt-measured tbody td[data-col] { max-width: 0; overflow-wrap: anywhere; }
 .tt-interactive .tt-frame { position: relative; overflow: auto; }
 .tt-interactive .tt-drop-marker {
   position: absolute;
@@ -1627,7 +1640,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     }
     initialWidths = headers.map(h => h.getBoundingClientRect().width);
-    if (lazy) body.replaceChildren();
+    if (lazy) {
+      body.replaceChildren();
+      table.classList.add("tt-measured");
+    }
     headers.forEach(h => { h.style.boxSizing = "border-box"; });
   }
   layout();
@@ -1640,6 +1656,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>Click <code>mpg</code> to sort, again to reverse the order, and a third time to restore the original order. Shift-click another column to break ties.</p>
 <p>Type <code>Mazda</code> in the search box to find both cars.</p>
+<p>The <a href="../vignettes/tabulator.html">Tabulator guide</a> covers the experimental JavaScript grid engine available through <code>theme_html(engine = "tabulator")</code>. Use it for features such as JavaScript column formatters. Use <code>interactive_tt()</code> with the standard or Bootstrap engine.</p>
 <section id="pagination" class="level2">
 <h2 class="anchored" data-anchor-id="pagination">Pagination</h2>
 <p>Use <code>pagination = 5</code> to show 5 rows per page. Supply a vector to let readers choose the page size. The first value is the default.</p>
@@ -1718,6 +1735,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
   --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
 }
+/* Let measured headers size the columns. Shorter text in a wider font
+   can wrap without pushing other columns sideways. */
+.tt-interactive .tt-measured tbody td[data-col] { max-width: 0; overflow-wrap: anywhere; }
 .tt-interactive .tt-frame { position: relative; overflow: auto; }
 .tt-interactive .tt-drop-marker {
   position: absolute;
@@ -2718,7 +2738,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     }
     initialWidths = headers.map(h => h.getBoundingClientRect().width);
-    if (lazy) body.replaceChildren();
+    if (lazy) {
+      body.replaceChildren();
+      table.classList.add("tt-measured");
+    }
     headers.forEach(h => { h.style.boxSizing = "border-box"; });
   }
   layout();
@@ -2808,6 +2831,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
   --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
 }
+/* Let measured headers size the columns. Shorter text in a wider font
+   can wrap without pushing other columns sideways. */
+.tt-interactive .tt-measured tbody td[data-col] { max-width: 0; overflow-wrap: anywhere; }
 .tt-interactive .tt-frame { position: relative; overflow: auto; }
 .tt-interactive .tt-drop-marker {
   position: absolute;
@@ -3808,7 +3834,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     }
     initialWidths = headers.map(h => h.getBoundingClientRect().width);
-    if (lazy) body.replaceChildren();
+    if (lazy) {
+      body.replaceChildren();
+      table.classList.add("tt-measured");
+    }
     headers.forEach(h => { h.style.boxSizing = "border-box"; });
   }
   layout();
@@ -3942,6 +3971,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
   --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
 }
+/* Let measured headers size the columns. Shorter text in a wider font
+   can wrap without pushing other columns sideways. */
+.tt-interactive .tt-measured tbody td[data-col] { max-width: 0; overflow-wrap: anywhere; }
 .tt-interactive .tt-frame { position: relative; overflow: auto; }
 .tt-interactive .tt-drop-marker {
   position: absolute;
@@ -4942,7 +4974,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     }
     initialWidths = headers.map(h => h.getBoundingClientRect().width);
-    if (lazy) body.replaceChildren();
+    if (lazy) {
+      body.replaceChildren();
+      table.classList.add("tt-measured");
+    }
     headers.forEach(h => { h.style.boxSizing = "border-box"; });
   }
   layout();
@@ -4954,6 +4989,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Select 4 in the <code>cyl</code> filter and set the minimum <code>mpg</code> to 30. Four cars match. Click ↺ in a filter menu to clear just that column.</p>
+<p>Range filters compare the numbers readers see. For example, if a custom formatter multiplies a rate by 100 and displays <code>1.234</code>, enter bounds in those same units. Use a decimal point and omit thousands separators in custom numeric labels. For grouped labels, use a text filter or opt into comparisons on the original values with <code>raw</code>.</p>
 <section id="raw-vs.-formatted" class="level3">
 <h3 class="anchored" data-anchor-id="raw-vs.-formatted">Raw vs.&nbsp;Formatted</h3>
 <p>Two p-values round to 0.05. We use <code>style_tt()</code> to highlight the one below 0.05.</p>
@@ -5008,6 +5044,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
   --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
 }
+/* Let measured headers size the columns. Shorter text in a wider font
+   can wrap without pushing other columns sideways. */
+.tt-interactive .tt-measured tbody td[data-col] { max-width: 0; overflow-wrap: anywhere; }
 .tt-interactive .tt-frame { position: relative; overflow: auto; }
 .tt-interactive .tt-drop-marker {
   position: absolute;
@@ -6008,7 +6047,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     }
     initialWidths = headers.map(h => h.getBoundingClientRect().width);
-    if (lazy) body.replaceChildren();
+    if (lazy) {
+      body.replaceChildren();
+      table.classList.add("tt-measured");
+    }
     headers.forEach(h => { h.style.boxSizing = "border-box"; });
   }
   layout();
@@ -6082,6 +6124,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
   --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
 }
+/* Let measured headers size the columns. Shorter text in a wider font
+   can wrap without pushing other columns sideways. */
+.tt-interactive .tt-measured tbody td[data-col] { max-width: 0; overflow-wrap: anywhere; }
 .tt-interactive .tt-frame { position: relative; overflow: auto; }
 .tt-interactive .tt-drop-marker {
   position: absolute;
@@ -7082,7 +7127,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     }
     initialWidths = headers.map(h => h.getBoundingClientRect().width);
-    if (lazy) body.replaceChildren();
+    if (lazy) {
+      body.replaceChildren();
+      table.classList.add("tt-measured");
+    }
     headers.forEach(h => { h.style.boxSizing = "border-box"; });
   }
   layout();
@@ -7183,6 +7231,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
   --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
 }
+/* Let measured headers size the columns. Shorter text in a wider font
+   can wrap without pushing other columns sideways. */
+.tt-interactive .tt-measured tbody td[data-col] { max-width: 0; overflow-wrap: anywhere; }
 .tt-interactive .tt-frame { position: relative; overflow: auto; }
 .tt-interactive .tt-drop-marker {
   position: absolute;
@@ -8183,7 +8234,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       }
     }
     initialWidths = headers.map(h => h.getBoundingClientRect().width);
-    if (lazy) body.replaceChildren();
+    if (lazy) {
+      body.replaceChildren();
+      table.classList.add("tt-measured");
+    }
     headers.forEach(h => { h.style.boxSizing = "border-box"; });
   }
   layout();
@@ -8617,8 +8671,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../vignettes/tips.html" class="pagination-link" aria-label="Tips and tricks">
-        <span class="nav-page-text">Tips and tricks</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../vignettes/tabulator.html" class="pagination-link" aria-label="Tabulator">
+        <span class="nav-page-text">Tabulator</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

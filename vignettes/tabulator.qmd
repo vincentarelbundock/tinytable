@@ -158,10 +158,10 @@ gradient <- function(x, palette = "Inferno", n = 256) {
 
 tt(iris_shuffle) |>
     theme_html(engine = "tabulator", tabulator_pagination = c(10, 50, 150)) |>
+    style_tt(j = 1, align = "c") |>
     style_tt(
         i = 1:nrow(iris_shuffle),
         j = 1,
-        align = "c",
         color = ifelse(iris_shuffle[[1]] < quantile(iris_shuffle[[1]], .8), "white", "black"),
         background = gradient(iris_shuffle[[1]]))
 ```
@@ -348,7 +348,7 @@ Here are some screenshots of different stylesheets.
 
 ![semanticui](figures/tabulator_stylesheet_semanticui.png)
 
-![bulma](figures/tabulator_stylesheet_bulma)
+![bulma](figures/tabulator_stylesheet_bulma.png)
 
 ![modern](figures/tabulator_stylesheet_modern.png)
 
