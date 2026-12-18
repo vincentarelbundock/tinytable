@@ -73,7 +73,7 @@ tt_format(
 \item Integer vectors indicating column positions.
 \item Character vector of exact display labels. Each label selects all matching columns.
 \item A single string specifying a Perl-style regular expression matched against display labels.
-\item Unquoted names such as \code{mpg} or \code{c(mpg, cyl)} refer to original data columns even when their display labels change. Non-function objects in the calling environment take precedence.
+\item Unquoted names such as \code{mpg} or \code{c(mpg, cyl)} refer to original data columns even when their display labels change. Non-function objects in the calling environment take precedence. Use separate calls for bare column names and caller variables instead of mixing them in one vector.
 \item A function such as \code{is.numeric} receives each original column once and must return one non-missing logical value. A bare name that matches both a function and a source column selects the column. Use \code{base::is.numeric} to select numeric columns in that case.
 }}
 

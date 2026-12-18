@@ -76,7 +76,7 @@ expect_equal(format_tt(mixed$f, j = is.factor, fn = toupper), c("A", "B"))
 # A mix of caller indices and functions is not a list of bare column names.
 local({
   mean <- 3L
-  expect_error(indices(style_tt(collision, j = c(mean, c), bold = TRUE)), "integer-ish")
+  expect_error(indices(style_tt(collision, j = c(mean, c), bold = TRUE)), "Cannot mix")
 })
 expect_identical(format_tt(mixed, j = is.factor, fn = toupper)$f, c("A", "B"))
 expect_identical(format_tt(mixed, j = is.factor, replace = list(A = "a"))$f, c("A", "b"))
@@ -99,3 +99,22 @@ headers <- function(select) {
 }
 expect_equal(headers(is.numeric), c("A", "b", "NUM", "txt"))
 expect_equal(headers(is.factor), c("a", "b", "num", "txt"))
+
+# A successful NULL lookup still means all columns, even with a name collision.
+forward <- function(x, sel = NULL) format_tt(x, j = sel, sprintf = "[%s]")
+input <- data.frame(sel = 1, b = 2)
+expect_identical(forward(input)$b, "[2]")
+expect_identical(build_tt(forward(tt(input)), "html")@data_body$b, "[2]")
+local({
+  mean <- 3L
+  x <- tt(data.frame(mean = 1, amount = 2, other = 3))
+  expect_error(style_tt(x, j = c(mean, amount), bold = TRUE), "Cannot mix")
+})
+
+grp <- format_tt(tab, i = "groupj", j = c(1, 1), sprintf = "[%s]")
+expect_identical(build_tt(grp, "html")@group_data_j[[1]], "[num]")
+
+unsafe <- data.frame(a = 1, b = TRUE, c = as.Date("2026-01-01"))
+names(unsafe) <- c("<b>a</b>", "<b>b</b>", "<b>c</b>")
+escaped <- build_tt(tt(unsafe, engine = "tabulator", escape = TRUE), "html")
+expect_true(all(grepl("&lt;b&gt;", colnames(escaped), fixed = TRUE)))

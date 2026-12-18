@@ -2,6 +2,7 @@
 
 ## Development
 
+* When formatting column names or column groups, `format_tt()` now applies `j` to the selected headers only.
 * Select rows and columns with functions in `style_tt()`, `format_tt()`, and `plot_tt()`. For example, `style_tt(x, i = complete.cases, j = is.numeric, bold = TRUE)` bolds numeric cells in complete rows.
 * `plot_tt()` now requires `ggplot2` only for ggplot objects. Embedded images and Quarto Markdown in LaTeX use `xfun` for Base64 encoding. `pkgdown` moved from Suggests to Enhances.
 * `style_tt()` accepts functions for vectorized styles such as `bold`, `color`, and `background`. Each function receives the selected original values once per column (#705, #719).

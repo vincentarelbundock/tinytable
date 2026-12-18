@@ -537,7 +537,7 @@ assert_style_tt <- function(
 #' + Integer vectors indicating column positions.
 #' + Character vector of exact display labels. Each label selects all matching columns.
 #' + A single string specifying a Perl-style regular expression matched against display labels.
-#' + Unquoted names such as `mpg` or `c(mpg, cyl)` refer to original data columns even when their display labels change. Non-function objects in the calling environment take precedence.
+#' + Unquoted names such as `mpg` or `c(mpg, cyl)` refer to original data columns even when their display labels change. Non-function objects in the calling environment take precedence. Use separate calls for bare column names and caller variables instead of mixing them in one vector.
 #' + A function such as `is.numeric` receives each original column once and must return one non-missing logical value. A bare name that matches both a function and a source column selects the column. Use `base::is.numeric` to select numeric columns in that case.
 #' @param bold Logical; if `TRUE`, text is styled in bold.
 #' @param italic Logical; if `TRUE`, text is styled in italic.

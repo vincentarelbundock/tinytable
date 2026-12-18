@@ -49,32 +49,35 @@ nse_i_j <- function(x, i_expr, j_expr, pf, predicates = TRUE) {
 }
 
 nse_j <- function(data, j_expr, pf, predicates) {
-  j <- tryCatch(eval(j_expr, pf), error = function(e) NULL)
-
-  # Bare symbols refer to source columns, even after display labels change.
-  # Quoted selectors are resolved against the labels in sanitize_j().
-  if (predicates && is.function(j)) {
-    return(predicate_columns(j, data, j_expr))
-  }
-  # c(mean, sum) evaluates to a list of functions if both names exist.
-  combine <- is.call(j_expr) && identical(j_expr[[1L]], as.name("c"))
-  functions <- predicates && combine && is.list(j) && all(vapply(j, is.function, logical(1)))
-  if (!is.null(j_expr) && (is.null(j) || functions)) {
-    syms <- if (combine) {
-      as.list(j_expr[-1L])
-    } else {
-      list(j_expr)
-    }
-    data_names <- colnames(data)
-    if (length(syms) && all(vapply(syms, function(s) {
-      is.symbol(s) && as.character(s) %in% data_names
-    }, logical(1)))) {
-      j <- column_positions(vapply(syms, as.character, character(1)), data_names)
-    } else if (is.null(j)) {
-      j <- eval(j_expr, pf)
+  # Resolve c(a, b) one name at a time so an unbound column cannot
+  # accidentally override a caller variable bound to a different index.
+  if (predicates && is.call(j_expr) && identical(j_expr[[1L]], as.name("c"))) {
+    args <- as.list(j_expr[-1L])
+    if (length(args) && all(vapply(args, is.symbol, logical(1)))) {
+      values <- lapply(args, function(arg) tryCatch(eval(arg, pf), error = identity))
+      source <- vapply(values, function(v) is.function(v) || inherits(v, "error"), logical(1))
+      if (any(source)) {
+        labels <- vapply(args[source], as.character, character(1))
+        if (!all(labels %in% names(data))) {
+          stop("Unknown column in `j`: ", paste(setdiff(labels, names(data)), collapse = ", "), call. = FALSE)
+        }
+        if (!all(source)) {
+          stop("Cannot mix bare column names and caller variables in `j`.", call. = FALSE)
+        }
+        return(column_positions(labels, names(data)))
+      }
+      return(do.call(c, values))
     }
   }
 
+  j <- tryCatch(eval(j_expr, pf), error = identity)
+  if (inherits(j, "error")) {
+    if (is.symbol(j_expr) && as.character(j_expr) %in% names(data)) {
+      return(column_positions(as.character(j_expr), names(data)))
+    }
+    stop(j)
+  }
+  if (predicates && is.function(j)) return(predicate_columns(j, data, j_expr))
   j
 }
 

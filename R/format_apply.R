@@ -55,7 +55,7 @@ apply_group_j <- function(x, i, j, format_fn, components, ...) {
     indices <- i[i < 0 & !is.na(i)]
     indices - min(indices) + 1
   }
-  x@group_data_j <- update_group_data_cells(data_slot, rows, j, format_fn, ...)
+  x@group_data_j <- update_group_data_cells(data_slot, rows, unique(j), format_fn, ...)
   return(x)
 }
 
@@ -112,8 +112,9 @@ apply_format <- function(
   }
 
   # Apply formatting to specified components only
-  x <- apply_colnames(x, i, j, format_fn, components = components, ...)
-  x <- apply_group_j(x, i, j, format_fn, components = components, ...)
+  headers <- attr(j, "header_columns") %||% j
+  x <- apply_colnames(x, i, headers, format_fn, components = components, ...)
+  x <- apply_group_j(x, i, headers, format_fn, components = components, ...)
 
   if ("caption" %in% components) {
     x <- apply_caption(x, format_fn, ...)

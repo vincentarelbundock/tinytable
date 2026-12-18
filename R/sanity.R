@@ -144,7 +144,10 @@ sanitize_j <- function(j, x, skip_tabulator_types = FALSE, ordered = FALSE) {
       function(col_idx) inherits(x@data[[col_idx]], skip_classes),
       logical(1)
     )
+    # The client formats body values only. Headers still need escaping.
+    headers <- out
     out <- out[!skip]
+    attr(out, "header_columns") <- headers
   }
 
   attr(out, "null") <- is.null(j)
