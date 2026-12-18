@@ -9,7 +9,7 @@
 .tinytable {
     /* Colors */
     --tt-text-color: inherit;
-    --tt-line-color: var(--bs-body-color, currentColor);
+    --tt-line-color: var(--tt-auto-line, black);
     --tt-border-color: var(--tt-line-color);
     /* Neutral overlays keep stripes independent of individual text colors. */
     --tt-striped-bg: rgba(128, 128, 128, .14);
@@ -48,6 +48,13 @@
     /* Border widths */
     --tt-border-width: 1px;
     --tt-border-width-tbody: 2px;
+}
+
+/* A dark screen background usually disappears on paper. */
+@media print {
+    .tinytable {
+        --tt-line-color: black;
+    }
 }
 
 /* ========================================================================

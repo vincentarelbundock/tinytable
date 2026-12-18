@@ -1,6 +1,11 @@
 // TinyTable JavaScript Framework
 // Function factory for creating table-specific operations
 window.TinyTable = {
+  // A page may include this script once per table. Reuse the same load
+  // listener so the browser registers it only once for the whole document.
+  ruleTables: window.TinyTable?.ruleTables || new Set(),
+  watchRules: window.TinyTable?.watchRules || tinytable_watch_rules,
+
   // Helper to create Tabulator instance with Luxon dependency
   createTabulator: function(elementId, config) {
     const { DateTime } = window.luxon || {};
@@ -11,6 +16,8 @@ window.TinyTable = {
   },
 
   createTableFunctions: function (tableId) {
+    this.ruleTables.add(tableId);
+    window.addEventListener("load", this.watchRules, { once: true });
     const spans = []; // {top, left, rowspan, colspan}
 
     function resolveToAnchor(i, j) {
@@ -231,4 +238,110 @@ function tinytable_rank_sorter(a, b, aRow, bRow, column, dir, sorterParams) {
   const aVal = aRow.getData()[rankField] || 0;
   const bVal = bRow.getData()[rankField] || 0;
   return aVal - bVal;
+}
+
+// Resolve the surface once per table, never from an individual cell's text.
+function tinytable_watch_rules() {
+  const tables = Array.from(window.TinyTable.ruleTables, id => document.getElementById(id)).filter(Boolean);
+  window.TinyTable.ruleTables.clear();
+  if (!tables.length) return;
+
+  // The browser's canvas can be dark even when all ancestors are transparent.
+  const canvasColor = document.createElement("meta");
+  canvasColor.style.color = "Canvas";
+  document.head.appendChild(canvasColor);
+
+  let context;
+  function rgba(color) {
+    // Computed sRGB colors use rgb() or rgba(). Convert other color spaces
+    // (e.g. oklch) through a single reusable pixel when necessary.
+    if (color.startsWith("rgb")) {
+      const [r, g, b, a = 1] = color.match(/[0-9.]+/g).map(Number);
+      return [r, g, b, a];
+    }
+    if (!context) {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      context = canvas.getContext("2d", { willReadFrequently: true });
+    }
+    if (!context) return null;
+    context.clearRect(0, 0, 1, 1);
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+    return [r, g, b, a / 255];
+  }
+
+  function surface(element, cache) {
+    if (!element) return rgba(getComputedStyle(canvasColor).color).slice(0, 3);
+    if (cache.has(element)) return cache.get(element);
+
+    const style = getComputedStyle(element);
+    const color = style.backgroundImage === "none" && rgba(style.backgroundColor);
+    let rgb = null;
+    if (color) {
+      const [r, g, b, alpha] = color;
+      rgb = [r, g, b];
+      if (alpha < 1) {
+        const behind = surface(element.parentElement, cache);
+        rgb = behind && rgb.map((v, i) => alpha * v + (1 - alpha) * behind[i]);
+      }
+    }
+    cache.set(element, rgb);
+    return rgb;
+  }
+
+  function linear(channel) {
+    const c = channel / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }
+
+  let pending = false;
+  function update() {
+    pending = false;
+    // Batch reads before writes and share ancestor colors across tables.
+    const cache = new Map();
+    const colors = tables.map(table => {
+      const rgb = surface(table, cache);
+      // Images and gradients have no single background color.
+      if (!rgb) return getComputedStyle(table).color;
+      const [r, g, b] = rgb.map(linear);
+      const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      // Pick whichever of black and white has higher contrast.
+      return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? "black" : "white";
+    });
+    tables.forEach((table, i) => {
+      if (table.style.getPropertyValue("--tt-auto-line") !== colors[i]) {
+        table.style.setProperty("--tt-auto-line", colors[i]);
+      }
+    });
+    observer.takeRecords(); // Ignore our own inline style changes.
+  }
+
+  function schedule() {
+    if (!pending) {
+      pending = true;
+      requestAnimationFrame(update);
+    }
+  }
+
+  // Watch theme switches on the table and its ancestors, not cell mutations.
+  const observer = new MutationObserver(schedule);
+  const seen = new Set();
+  for (const table of tables) {
+    for (let el = table; el && !seen.has(el); el = el.parentElement) {
+      seen.add(el);
+      observer.observe(el, { attributes: true });
+    }
+  }
+  observer.observe(document.head, { childList: true, subtree: true, attributes: true, characterData: true });
+  document.addEventListener("load", event => {
+    if (event.target.tagName === "LINK") schedule();
+  }, true);
+  document.addEventListener("transitionend", event => {
+    if (event.propertyName === "background-color" && seen.has(event.target)) schedule();
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", schedule);
+  window.addEventListener("resize", schedule);
+  update();
 }
