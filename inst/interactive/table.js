@@ -314,6 +314,7 @@
     if (virtual) {
       find.placeholder = "Find values";
       list.setAttribute("role", "group");
+      list.tabIndex = -1; // Firefox otherwise tabs to the scroll container before its options.
       list.addEventListener("focusin", e => {
         for (const box of boxes.values()) box.tabIndex = box === e.target ? 0 : -1;
       });

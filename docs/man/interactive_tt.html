@@ -1249,6 +1249,7 @@ Build only the visible page of large plain-text tables. Set to <code>FALSE</code
     if (virtual) {
       find.placeholder = "Find values";
       list.setAttribute("role", "group");
+      list.tabIndex = -1; // Firefox otherwise tabs to the scroll container before its options.
       list.addEventListener("focusin", e => {
         for (const box of boxes.values()) box.tabIndex = box === e.target ? 0 : -1;
       });
@@ -2346,6 +2347,7 @@ Build only the visible page of large plain-text tables. Set to <code>FALSE</code
     if (virtual) {
       find.placeholder = "Find values";
       list.setAttribute("role", "group");
+      list.tabIndex = -1; // Firefox otherwise tabs to the scroll container before its options.
       list.addEventListener("focusin", e => {
         for (const box of boxes.values()) box.tabIndex = box === e.target ? 0 : -1;
       });
