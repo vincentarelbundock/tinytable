@@ -6,6 +6,7 @@
 #' * `style_tt()`: style fonts, colors, alignment, etc.
 #' * `format_tt()`: format numbers, dates, strings, etc.
 #' * `group_tt()`: row or column group labels.
+#' * [interactive_tt()] adds sorting, search, and filters to HTML tables.
 #' * `save_tt()`: save the table to a file or return the table as a string.
 #' * `print()`: print to a specific format, ex: `print(x, "latex")`
 #' * `theme_*()` functions apply a collection of format-specific or visual transformations to a `tinytable.`
@@ -47,7 +48,6 @@
 #' @template dependencies
 #' @template latex_preamble
 #' @template limitations_word_markdown
-#' @template tabulator
 #' @template global_options
 #' @template order_of_operations
 #'
