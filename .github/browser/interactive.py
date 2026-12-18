@@ -22,6 +22,44 @@ def check_interactive(page, case, scripts):
             parseFloat(getComputedStyle(cell, '::after').borderBottomWidth) > 0
         ).map(cell => cell.textContent.trim())""") == (["B"] if case == "display" else [])
 
+    if case == "paged":
+        rows = page.locator("tbody tr")
+        if not scripts:
+            assert rows.count() == 250
+            assert "Car 250" in rows.last.inner_text()
+            return
+        assert page.locator("table[data-lazy=true]").count() == 1
+        assert rows.count() == 10
+        field("Select row 1").click()
+        page.locator('thead th[data-col="1"]').press("Alt+ArrowRight")
+        click("Last page")
+        assert rows.last.locator("td[data-col]").all_text_contents() == ["Car 250", "250", "25.00"]
+        assert rows.last.locator('td[data-col="2"]').evaluate("c => getComputedStyle(c).fontWeight") == "700"
+        field("Select row 250").click()
+        with page.expect_download() as download:
+            click("Download CSV")
+        assert download.value.path().read_text().splitlines() == [
+            "label,id,price", "Car 001,1,0.10", "Car 250,250,25.00"]
+        click("First page")
+        assert field("Select row 1").is_checked()
+        click("Reset")
+        field("Search table").fill("Car 175")
+        assert ids() == "175"
+        click("Clear search")
+        click("Filter id")
+        field("Minimum id").fill("240")
+        escape()
+        click("Sort by id")
+        click("Sort by id")
+        assert rows.first.locator('td[data-col="1"]').inner_text() == "250"
+        page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+        assert rows.count() == 11
+        page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        assert rows.count() == 10
+        click("Next page")
+        assert ids() == "240"
+        return
+
     if not scripts:
         assert ids() == "ABCDEF"
         assert page.get_by_role("searchbox").count() == 0

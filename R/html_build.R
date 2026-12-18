@@ -119,6 +119,19 @@ setMethod(
       )
     }
 
+    # class
+    cl <- x@html_class
+    if (!grepl("(^|[[:space:]])tinytable([[:space:]]|$)", cl)) {
+      cl <- paste("tinytable", cl)
+    }
+
+    template <- sub(
+      "$tinytable_HTML_CLASS",
+      cl,
+      template,
+      fixed = TRUE
+    )
+
     # (pseudo-)unique table IDs
     id <- get_id("")
     x@id <- id
@@ -169,25 +182,52 @@ setMethod(
 
     i_idx <- seq_len(nrow(x@data_body))
 
-    # Generate all cells at once using matrix operations
-    row_indices <- rep(i_idx, each = ncol(x@data_body))
-    col_indices <- rep(
-      seq_len(ncol(x@data_body)),
-      times = nrow(x@data_body)
-    )
     cell_values <- as.vector(t(x@data_body))
-
     attrs <- as.vector(t(styles$attrs[x@nhead + i_idx, , drop = FALSE]))
-    cells <- sprintf(
-      '<td data-row="%d" data-col="%d"%s>%s</td>',
-      row_indices, col_indices, attrs, cell_values
-    )
+    idx <- grep("$tinytable_HTML_BODY", template, fixed = TRUE)
+
+    # A browser with scripts enabled reads noscript as text, skipping DOM
+    # construction for the full static fallback. Only the header and footer
+    # are repeated in the live template. Rich content still uses the browser's
+    # HTML parser to handle entities, plots, math, and row groups.
+    opt <- x@html_interactive
+    if (length(opt) && !isFALSE(opt$pagination) && length(i_idx) >= 100L &&
+        min(opt$pagination) < length(i_idx) && !length(x@group_index_i) &&
+        !mathjax && quartoprocessing && !any(grepl("[<&]", cell_values)) &&
+        !any(grepl("</?(noscript|template)", template, ignore.case = TRUE))) {
+      start <- grep("^      <table class=", template)
+      end <- which(template == "      </table>")
+      shell <- c(
+        "      </noscript>",
+        sprintf('      <template id="lazy_tinytable_%s">', id),
+        template[setdiff(start:end, idx)],
+        "      </template>"
+      )
+      template <- append(template, shell, after = end)
+      template <- append(template, "      <noscript>", after = start - 1L)
+      idx <- idx + 1L
+      x@html_interactive$lazy <- TRUE
+      if (any(nzchar(attrs))) {
+        x@html_interactive$classes <- matrix(
+          sub('^ class="(.*)"$', "\\1", attrs),
+          ncol = ncol(x), byrow = TRUE
+        )
+      }
+      # Only the live table needs cell coordinates.
+      cells <- sprintf("<td%s>%s</td>", attrs, cell_values)
+    } else {
+      cells <- sprintf(
+        '<td data-row="%d" data-col="%d"%s>%s</td>',
+        rep(i_idx, each = ncol(x@data_body)),
+        rep(seq_len(ncol(x@data_body)), times = nrow(x@data_body)),
+        attrs, cell_values
+      )
+    }
     # Keep row boundaries even if all cells of a row are covered.
     cells[is.na(attrs)] <- ""
     cells <- matrix(cells, ncol = ncol(x), byrow = TRUE)
     body <- paste0("  <tr>", do.call(paste0, unname(as.data.frame(cells))), "</tr>")
 
-    idx <- grep("$tinytable_HTML_BODY", template, fixed = TRUE)
     template <- c(
       template[1:(idx - 1)],
       paste(strrep(" ", 13), body),

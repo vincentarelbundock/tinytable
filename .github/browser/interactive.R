@@ -30,6 +30,12 @@ grouped <- base |>
   style_tt(j = 3, rowspan = "auto") |>
   interactive_tt(pagination = 2, select = "single", hide = TRUE)
 write_table(grouped, "grouped")
+large <- data.frame(id = 1:250, label = sprintf("Car %03d", 1:250), price = (1:250) / 10)
+write_table(tt(large) |>
+  format_tt(j = "price", digits = 2, num_fmt = "decimal", num_zero = TRUE) |>
+  style_tt(i = 250, j = "label", bold = TRUE) |>
+  interactive_tt(pagination = 10, filter = list(id = "range"), select = TRUE,
+    reorder = TRUE, hide = TRUE, export = "csv"), "paged")
 options(knitr.in.progress = TRUE)
 writeLines(c("<!doctype html>",
   save_tt(theme_html(full, portable = TRUE), "html"),

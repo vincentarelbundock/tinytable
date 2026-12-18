@@ -24,18 +24,7 @@ setMethod(
   f = "finalize",
   signature = "tinytable_html",
   definition = function(x, ...) {
-    # class
-    cl <- x@html_class
-    if (!grepl("(^|[[:space:]])tinytable([[:space:]]|$)", cl)) {
-      cl <- paste("tinytable", cl)
-    }
-
-    out <- sub(
-      "$tinytable_HTML_CLASS",
-      cl,
-      x@table_string,
-      fixed = TRUE
-    )
+    out <- x@table_string
 
     # Resolve shortcuts here so a later theme_html() can change portable.
     rule <- x@html_css_rule

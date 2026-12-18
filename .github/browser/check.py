@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 from interactive import check_interactive
 
-interactive = ("display", "grouped", "full", "both")
+interactive = ("display", "grouped", "full", "both", "paged")
 
 pages = Path(sys.argv[1]).resolve()
 engine = sys.argv[2]
@@ -270,7 +270,7 @@ with sync_playwright() as pw:
                 raise
             finally:
                 page.close()
-    for case in ("linked", "portable", "full"):
+    for case in ("linked", "portable", "full", "paged"):
         print(case, "without JavaScript", flush=True)
         page = browser.new_page(java_script_enabled=False, color_scheme="light")
         check(page, case, "light", scripts=False)

@@ -191,6 +191,12 @@ interactive_config <- function(x) {
     }
     col <- lapply(opt[c("sort", "search", "resize", "hide", "reorder", "filter")], `[[`, j)
     col$type <- interactive_type(v)
+    if (isTRUE(opt$lazy)) {
+      col$display <- interactive_array(as.character(x@data_body[[j]]))
+      if (!is.null(opt$classes) && any(nzchar(opt$classes[, j]))) {
+        col$classes <- interactive_array(opt$classes[, j])
+      }
+    }
     if (col$sort) {
       scores <- opt$plots[[as.character(j)]]
       if (is.null(scores)) scores <- v
@@ -237,7 +243,7 @@ interactive_html <- function(x, out) {
     sprintf("#tinytable_%s > tbody:not(:empty) { border-bottom: 0.08em solid var(--tt-line-color); }\n", x@id)
   }
   script <- paste0("<style>\n", bottom, assets("table.css"), "\n</style>\n<script>\n",
-    assets("table.js"), "\n(document.getElementById('tinytable_", x@id, "'),",
+    assets("table.js"), "\n(document.getElementById('", if (isTRUE(x@html_interactive$lazy)) "lazy_", "tinytable_", x@id, "'),",
     interactive_config(x), ");\n</script>\n")
   sub("<!-- postamble start -->", paste0(script, "<!-- postamble start -->"), out, fixed = TRUE)
 }

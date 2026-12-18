@@ -4,6 +4,13 @@
   "use strict";
   if (!table || table.dataset.interactive) return;
   const cols = options.columns;
+  const lazy = !!cols[0]?.display;
+  if (lazy) {
+    const shell = table.content.querySelector("table");
+    table.replaceWith(shell);
+    table = shell;
+    table.dataset.lazy = "true";
+  }
   const indices = cols.map((_, j) => j);
   const headings = Array.from(table.tHead.rows);
   const header = headings.pop();
@@ -23,6 +30,11 @@
     }
     const cells = Array.from(tr.cells);
     rows.push({tr, cells, group, id: rows.length, text: cells.map(text)});
+  }
+  if (lazy) {
+    for (let id = 0; id < cols[0].display.length; id++) {
+      rows.push({id, text: cols.map(c => String(c.display[id] ?? "NA").trim())});
+    }
   }
   const spanners = headings.flatMap(tr => Array.from(tr.cells, cell => {
     const start = Number(cell.dataset.col) - 1;
@@ -72,7 +84,7 @@
   const spanCols = indices.filter(j => cols[j].span);
   const filterFields = [];
   const toggles = [];
-  const checks = [];
+  let pageRows = [];
   const sortButtons = [];
   let matching = [];
   let printing = false;
@@ -464,7 +476,7 @@
         h.style.minWidth = initialWidths[j] ? initialWidths[j] + "px" : "";
       }
       header.append(h);
-      for (const row of rows) {
+      if (!lazy) for (const row of rows) {
         row.cells[j].hidden = hidden;
         row.tr.append(row.cells[j]);
       }
@@ -497,8 +509,8 @@
   }
   function syncSelection() {
     if (!options.select) return;
-    for (const row of rows) {
-      checks[row.id].checked = selected.has(row.id);
+    for (const row of pageRows) {
+      row.check.checked = selected.has(row.id);
       row.tr.classList.toggle("tt-selected", selected.has(row.id));
     }
     if (selectAll) {
@@ -528,22 +540,37 @@
       });
     }
     clearSelection = button(toolbar, "Clear selection", () => { selected.clear(); selectionChanged(); });
-    for (const row of rows) {
-      const cell = row.tr.insertCell(0);
-      cell.className = "tt-check";
-      const toggle = () => {
-        const wasSelected = selected.has(row.id);
-        if (!multiple) selected.clear();
-        if (wasSelected) selected.delete(row.id);
-        else selected.add(row.id);
-        selectionChanged();
-      };
-      checks[row.id] = input(cell, "checkbox", "Select row " + (row.id + 1), toggle);
-      row.tr.addEventListener("click", e => {
-        if (!e.target.closest("input,button,a,summary,select,textarea,label") &&
-            !window.getSelection()?.toString()) toggle();
-      });
+  }
+  function addSelection(row) {
+    const cell = row.tr.insertCell(0);
+    cell.className = "tt-check";
+    const toggle = () => {
+      const wasSelected = selected.has(row.id);
+      if (options.select !== "multiple") selected.clear();
+      if (wasSelected) selected.delete(row.id);
+      else selected.add(row.id);
+      selectionChanged();
+    };
+    row.check = input(cell, "checkbox", "Select row " + (row.id + 1), toggle);
+    row.tr.addEventListener("click", e => {
+      if (!e.target.closest("input,button,a,summary,select,textarea,label") &&
+          !window.getSelection()?.toString()) toggle();
+    });
+  }
+
+  // Lazy rows live only for the current page (or one print operation). Keep
+  // original column indices independent of the current visual order.
+  function pageRow(data) {
+    const row = {...data, tr: el("tr"), cells: []};
+    for (const j of state.order) {
+      const col = cols[j];
+      const cell = el("td", row.tr, col.display[row.id] ?? "NA", col.classes?.[row.id]);
+      cell.dataset.row = row.id + 1;
+      cell.dataset.col = j + 1;
+      cell.hidden = state.hidden.includes(j);
+      row.cells[j] = cell;
     }
+    return row;
   }
 
   const sizes = options.sizes;
@@ -577,7 +604,10 @@
     const fragment = document.createDocumentFragment();
     let previous;
     const anchors = new Map();
-    for (const row of matching.slice(start, end)) {
+    pageRows = matching.slice(start, end);
+    if (lazy) pageRows = pageRows.map(pageRow);
+    for (const row of pageRows) {
+      if (options.select && !row.check) addSelection(row);
       if (row.group && row.group !== previous?.group) fragment.append(row.group);
       for (const j of spanCols) {
         const cell = row.cells[j], keys = cols[j].span;

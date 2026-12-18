@@ -33,6 +33,24 @@ html <- tt(d) |> interactive_tt(pagination = TRUE) |> save_tt("html")
 expect_true(grepl('"ranks":[2,1,2]', html, fixed = TRUE))
 expect_true(grepl('"ranks":[2,null,1]', html, fixed = TRUE))
 expect_true(grepl('"sizes":[3]', html, fixed = TRUE))
+
+# Large paginated tables ship formatted text and a complete static fallback.
+large <- data.frame(id = 1:250, p = rep(0.049, 250))
+paged <- tt(large) |>
+  format_tt(j = "p", digits = 2, num_fmt = "decimal", num_zero = TRUE) |>
+  interactive_tt(pagination = 10)
+html <- save_tt(paged, "html")
+expect_true(grepl("<noscript>", html, fixed = TRUE))
+expect_true(grepl('"display":["0.05"', html, fixed = TRUE))
+expect_false(grepl("0.049", html, fixed = TRUE))
+expect_false(grepl("<noscript>", save_tt(interactive_tt(tt(large)), "html"), fixed = TRUE))
+
+# Let the browser parse rich content in the original table.
+large$id <- paste0("<em>", large$id, "</em>")
+html <- save_tt(interactive_tt(tt(large), pagination = 10), "html")
+expect_false(grepl("<noscript>", html, fixed = TRUE))
+expect_true(grepl("<em>250</em>", html, fixed = TRUE))
+
 if (requireNamespace("bit64", quietly = TRUE)) {
   v <- bit64::as.integer64(c("-1", "-2", NA, "9007199254740993", "9007199254740992"))
   html <- tt(data.frame(x = v)) |> interactive_tt() |> save_tt("html")
