@@ -52,12 +52,23 @@ process_group_i <- function(x, i, j = NULL) {
     x@group_data_i <- rbind_nocol(x@group_data_i, group_df)
   }
 
-  # Add indices to track final positions
+  # Positions refer to the table before this insertion. Move only the
+  # generated spans with their labels. User styles keep display coordinates.
+  if (length(x@group_index_i)) {
+    shift <- function(rows) rows + findInterval(rows, positions)
+    x@group_index_i <- shift(x@group_index_i)
+    for (k in seq_along(x@lazy_style)) {
+      if (isTRUE(attr(x@lazy_style[[k]], "tt_group_i"))) {
+        x@lazy_style[[k]]$i <- shift(x@lazy_style[[k]]$i)
+      }
+    }
+  }
   x@group_index_i <- c(x@group_index_i, idx)
 
   # Apply styling for list-converted group headers
   if (converted_from_list && ncol(x) > 1L) {
     x <- style_tt(x, i = idx, j = 1, colspan = ncol(x))
+    attr(x@lazy_style[[length(x@lazy_style)]], "tt_group_i") <- TRUE
   }
 
   return(x)
@@ -341,6 +352,7 @@ group_tt <- function(
       if (anyNA(i)) {
         stop("`i` must not contain missing values (`NA` group labels).", call. = FALSE)
       }
+      assert_length(i, len = c(1L, nrow(x)), name = "i")
       i <- sanitize_group_vec2list(i)
     } else {
       stop(

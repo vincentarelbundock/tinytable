@@ -2,15 +2,8 @@ setMethod(
   f = "finalize",
   signature = "tinytable_tabulator",
   definition = function(x, ...) {
-    # Inject column definitions
-    if (is.list(x@tabulator_columns) && !is.null(x@tabulator_columns$json_string)) {
-      # User-supplied JSON string: inject verbatim
-      x@table_string <- tabulator_replace_columns_json(x@table_string, x@tabulator_columns$json_string)
-    } else if (isTRUE(attr(x@tabulator_columns, "user_defined"))) {
-      # User-supplied list of column definitions: serialize and inject as-is
-      x@table_string <- tabulator_replace_columns_json(x@table_string, df_to_json(x@tabulator_columns))
-    } else {
-      # Process columns (formatting, styling, conversion) only for basic columns
+    if (is.null(x@tabulator_columns$json_string) &&
+        !isTRUE(attr(x@tabulator_columns, "user_defined"))) {
       x <- tabulator_apply_columns(x)
     }
 
@@ -30,10 +23,6 @@ setMethod(
       x@table_string,
       fixed = TRUE
     )
-
-    # Clean up JS markers (formatters are now in inst/assets/tinytable.js)
-    x@tabulator_options <- gsub("\n// NEEDS_HISTOGRAM_JS", "", x@tabulator_options, fixed = TRUE)
-    x@tabulator_options <- gsub("\n// NEEDS_SPARKLINE_JS", "", x@tabulator_options, fixed = TRUE)
 
     # Handle custom script inclusion
     if (!is.null(x@html_script)) {
@@ -63,5 +52,12 @@ setMethod(
     styles <- tabulator_stylesheet(x@tabulator_stylesheet, x@html_portable)
     x@table_string <- sub("$tinytable_TABULATOR_STYLES", styles, x@table_string, fixed = TRUE)
     x@table_string <- sub("$tinytable_TABULATOR_SCRIPTS", scripts, x@table_string, fixed = TRUE)
+    # Insert data and headers together, after all template edits. Values
+    # may themselves contain a placeholder or a string like "columns: [".
+    columns <- x@tabulator_columns$json_string %||% df_to_json(x@tabulator_columns)
+    values <- c(DATA = df_to_json(tabulator_clean_data(x)), COLUMNS = columns)
+    tokens <- gregexpr("[$]tinytable_TABULATOR_(DATA|COLUMNS)", x@table_string)
+    keys <- sub("^[$]tinytable_TABULATOR_", "", regmatches(x@table_string, tokens)[[1]])
+    regmatches(x@table_string, tokens) <- list(unname(values[keys]))
     return(x)
   })

@@ -71,11 +71,11 @@ table.cell(colspan: 2, align: center)[foo #place(bottom, dy: 0.4em, line(length:
     // tinytable header end
 
     // tinytable cell content after
-[21.000], [6], [160], [110],
+[21.000], [6.000], [160.000], [110.000],
 table.cell(colspan: 4)[hello world],
-[21.000], [6], [160], [110],
-[22.800], [4], [108], [93],
-[21.400], [6], [258], [110],
+[21.000], [6.000], [160.000], [110.000],
+[22.800], [4.000], [108.000], [93.000],
+[21.400], [6.000], [258.000], [110.000],
 
     // tinytable footer after
 

@@ -18,7 +18,7 @@
 #' @param caption A string that will be used as the caption of the table. This argument should *not* be used in Quarto or Rmarkdown documents. In that context, please use the appropriate chunk options.
 #' @param width Table or column width.
 #' - Single numeric value smaller than or equal to 1 determines the full table width, in proportion of line width.
-#' - Numeric vector of length equal to the number of columns in `x` determines the width of each column, in proportion of line width. If the sum of `width` exceeds 1, each element is divided by `sum(width)`. This makes the table full-width with relative column sizes.
+#' - Numeric vector of length equal to the number of columns in `x` determines the width of each column, in proportion of line width. If the sum of `width` exceeds 1, each element is divided by `sum(width)`. This makes the table full-width with relative column sizes. With `rownames = TRUE`, the row names receive an average share and the total width is preserved.
 #' @param height Row height in em units. Single numeric value greater than zero that determines the row height spacing.
 #' @param theme Function or string.
 #' - String: `r paste(setdiff(names(theme_dictionary), "default"), collapse = ", ")`
@@ -167,6 +167,10 @@ tt.default <- function(
     rn <- data.frame(format(row.names(x)))
     rn <- stats::setNames(rn, "rowname")
     x <- cbind(rn, x)
+    if (length(width) > 1L) {
+      # Allocate an average share to row names, preserving total width.
+      width <- c(mean(width), width) * length(width) / ncol(x)
+    }
     if (isTRUE(nocol)) {
       colnames(x) <- NULL
     }

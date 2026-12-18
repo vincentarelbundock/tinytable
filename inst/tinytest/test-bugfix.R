@@ -56,7 +56,8 @@ local({
   expect_true(grepl("1,23", html, fixed = TRUE))
   expect_true(grepl("1,23", latex, fixed = TRUE))
   expect_true(grepl("1,23", typst, fixed = TRUE))
-  expect_true(grepl("1,23", tabulator, fixed = TRUE))
+  expect_true(grepl('"a":1.23', tabulator, fixed = TRUE))
+  expect_true(grepl('"decimal":","', tabulator, fixed = TRUE))
 })
 
 

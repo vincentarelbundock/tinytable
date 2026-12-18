@@ -5,14 +5,9 @@
 j_delim_to_named_list <- function(x, j) {
   nm <- x@names
 
-  # Preprocess column names: add space at start/end if they start/end with delimiter
-  for (i in seq_along(nm)) {
-    # Check if ends with delimiter
-    # Do not check if starts with delimiter, because we sometimes want empty groups in the top header
-    if (endsWith(nm[i], j)) {
-      nm[i] <- paste0(nm[i], " ")
-    }
-  }
+  # strsplit drops a terminal empty field.
+  trailing <- endsWith(nm, j)
+  nm[trailing] <- paste0(nm[trailing], " ")
 
   # Find which columns contain the delimiter
   indices <- grepl(j, nm, fixed = TRUE)
@@ -48,74 +43,23 @@ j_delim_to_named_list <- function(x, j) {
   groupings <- list()
   current_colnames <- nm
 
-  for (level in 1:max_levels) {
-    # Extract the prefix for this level (first 'level' parts)
-    prefixes <- character(length(grouped_cols))
-    for (i in seq_along(split_names)) {
-      if (length(split_names[[i]]) >= level) {
-        prefixes[i] <- paste(split_names[[i]][1:level], collapse = j)
-      } else {
-        prefixes[i] <- paste(split_names[[i]], collapse = j)
-      }
-    }
-
-    # Extract just the group name at this level
-    level_names <- character(length(grouped_cols))
-    for (i in seq_along(split_names)) {
-      if (length(split_names[[i]]) >= level) {
-        level_names[i] <- split_names[[i]][level]
-      } else {
-        level_names[i] <- ""
-      }
-    }
-
-    unique_level_names <- unique(level_names[level_names != ""])
-    level_groups <- list()
-    
-    for (level_name in unique_level_names) {
-      unique_prefixes <- unique(prefixes[level_names == level_name])
-      for (prefix in unique_prefixes) {
-        matching_indices <- which(prefixes == prefix)
-        col_indices <- (which(indices))[matching_indices]
-
-        # Only create groupings with more than one column or if it's not the final level
-        if (length(col_indices) > 1 || level < max_levels) {
-          # Use the level name as the group name
-          group_name <- level_name
-          
-          # Handle empty group names by replacing with a space (as per tinytable convention)
-          if (is.na(group_name) || group_name == "") {
-            group_name <- " "
-          }
-
-          # If this group name already exists, append to it
-          if (group_name %in% names(level_groups)) {
-            level_groups[[group_name]] <- c(level_groups[[group_name]], col_indices)
-          } else {
-            level_groups[[group_name]] <- col_indices
-          }
-        }
-      }
-    }
-
-    # Only add level if it has meaningful groups
-    if (length(level_groups) > 0) {
-      groupings <- c(groupings, list(level_groups))
-    }
+  cols <- which(indices)
+  parts <- do.call(rbind, split_names)
+  # Equal labels on opposite sides of a gap must not span the gap.
+  # Preserve shared headings across the whole table (#543).
+  common_root <- length(cols) == length(nm) && length(unique(parts[, 1L])) == 1L
+  breaks <- c(TRUE, diff(cols) != 1L)
+  for (level in seq_len(max_levels)) {
+    labels <- parts[, level]
+    breaks <- breaks | c(TRUE, labels[-1L] != labels[-length(labels)])
+    shared <- common_root && level < max_levels && length(unique(labels)) == 1L
+    runs <- if (shared) list(cols) else split(cols, cumsum(breaks))
+    names(runs) <- if (shared) labels[1L] else labels[breaks]
+    keep <- nzchar(names(runs)) & (level < max_levels | lengths(runs) > 1L)
+    if (any(keep)) groupings[[length(groupings) + 1L]] <- runs[keep]
   }
-
-  # Set final column names (the last part after all delimiters)
-  for (i in which(indices)) {
-    parts <- split_names[[which(which(indices) == i)]]
-    final_name <- parts[length(parts)]
-
-    # Handle empty final names
-    if (is.na(final_name) || final_name == "") {
-      final_name <- " "
-    }
-
-    current_colnames[i] <- final_name
-  }
+  current_colnames[cols] <- parts[, max_levels]
+  current_colnames[cols[!nzchar(parts[, max_levels])]] <- " "
 
   out <- list(colnames = current_colnames, groupnames = groupings)
   return(out)
@@ -130,11 +74,12 @@ sanitize_group_index <- function(idx, hi, orientation, warn = TRUE) {
     return(idx)
   }
   assert_list(idx, named = TRUE)
-  for (n in names(idx)) {
+  for (k in seq_along(idx)) {
+    n <- names(idx)[k]
     if (orientation == "row") {
-      assert_integerish(idx[[n]], len = 1, lower = 1, upper = hi, name = n)
+      assert_integerish(idx[[k]], len = 1, lower = 1, upper = hi, name = n)
     } else {
-      assert_integerish(idx[[n]], lower = 1, upper = hi, name = n)
+      assert_integerish(idx[[k]], lower = 1, upper = hi, name = n)
     }
   }
   # allow duplicated indices for consecutive rows

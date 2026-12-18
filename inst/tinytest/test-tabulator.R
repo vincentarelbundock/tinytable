@@ -173,3 +173,40 @@ expect_true(grepl("color: #FF0000", out, fixed = TRUE))
 
 # Reset global option
 options(tinytable_html_engine = NULL)
+
+# Synthetic rows must not undo character formatting or HTML escaping.
+tab <- tt(data.frame(a = "</script>"), engine = "tabulator", escape = TRUE) |>
+  group_tt(i = list(G = 1))
+expect_warning(save_tt(tab, "html"), "omits row groups")
+out <- suppressWarnings(save_tt(tab, "html"))
+expect_true(grepl('"a":"&lt;/script&gt;"', out, fixed = TRUE))
+tab <- tt(data.frame(a = "private"), engine = "tabulator") |>
+  format_tt(fn = function(v) rep("hidden", length(v))) |>
+  group_tt(i = list(G = 1))
+expect_false(grepl("private", suppressWarnings(save_tt(tab, "html")), fixed = TRUE))
+
+# Template fragments in user data are literal, including during column search.
+v <- c("columns: [example]", "$tinytable_TABULATOR_COLUMNS", "$tinytable_SCRIPT")
+out <- tt(data.frame(a = v)) |>
+  theme_html(engine = "tabulator", tabulator_search = "column") |> save_tt("html")
+for (item in v) expect_true(grepl(paste0('"a":"', item, '"'), out, fixed = TRUE))
+expect_true(grepl('"headerFilter":"input"', out, fixed = TRUE))
+expect_identical(df_to_json(data.frame(x = "</script>\001")), '[{"x":"\\u003c/script>\\u0001"}]')
+
+x <- tt(data.frame(a = c(100, 200)), engine = "tabulator")
+out <- format_tt(x, i = 1, digits = 3, output = "latex") |> save_tt("html")
+expect_false(grepl('"precision":3', out, fixed = TRUE))
+expect_error(save_tt(style_tt(x, i = 1, align = "r"), "html"), "row-specific")
+out <- plot_tt(x, j = 1, fun = "bar", data = list(5, 9)) |> save_tt("html")
+expect_true(grepl('"a":5,"rank_a":5', out, fixed = TRUE))
+expect_true(grepl('"a":9,"rank_a":9', out, fixed = TRUE))
+out <- style_tt(x, i = 1, j = 1, bold = TRUE, smallcap = TRUE) |>
+  style_tt(i = 2, j = 1, bold = TRUE) |> save_tt("html")
+expect_true(grepl("font-weight: bold; font-variant: small-caps", out, fixed = TRUE))
+expect_true(grepl("font-weight: bold }", out, fixed = TRUE))
+
+# A raw array must originate in a plot, never in ordinary bracketed text.
+x <- tt(data.frame(a = c("", "[text]")), engine = "tabulator")
+out <- plot_tt(x, i = 1, j = 1, fun = "line", data = list(c(1.5, NA))) |> save_tt("html")
+expect_true(grepl('"a":[1.5,null]', out, fixed = TRUE))
+expect_true(grepl('"a":"[text]"', out, fixed = TRUE))

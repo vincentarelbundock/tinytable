@@ -35,7 +35,10 @@ subset.tinytable <- function(x, subset, select, drop = FALSE, ...) {
   # matched by name: `seq_len(old_ncol)[vars]` would silently yield NA for
   # character input, corrupting the column selection below.
   kept <- if (is.logical(vars)) {
-    which(vars)
+    if (anyNA(vars) || length(vars) > old_ncol) {
+      stop("Invalid logical `select`.", call. = FALSE)
+    }
+    seq_len(old_ncol)[vars]
   } else if (is.character(vars)) {
     match(vars, names(x@data_body))
   } else {
@@ -66,6 +69,14 @@ subset.tinytable <- function(x, subset, select, drop = FALSE, ...) {
   if (length(x@html_interactive)) {
     for (name in c(interactive_selectors, "filter")) {
       x@html_interactive[[name]] <- x@html_interactive[[name]][kept]
+    }
+  }
+
+  for (k in seq_along(x@notes)) {
+    n <- x@notes[[k]]
+    if (is.list(n) && any(!n$j %in% seq_len(new_ncol))) {
+      warning("Dropping footnote markers outside the selected columns.", call. = FALSE)
+      x@notes[[k]]$j <- intersect(n$j, seq_len(new_ncol))
     }
   }
 
@@ -124,9 +135,9 @@ subset.tinytable <- function(x, subset, select, drop = FALSE, ...) {
   # Numeric `j` in a lazy call refers to a position in the rendered table, the
   # same convention `i` follows, so removing a column does not shift the stored
   # indices. Entries only need to be clipped to the narrower table.
-  x@lazy_format <- clip_lazy_list(x@lazy_format, new_ncol)
-  x@lazy_plot <- clip_lazy_list(x@lazy_plot, new_ncol)
-  x@lazy_style <- clip_lazy_list(x@lazy_style, new_ncol)
+  x@lazy_format <- clip_lazy_list(x@lazy_format, kept)
+  x@lazy_plot <- clip_lazy_list(x@lazy_plot, kept)
+  x@lazy_style <- clip_lazy_list(x@lazy_style, kept)
 
   # Column group styles are derived from @group_data_j, which was just
   # truncated: rebuild them rather than clip them.
@@ -145,8 +156,11 @@ subset.tinytable <- function(x, subset, select, drop = FALSE, ...) {
 #' their `j` to NULL instead would make them apply to every remaining column.
 #' @keywords internal
 #' @noRd
-clip_lazy_list <- function(lst, new_ncol) {
-  out <- lapply(lst, clip_j, new_ncol = new_ncol)
+clip_lazy_list <- function(lst, kept) {
+  out <- lapply(lst, function(p) {
+    if (is.matrix(p$i) && is.logical(p$i)) p$i <- p$i[, kept, drop = FALSE]
+    clip_j(p, length(kept))
+  })
   out[!vapply(out, is.null, logical(1))]
 }
 
@@ -176,6 +190,15 @@ clip_j <- function(call_args, new_ncol) {
   new_j <- j[j <= new_ncol]
   if (length(new_j) == 0L) {
     return(NULL)
+  }
+
+  if (is.call(call_args) && identical(call_args[[1L]], quote(plot_tt_lazy)) &&
+      length(new_j) < length(j)) {
+    # Each selected column owns a consecutive block of plot inputs.
+    keep <- rep(j <= new_ncol, each = length(call_args$i))
+    for (key in c("images", "data", "fun")) {
+      if (length(call_args[[key]])) call_args[[key]] <- call_args[[key]][keep]
+    }
   }
 
   colspan <- if (is.call(call_args)) {

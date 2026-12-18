@@ -44,131 +44,34 @@ tabulator_apply_styles <- function(x) {
   # Precompute field names once (dots/spaces -> underscores)
   field_names <- tabulator_clean_column_name(names(x@data))
 
-  # First pass: handle column-wide alignment via column definitions
-  for (idx in seq_len(nrow(x@style))) {
-    orig_style <- x@style[idx, ]
-    if (tabulator_is_column_alignment(orig_style)) {
-      x <- tabulator_apply_column_alignment(x, orig_style, field_names)
-    }
+  align <- which(is.na(x@style$i) & (!is.na(x@style$align) | !is.na(x@style$alignv)))
+  for (idx in align) {
+    x <- tabulator_apply_column_alignment(x, x@style[idx, ], field_names)
   }
 
-  # Group cells by their style properties (before CSS conversion)
-  # This avoids calling style_to_css() thousands of times
-  style_groups <- list()  # style_signature -> list of cells
+  # Tabulator displays only body rows. Work in its original row order,
+  # including when the displayed table also has synthetic group rows.
+  rows <- match(other$i, x@index_body)
+  css <- styles_to_css(other)
+  use <- which(!is.na(rows) & nzchar(css))
+  if (!length(use)) return(x)
 
-  if (!is.null(other) && nrow(other) > 0) {
-    # Create a signature for each unique style combination
-    style_cols <- c("bold", "italic", "monospace", "underline", "strikeout",
-                    "color", "background", "fontsize", "align", "alignv", "indent")
-
-    # Vectorized signature creation: build signatures for all rows at once
-    # (do.call(paste) keeps this robust when nrow(other) == 1, where
-    # sapply() would collapse to a vector and apply() would fail)
-    sig_cols <- lapply(style_cols, function(col) {
-      if (col %in% names(other)) {
-        vals <- other[[col]]
-        ifelse(is.na(vals), "NA", as.character(vals))
-      } else {
-        rep("NA", nrow(other))
-      }
-    })
-    signatures <- do.call(paste, c(sig_cols, list(sep = "|")))
-
-    # Group by signature
-    for (row_idx in seq_len(nrow(other))) {
-      signature <- signatures[row_idx]
-      i <- other$i[row_idx]
-      j <- other$j[row_idx]
-
-      if (is.null(style_groups[[signature]])) {
-        style_groups[[signature]] <- list(
-          css = NULL,  # Will compute once
-          row = other[row_idx, , drop = FALSE],
-          cells = list()
-        )
-      }
-
-      style_groups[[signature]]$cells[[length(style_groups[[signature]]$cells) + 1]] <- list(i = i, j = j)
-    }
-
-    # Now convert each unique style to CSS once
-    for (sig in names(style_groups)) {
-      css_content <- style_to_css(style_groups[[sig]]$row)
-      style_groups[[sig]]$css <- css_content
-    }
-  }
-
-  # Build column_styles from style_groups
-  column_styles <- list()  # j -> list(cell_key -> css_content)
-
-  for (sig in names(style_groups)) {
-    group <- style_groups[[sig]]
-    css_content <- group$css
-
-    if (nchar(css_content) > 0) {
-      for (cell in group$cells) {
-        j_str <- as.character(cell$j)
-        cell_key <- paste(cell$i, cell$j, sep = "_")
-
-        if (is.null(column_styles[[j_str]])) {
-          column_styles[[j_str]] <- list(cells = list(), css = list())
-        }
-
-        column_styles[[j_str]]$cells[[cell_key]] <- cell
-        column_styles[[j_str]]$css[[cell_key]] <- css_content
-      }
-    }
-  }
-
-  # Check which columns have uniform styling across all rows
   css_rules <- character()
   targets <- list()
-
-  for (j_str in names(column_styles)) {
-    j <- as.integer(j_str)
-    col_data <- column_styles[[j_str]]
-    col_css_values <- col_data$css
-
-    # Check if all cells in this column have identical CSS
-    unique_css <- unique(unlist(col_css_values))
-
-    # Column-wide if: single unique CSS and covers all data rows (nrow) plus header (nhead)
-    expected_cells <- nrow(x) + x@nhead
-
-    if (length(unique_css) == 1 && length(col_css_values) == expected_cells) {
-      # Column-wide: all rows in this column have same CSS
-      field_name <- field_names[j]
-      css_rule <- sprintf("$TINYTABLE_ID .tabulator-cell[tabulator-field='%s'] { %s }",
-                        field_name, unique_css)
-      css_rules <- c(css_rules, css_rule)
+  for (idx in split(use, other$j[use])) {
+    field <- field_names[other$j[idx[1L]]]
+    rules <- unique(css[idx])
+    if (length(rules) == 1L && length(idx) == length(x@index_body)) {
+      css_rules <- c(css_rules, sprintf(
+        "$TINYTABLE_ID .tabulator-cell[tabulator-field='%s'] { %s }", field, rules
+      ))
     } else {
-      # Cell-specific: need JavaScript for this column
-      # Group cells by CSS to reuse classes
-      css_to_cells <- list()
-      for (cell_key in names(col_css_values)) {
-        css_content <- col_css_values[[cell_key]]
-        if (is.null(css_to_cells[[css_content]])) {
-          css_to_cells[[css_content]] <- list()
-        }
-        css_to_cells[[css_content]][[length(css_to_cells[[css_content]]) + 1]] <- cell_key
-      }
-
-      # Generate CSS class and targets for each unique CSS
-      for (css_content in names(css_to_cells)) {
-        class_name <- get_id(stem = "tinytable_style_")
-        css_rule <- sprintf("$TINYTABLE_ID .%s { %s }", class_name, css_content)
-        css_rules <- c(css_rules, css_rule)
-
-        # Add targets for all cells with this CSS
-        for (cell_key in css_to_cells[[css_content]]) {
-          cell_data <- col_data$cells[[cell_key]]
-          targets[[length(targets) + 1]] <- list(
-            pos = cell_data$i,
-            field = field_names[cell_data$j],
-            class = class_name
-          )
-        }
-      }
+      classes <- paste0("tinytable_style_", length(css_rules) + seq_along(rules))
+      css_rules <- c(css_rules, sprintf("$TINYTABLE_ID .%s { %s }", classes, rules))
+      targets[[field]] <- data.frame(
+        row = rows[idx],
+        entry = sprintf("'%s':'%s'", field, classes[match(css[idx], rules)])
+      )
     }
   }
 
@@ -184,24 +87,10 @@ tabulator_apply_styles <- function(x) {
 
   # Build cellStyles map keyed by row index (stable across sorts)
   if (length(targets) > 0) {
-    # Group targets by row index
-    row_styles <- list()
-    for (t in targets) {
-      row_key <- as.character(t$pos)
-      if (is.null(row_styles[[row_key]])) {
-        row_styles[[row_key]] <- list()
-      }
-      row_styles[[row_key]][[t$field]] <- t$class
-    }
-
-    # Generate Map entries: [rowIdx, { field: class, ... }]
-    map_entries <- sapply(names(row_styles), function(row_key) {
-      fields <- row_styles[[row_key]]
-      field_entries <- sapply(names(fields), function(field) {
-        sprintf("'%s':'%s'", field, fields[[field]])
-      })
-      sprintf("[%s,{%s}]", row_key, paste(field_entries, collapse = ","))
-    })
+    cells <- do.call(rbind, unname(targets))
+    entries <- split(cells$entry, cells$row)
+    map_entries <- sprintf("[%s,{%s}]", names(entries),
+      vapply(entries, paste, character(1), collapse = ","))
     map_str <- paste0("[", paste(map_entries, collapse = ","), "]")
 
     js_block <- sprintf(
@@ -232,31 +121,6 @@ tabulator_apply_styles <- function(x) {
   }
 
   return(x)
-}
-
-
-#' Check if style is column-wide alignment only
-#' @keywords internal
-#' @noRd
-tabulator_is_column_alignment <- function(style_row) {
-  # Column alignment if: has j, no i (or i is NA), and only align/alignv set
-  has_align <- !is.na(style_row$align) || !is.na(style_row$alignv)
-  has_j <- length(style_row$j[[1]]) > 0 && !all(is.na(style_row$j[[1]]))
-  i_vals <- style_row$i[[1]]
-  has_no_i <- length(i_vals) == 0 || all(is.na(i_vals))
-
-  if (!has_align || !has_j) return(FALSE)
-  if (!has_no_i) return(FALSE)
-
-  # Check if only align/alignv are set (nothing else)
-  other_fields <- c("bold", "italic", "monospace", "underline", "strikeout",
-                    "color", "background", "fontsize", "indent")
-  has_other_styles <- any(sapply(other_fields, function(f) {
-    if (f %in% names(style_row)) !is.na(style_row[[f]]) && style_row[[f]]
-    else FALSE
-  }))
-
-  return(!has_other_styles)
 }
 
 

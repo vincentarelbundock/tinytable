@@ -38,32 +38,9 @@ setMethod(
       fixed = TRUE
     )
 
-    # Convert data to JSON for Tabulator
-    data_clean <- tabulator_clean_data(x)
-    js_data <- df_to_json(data_clean)
-
-    # Build basic column definitions only if not already set by theme
-    if (length(x@tabulator_columns) == 0) {
-      # Clean the full vector at once so de-duplication is consistent
-      fields <- tabulator_clean_column_name(names(x@data))
-      columns <- lapply(seq_along(x@names), function(i) {
-        list(
-          title = x@names[i],
-          field = fields[i]
-        )
-      })
-
-      # Store columns list for later processing
-      x@tabulator_columns <- columns
+    if (length(x@group_index_i)) {
+      warning("Tabulator omits row groups.", call. = FALSE)
     }
-
-    # Replace data in template
-    template <- gsub(
-      "$tinytable_TABULATOR_DATA",
-      js_data,
-      template,
-      fixed = TRUE
-    )
 
     out <- paste(template, collapse = "\n")
 
