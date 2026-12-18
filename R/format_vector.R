@@ -12,6 +12,9 @@
 #' # Format numeric vector
 #' format_vector(c(1234.567, 9876.543), digits = 2, num_mark_big = ",")
 #'
+#' # Omit leading zeros for correlations
+#' format_vector(c(-0.35, 0.82), digits = 2, num_zero_leading = FALSE)
+#'
 #' # Format dates
 #' dates <- as.Date(c("2023-01-01", "2023-12-31"))
 #' format_vector(dates, date = "%B %d, %Y")
@@ -37,7 +40,8 @@ format_vector <- function(
     quarto = FALSE,
     fn = NULL,
     sprintf = NULL,
-    linebreak = NULL) {
+    linebreak = NULL,
+    num_zero_leading = TRUE) {
   assert_atomic_vector(x)
 
   # Convert vector to data frame and then to tinytable
@@ -51,6 +55,7 @@ format_vector <- function(
     digits = digits,
     num_fmt = num_fmt,
     num_zero = num_zero,
+    num_zero_leading = num_zero_leading,
     num_suffix = num_suffix,
     num_mark_big = num_mark_big,
     num_mark_dec = num_mark_dec,

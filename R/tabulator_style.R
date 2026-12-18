@@ -42,7 +42,7 @@ tabulator_apply_styles <- function(x) {
   other <- filter_style_other(x@style_other, STYLE_PROPS_TABULATOR)
 
   # Precompute field names once (dots/spaces -> underscores)
-  field_names <- tabulator_clean_column_name(x@names)
+  field_names <- tabulator_clean_column_name(names(x@data))
 
   # First pass: handle column-wide alignment via column definitions
   for (idx in seq_len(nrow(x@style))) {

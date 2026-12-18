@@ -1,7 +1,7 @@
 #' Format columns of a data frame
 #'
 #' This function formats the columns of a data frame based on the column type (logical, date, numeric).
-#' It allows various formatting options like significant digits, decimal points, and scientific notation.
+#' It allows various formatting options like significant digits, decimal points, and scientific or engineering notation.
 #' It also includes custom formatting for date and boolean values.
 #' If this function is applied several times to the same cell, the last transformation is retained and the previous calls are ignored, except for the `escape` argument which can be applied to previously transformed data.
 #' Each call to `format_tt()` is recorded and later replayed sequentially at render time, so later calls operate on the output of earlier ones.
@@ -18,11 +18,22 @@
 #'   - `num_fmt = "significant_cell"`: same as `"significant"`, but formatting is applied cell-by-cell. Each cell displays exactly `digits` significant figures, regardless of other values in the column.
 #'   - `num_fmt = "decimal"`: `digits` is the number of decimal places (digits after the decimal point) for all values.
 #'   - `num_fmt = "scientific"`: `digits` is the number of decimal places in the mantissa of scientific notation (e.g., `digits = 2` gives `1.23e+04`).
-#' @param num_fmt The format for numeric values; one of 'significant', 'significant_cell', 'decimal', or 'scientific'. See the `digits` argument for details on how each format interprets the `digits` value.
-#' @param num_zero Logical; if TRUE, trailing zeros are kept in "decimal" format (but not in "significant" format).
+#'   - `num_fmt = "engineering"`: `digits` sets the decimal places in the mantissa.
+#'     The exponent is a multiple of three, so with `digits = 2`, `12000` prints
+#'     as `12e+03` by default or `12.00e+03` with `num_zero = TRUE`.
+#' @param num_fmt The format for numeric values; one of 'significant', 'significant_cell', 'decimal', 'scientific', or 'engineering'. See the `digits` argument for details on how each format interprets the `digits` value.
+#' @param num_zero Logical. Set to `TRUE` to keep trailing zeros in `"decimal"` and
+#'   `"engineering"` formats. The default is `FALSE`.
+#' @param num_zero_leading Logical. When `digits` is set, use `FALSE` to display
+#'   fractions such as `0.35` and `-0.35` as `.35` and `-.35`. Values rounded to
+#'   zero keep their leading zero. Scientific and engineering notation
+#'   and the Tabulator HTML engine are unaffected.
+#'   In LaTeX, `style_tt(align = "d")` uses siunitx, which restores the leading
+#'   zero by default. Add `print-zero-integer=false` to the format string in
+#'   `options(tinytable_siunitx_table_format = ...)` to omit it even for zero.
 #' @param num_mark_big Character to use as a thousands separator.
 #' @param num_mark_dec Decimal mark character. Default is the global option 'OutDec'.
-#' @param num_suffix Logical; if TRUE display short numbers with `digits` significant digits and K (thousands), M (millions), B (billions), or T (trillions) suffixes.
+#' @param num_suffix Logical; if TRUE display short numbers with `digits` significant digits and K (thousands), M (millions), B (billions), or T (trillions) suffixes. This takes precedence over `num_fmt`.
 #' @param date A string passed to the `format()` function, such as "%Y-%m-%d". See the "Details" section in `?strptime`
 #' @param bool A function to format logical columns. Defaults to title case.
 #' @param math Logical. If TRUE, wrap cell values in math mode `$..$`. This is useful for LaTeX output or with HTML MathJax `options(tinytable_html_mathjax=TRUE)`.
@@ -125,13 +136,15 @@ format_tt <- function(
     fn = get_option("tinytable_format_fn", default = NULL),
     sprintf = get_option("tinytable_format_sprintf", default = NULL),
     linebreak = get_option("tinytable_format_linebreak", default = NULL),
-    output = get_option("tinytable_format_output", default = NULL)) {
+    output = get_option("tinytable_format_output", default = NULL),
+    num_zero_leading = get_option("tinytable_format_num_zero_leading", default = TRUE)) {
   assert_integerish(digits, len = 1, null.ok = TRUE)
   assert_choice(
     num_fmt,
-    c("significant", "significant_cell", "decimal", "scientific")
+    c("significant", "significant_cell", "decimal", "scientific", "engineering")
   )
   assert_flag(num_zero)
+  assert_flag(num_zero_leading)
   assert_flag(num_suffix)
   assert_string(num_mark_big)
   assert_string(num_mark_dec)
@@ -161,6 +174,7 @@ format_tt <- function(
     digits = digits,
     num_fmt = num_fmt,
     num_zero = num_zero,
+    num_zero_leading = num_zero_leading,
     num_suffix = num_suffix,
     num_mark_big = num_mark_big,
     num_mark_dec = num_mark_dec,
@@ -211,7 +225,8 @@ format_tt_lazy <- function(
     quarto,
     other,
     linebreak,
-    output) {
+    output,
+    num_zero_leading = TRUE) {
   # Row indices derived from an NSE predicate were computed eagerly in
   # format_tt() against the pre-group data rows. Although the @lazy_format
   # loop runs before rbind_body_groupi(), apply_format() interprets numeric
@@ -222,12 +237,9 @@ format_tt_lazy <- function(
     i <- nse_remap_i(i, x)
   }
 
-  if (inherits(x, "tbl_df")) {
-    assert_dependency("tibble")
-    x_is_tibble <- TRUE
+  x_is_tibble <- inherits(x, "tbl_df")
+  if (x_is_tibble) {
     x <- as.data.frame(x, check.names = FALSE)
-  } else {
-    x_is_tibble <- FALSE
   }
 
   # important for tabulator
@@ -306,11 +318,13 @@ format_tt_lazy <- function(
     j = j,
     components = components_cells,
     format_fn = format_vector_numeric,
+    output_format = output_format,
     num_suffix = num_suffix,
     digits = digits,
     num_mark_big = num_mark_big,
     num_mark_dec = num_mark_dec,
     num_zero = num_zero,
+    num_zero_leading = num_zero_leading,
     num_fmt = num_fmt,
     inherit_class = is.numeric
   )
@@ -468,8 +482,8 @@ format_tt_lazy <- function(
     x <- x[[1]]
   }
 
-  if (!inherits(x, "tinytable") && x_is_tibble) {
-    x <- tibble::as_tibble(x)
+  if (x_is_tibble) {
+    class(x) <- c("tbl_df", "tbl", "data.frame")
   }
 
   return(x)

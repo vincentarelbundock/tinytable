@@ -100,7 +100,8 @@ subset.tinytable <- function(x, subset, select, drop = FALSE, ...) {
   # Update dimensions and names
   x@nrow <- nrow(x@data_body) + nrow(x@group_data_i)
   x@ncol <- new_ncol
-  x@names <- names(x@data_body)
+  # Display labels can differ from the underlying data names.
+  if (length(x@names)) x@names <- x@names[kept]
 
   # Update width_cols to match new column count
   if (length(x@width_cols) > 0) {
