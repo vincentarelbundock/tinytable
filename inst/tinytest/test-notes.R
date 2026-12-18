@@ -26,8 +26,9 @@ for (n in list(notes, append(notes, list(a = "labelled"), after = 2))) {
   tab <- tt(data.frame(x = 1:3, y = c("A", "B", "C")), notes = n)
   out <- save_tt(tab, "latex")
   lines <- strsplit(out, "\n", fixed = TRUE)[[1]]
-  expect_identical(lines[lines %in% expected], expected)
+  keys <- expected
   if (!is.null(names(n))) {
-    expect_true("note{a}={labelled}," %in% lines)
+    keys <- append(keys, "note{a}={labelled},", after = 2)
   }
+  expect_identical(grep("^note\\{", lines, value = TRUE), keys)
 }

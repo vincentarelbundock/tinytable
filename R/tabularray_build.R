@@ -82,20 +82,9 @@ setMethod(
       }
       # Empty groups give unlabelled notes distinct, invisible identifiers.
       # Spaces cannot distinguish them because TeX collapses repeated spaces.
-      if (is.null(names(x@notes))) {
-        lab <- sapply(seq_along(x@notes), function(k) strrep("{}", k - 1))
-      } else {
-        lab <- NULL
-        pad <- 0
-        for (i in seq_along(x@notes)) {
-          if (names(x@notes)[i] == "") {
-            lab[i] <- strrep("{}", pad)
-            pad <- pad + 1
-          } else {
-            lab[i] <- names(x@notes)[i]
-          }
-        }
-      }
+      lab <- names(x@notes) %||% character(length(x@notes))
+      unlabelled <- which(lab == "")
+      lab[unlabelled] <- strrep("{}", seq_along(unlabelled) - 1L)
       notes <- sapply(x@notes, function(n) if (is.list(n)) n$text else n)
       for (k in seq_along(notes)) {
         spec <- sprintf("note{%s}={%s}", lab[k], notes[k])
