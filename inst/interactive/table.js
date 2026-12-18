@@ -77,6 +77,8 @@
   let matching = [];
   let printing = false;
   let page = 0;
+  // Keep intrinsic column widths stable when a page contains shorter values.
+  let initialWidths = [];
   let search, selectAll, clearSelection;
 
   function canMove(from, to) {
@@ -400,7 +402,7 @@
       if (state.widths[j]) h.style.width = h.style.minWidth = state.widths[j] + "px";
       else {
         h.style.removeProperty("width");
-        h.style.removeProperty("min-width");
+        h.style.minWidth = initialWidths[j] ? initialWidths[j] + "px" : "";
       }
       header.append(h);
       for (const row of rows) {
@@ -575,6 +577,10 @@
   });
   window.addEventListener("beforeprint", () => { printing = true; render(); });
   window.addEventListener("afterprint", () => { printing = false; render(); });
+  if (options.sizes.length && table.style.width === "auto") {
+    initialWidths = headers.map(h => h.getBoundingClientRect().width);
+    headers.forEach(h => { h.style.boxSizing = "border-box"; });
+  }
   layout();
   update();
 })

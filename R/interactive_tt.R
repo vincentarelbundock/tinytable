@@ -86,7 +86,7 @@ interactive_tt <- function(x, sort = TRUE, search = TRUE, filter = FALSE,
       assert_choice(kind, c("text", "select", "range", "date", "datetime", "boolean"))
     }
   }
-  x@html_interactive <- list(
+  opt <- list(
     sort = sort, search = search, filter = filter, pagination = pagination,
     csv = "csv" %in% export, clipboard = "clipboard" %in% export,
     reset = reset, resize = resize, reorder = reorder, hide = hide,
@@ -95,7 +95,6 @@ interactive_tt <- function(x, sort = TRUE, search = TRUE, filter = FALSE,
 
   # Resolve selectors now so renaming or subsetting cannot silently transfer
   # permission to publish raw data to a different column.
-  opt <- x@html_interactive
   columns <- seq_len(ncol(x))
   enabled <- function(arg) {
     if (is.logical(arg)) {
@@ -136,6 +135,7 @@ interactive_spans <- function(x, selection) {
     if (!length(pos)) next
     # Disjoint selections are separate even if sorting closes a gap.
     runs <- cumsum(c(TRUE, diff(pos) != 1L))
+    if (inherits(v, "integer64")) v <- as.character(v)
     id[pos] <- max(c(0, id), na.rm = TRUE) +
       match(v[pos], unique(v[pos])) + (runs - 1) * length(v)
     keys[[j]] <- id
@@ -163,7 +163,7 @@ interactive_raw <- function(v) {
     format(v, "%Y-%m-%dT%H:%M:%OS6", tz = "UTC")
   } else if (is.double(v) && !is.object(v)) {
     # Shortest ordinary R display when it round trips, otherwise retain precision.
-    txt <- as.character(v)
+    txt <- chartr(",", ".", as.character(v))
     more <- which(as.numeric(txt) != v)
     txt[more] <- sprintf("%.17g", v[more])
     txt
@@ -204,8 +204,8 @@ interactive_config <- function(x) {
     }
     if (!is.na(col$filter)) {
       col$missing <- interactive_array(which(is.na(v)))
-      if (col$filter %in% c("range", "date", "datetime", "boolean") && !opt$raw[j]) {
-        shown <- trimws(x@data_body[[j]][x@index_body])
+      if (col$filter %in% c("range", "date", "datetime", "boolean")) {
+        shown <- if (opt$raw[j]) interactive_raw(v) else trimws(x@data_body[[j]][x@index_body])
         valid <- switch(col$filter,
           range = grepl("^[+-]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][+-]?[0-9]+)?$", shown),
           date = grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", shown),
@@ -213,8 +213,8 @@ interactive_config <- function(x) {
           boolean = tolower(shown) %in% c("true", "false")
         )
         if (!all(valid | is.na(v))) {
-          stop("Cannot interpret displayed values for filter in column ", j,
-               ". Use a text filter or opt into `raw` for this column.", call. = FALSE)
+          stop("Cannot interpret values for filter in column ", j,
+               ". Check the filter type and the `raw` selector.", call. = FALSE)
         }
       }
     }

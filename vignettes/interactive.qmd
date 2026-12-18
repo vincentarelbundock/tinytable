@@ -5,6 +5,81 @@ library(tinytable)
 
 # Interactive tables
 
+## Standard HTML tables
+
+Add `interactive_tt()` to a table to let readers sort columns and search the
+displayed text. The table keeps its R formatting, cell styles, captions, and
+notes. The controls use the existing HTML table and run entirely in the
+browser. In other output formats the same pipeline produces a static table.
+
+```{r}
+tt(iris) |>
+  interactive_tt(filter = TRUE, pagination = c(10, 25, 50))
+```
+
+Click a column heading three times to see ascending, descending, and original
+order. Shift-click another heading to add a sort key. Filter buttons open
+controls appropriate to each column. Choices within one checklist are
+alternatives. Different column filters and the global search apply together.
+
+### Displayed and underlying values
+
+The two smallest values below both display as 0.05. Searching for `0.05`
+matches both rows. Sorting by p puts B before A because R supplies ordering
+ranks. In this example, `raw = "^p$"` also lets readers find B by searching
+for `0.049` or by setting an exclusive upper bound of 0.05.
+
+```{r}
+dat <- data.frame(id = c("A", "B", "C"), p = c(.051, .049, .20))
+
+tt(dat, caption = "Results") |>
+  format_tt(j = "p", digits = 2, num_fmt = "decimal", num_zero = TRUE) |>
+  style_tt(j = "p", bold = function(x) x < .05) |>
+  interactive_tt(filter = list(p = "range"), raw = "^p$")
+```
+
+**Check what you publish.** All rows are present in the HTML, even when
+hidden. With the default `raw = FALSE`, numeric and date filters use the
+displayed precision when they can interpret the values. Automatic filters
+fall back to text for custom displays such as currency. Sort ranks disclose
+relative order and ties. Filters can identify missing values and automatic
+row spans can reveal equality. Use `raw` only for columns whose original
+values you intend to share. A single string is a regular expression.
+
+### Browsing and exporting
+
+```{r}
+tt(mtcars, rownames = TRUE) |>
+  group_tt(j = list(Performance = 2:5, Other = 6:12)) |>
+  interactive_tt(
+    filter = list(cyl = "select", hp = "range"),
+    pagination = c(10, 20, 50),
+    export = TRUE,
+    select = "multiple",
+    resize = TRUE,
+    reorder = TRUE,
+    hide = 2:12,
+    sticky = TRUE,
+    height = "25rem"
+  )
+```
+
+Drag headers within a column group or focus one and press Alt with the left
+or right arrow. Use the arrow keys on a resize handle to change the width.
+CSV and Copy use displayed values in the current column order across all
+matching pages. Selecting rows limits export to matching selected rows.
+Copy requires clipboard access in the browser.
+
+Sorting preserves row groups. Each page repeats the appropriate group
+heading and recalculates `rowspan = "auto"`. Manual cell spans are unsupported.
+
+Use `persist = "my-results"` to remember filters, search terms, sorting,
+page size, and column settings in the reader's browser. Give each table its
+own identifier. Reset restores the initial view. For offline use, add
+`theme_html(portable = TRUE)` before saving an HTML file.
+
+## Tabulator
+
 ::: {.callout-warning}
 ## Experimental and Evolving Feature
 The Tabulator.js integration is experimental and the API may change in future versions. Please report any issues on [GitHub](https://github.com/vincentarelbundock/tinytable/issues).
@@ -47,7 +122,7 @@ tt(dat) |>
   print("html")
 ```
 
-To save the table to file, we can use the `save_tt()` function. One issue to consider, however, is that `tinytable` supports two types of HTML output: `tabulator` and `bootstrap`. To select the default HTML engine, users can call the `theme_html()` function:
+To save the table to file, we can use the `save_tt()` function. One issue to consider, however, is that `tinytable` supports three HTML engines: `tinytable`, `bootstrap`, and `tabulator`. To select the default HTML engine, users can call the `theme_html()` function:
 
 ```{r}
 #| eval: false
@@ -77,7 +152,7 @@ tab
 
 To apply a theme, call the `theme_html()` function. See `?theme_html` for a list of arguments that can be used to customize the number of pagination rows, behaviour of the search bar, and various other elements. Below, we supply a vector to control both the number of rows per page and the options available in the drop down menu that controls pagination. 
 
-We also set `search=TRUE` to include a filtering box. Try typing the letters "vir" in the search box to filter the `iris` dataset and find the Virginica flowers.
+We also set `tabulator_search = "top"` to include a filtering box. Try typing the letters "vir" in the search box to filter the `iris` dataset and find the Virginica flowers.
 
 ```{r}
 tt(iris) |> theme_html(
