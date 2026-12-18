@@ -1,0 +1,123 @@
+"""Exercise the actual controls of native interactive HTML tables."""
+
+
+def check_interactive(page, case, scripts):
+    def field(name):
+        return page.get_by_label(name, exact=True)
+
+    def click(name):
+        page.get_by_role("button", name=name, exact=True).click()
+
+    def ids():
+        return "".join(page.locator('tbody td[data-col="1"]').all_text_contents())
+
+    def escape():
+        page.keyboard.press("Escape")
+
+    if not scripts:
+        assert ids() == "ABCDEF"
+        assert page.get_by_role("searchbox").count() == 0
+        return
+
+    if case == "display":
+        field("Search table").fill("0.05")
+        assert ids() == "AB"
+        click("Clear search")
+        click("Sort by p")
+        assert ids() == "BACEFD"
+        bold = page.locator('tbody tr:first-child td[data-col="2"]')
+        assert bold.evaluate("c => getComputedStyle(c).fontWeight") == "700"
+        click("Sort by p")
+        assert ids() == "FCEABD"
+        click("Sort by p")
+        assert ids() == "ABCDEF"
+        click("Sort by team")
+        assert ids() == "CDEABF"
+        field("Sort by p").click(modifiers=["Shift"])
+        assert ids() == "CEDBAF"
+        return
+
+    if case == "grouped":
+        assert ids() == "FirstAB"
+        assert page.locator("tbody [rowspan='2']").count() == 1
+        click("Sort by p")
+        assert ids() == "FirstBA"
+        click("Next page")
+        assert ids() == "FirstCSecondE"
+        assert page.locator("tbody [rowspan='2']").count() == 0
+        field("Search table").fill("Jan")
+        assert ids() == "SecondEF"
+        return
+
+    if case == "both":
+        page.get_by_role("searchbox").first.fill("no matches")
+        assert page.locator("tbody").first.inner_text() == ""
+        assert "First" in page.locator("tbody").last.inner_text()
+        return
+
+    assert case == "full"
+    assert ids() == "AB"
+    click("Next page")
+    assert ids() == "CD"
+    field("Search table").fill("0.049")
+    assert ids() == "B"
+    click("Clear search")
+    panel = page.locator(".tt-panel:popover-open")
+    click("Filter p")
+    field("Maximum p").fill("0.05")
+    panel.get_by_label("Maximum comparison").select_option("strict")
+    assert ids() == "B"
+    escape()
+    click("Clear filter p")
+    click("Filter day")
+    field("Minimum day").fill("2026-01-01")
+    escape()
+    assert ids() == "DE"
+    click("Filter flag")
+    panel.get_by_label("Value").select_option("true")
+    assert ids() == "E"
+    escape()
+    click("Reset")
+    click("Filter team")
+    panel.get_by_text("X", exact=True).click()
+    escape()
+    click("Last page")
+    assert ids() == "F"
+    page.reload()
+    assert ids() == "AB"
+    click("Last page")
+    assert ids() == "F"
+    click("Reset")
+    page.evaluate("""() => document.addEventListener("tinytable:selection",
+        e => window.chosen = e.detail.rows)""")
+    field("Select row 2").click()
+    click("Next page")
+    field("Select row 3").click()
+    assert page.evaluate("window.chosen") == [2, 3]
+    click("Visible columns")
+    panel.get_by_text("day", exact=True).click()
+    escape()
+    assert page.locator("thead tr:first-child th").last.get_attribute("colspan") == "2"
+    page.locator('thead [data-row="0"][data-col="1"]').press("Alt+ArrowRight")
+    field("Resize p").press("ArrowRight")
+    # Exercise clipboard serialization without operating system permissions.
+    page.evaluate("""Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async text => { window.copied = text; } }
+    })""")
+    click("Copy to clipboard")
+    copied = page.evaluate("window.copied")
+    assert copied.splitlines() == ["p\tid\tteam\tflag", "0.05\tB\tX\tFALSE", "0.20\tC\tY\tTRUE"]
+    with page.expect_download() as download:
+        click("Download CSV")
+    assert download.value.path().read_bytes().decode() == copied.replace("\t", ",")
+    page.reload()
+    assert page.locator("thead tr:last-child th").first.get_attribute("data-col") == "2"
+    assert page.locator('thead [data-row="0"][data-col="2"]').evaluate("h => !!h.style.width")
+    assert not field("Select row 2").is_checked()
+    click("Reset")
+    page.locator(".tt-size").select_option("4")
+    assert ids() == "ABCD"
+    page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    assert ids() == "ABCDEF"
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    assert ids() == "ABCD"

@@ -429,6 +429,19 @@ plot_tt_lazy <- function(
 
   x@data_body <- out
 
+  if (is_html && length(x@html_interactive) && !is.null(data)) {
+    rows <- resolve_i_body(i)
+    for (k in seq_along(j)) {
+      key <- as.character(j[k])
+      score <- x@html_interactive$plots[[key]]
+      if (is.null(score)) score <- rep(NA_real_, nrow(x@data))
+      idx <- match(rows, x@index_body)
+      values <- vapply(data[(k - 1L) * length(rows) + seq_along(rows)], plot_data_rank, numeric(1))
+      score[idx[!is.na(idx)]] <- values[!is.na(idx)]
+      x@html_interactive$plots[[key]] <- score
+    }
+  }
+
   # Mark columns with HTML content for HTML formatter in Tabulator
   # For custom functions with PNG images, also add rank fields for sorting
   if (isTRUE(x@html_engine == "tabulator")) {

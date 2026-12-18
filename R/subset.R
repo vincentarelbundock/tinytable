@@ -62,6 +62,13 @@ subset.tinytable <- function(x, subset, select, drop = FALSE, ...) {
   x@data_body <- x@data_body[r, kept, drop = FALSE]
   x@data <- x@data[r, kept, drop = FALSE]
 
+  if (length(x@html_interactive)) {
+    for (name in c(interactive_selectors, "filter")) {
+      x@html_interactive[[name]] <- x@html_interactive[[name]][kept]
+    }
+  }
+  if (length(x@factor_levels)) x@factor_levels <- x@factor_levels[kept]
+
   # Subset row group data
   if (nrow(x@group_data_i) > 0) {
     x@group_data_i <- x@group_data_i[, kept, drop = FALSE]

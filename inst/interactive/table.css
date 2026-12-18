@@ -1,0 +1,71 @@
+.container.tt-interactive {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  --tt-ui-border: color-mix(in srgb, currentColor 25%, transparent);
+  --tt-ui-fill: color-mix(in srgb, currentColor 9%, transparent);
+}
+.tt-interactive .tt-frame { overflow: auto; }
+.tt-interactive .tt-page-scroll { overflow: visible; }
+.tt-interactive .tt-sticky { position: sticky; top: 0; z-index: 2; background: Canvas; color: CanvasText; }
+.tt-interactive .tt-bar, .tt-interactive .tt-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45em;
+  font-size: .9em;
+}
+.tt-interactive .tt-bar:not(:empty) { margin-block: .55em; }
+.tt-interactive .tt-bar [role=status] { margin-inline-end: auto; }
+.tt-interactive .tt-control {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: .22em .55em;
+  border: 1px solid var(--tt-ui-border);
+  border-radius: .32em;
+  max-width: 100%;
+}
+.tt-interactive .tt-control:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.tt-interactive button.tt-control, .tt-interactive .tt-sortable { cursor: pointer; }
+.tt-interactive button.tt-control:disabled { cursor: default; opacity: .4; }
+.tt-interactive button.tt-control:hover, .tt-interactive .tt-active,
+.tt-interactive .tt-selected { background-color: var(--tt-ui-fill); }
+.tt-interactive .tt-control[type=search] { width: min(15em, 70%); }
+.tt-interactive .tt-panel {
+  color-scheme: light dark;
+  background: Canvas;
+  color: CanvasText;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: min(24rem, 90vw);
+  max-height: min(24rem, 75vh);
+  overflow: auto;
+  border: 1px solid var(--tt-ui-border);
+  border-radius: .45rem;
+  padding: .85em;
+  box-shadow: 0 4px 20px #0002;
+}
+.tt-interactive .tt-panel:not(:popover-open), .tt-interactive [hidden] { display: none !important; }
+.tt-interactive .tt-panel label { display: flex; align-items: center; gap: .5em; margin: .5em 0; }
+.tt-interactive .tt-panel input { min-width: 0; }
+.tt-interactive .tt-panel select { margin-inline-start: auto; }
+.tt-interactive th:has(.tt-grip) { position: relative; }
+.tt-interactive th button.tt-control { border: 0; padding: .1em .23em; }
+.tt-interactive th .tt-grip {
+  position: absolute;
+  inset: 12% 0 12% auto;
+  width: .5em;
+  border-radius: 0;
+  border-right: 1px solid var(--tt-ui-border) !important;
+  cursor: col-resize;
+  touch-action: none;
+}
+.tt-interactive .tt-check { width: 1em; }
+@media print {
+  .tt-interactive .tt-bar, .tt-interactive .tt-control, .tt-interactive .tt-panel,
+  .tt-interactive .tt-check { display: none !important; }
+  .tt-interactive .tt-frame { max-height: none !important; overflow: visible; }
+  .tt-interactive .tt-sticky { position: static; }
+}

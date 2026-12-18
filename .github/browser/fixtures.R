@@ -56,3 +56,7 @@ writeLines(c(
   "```{=html}", save_tt(x, "html"), "```", "",
   "```{=html}", save_tt(variant, "html"), "```"
 ), file.path(out, "toggle.qmd"))
+
+# Native interactive tables, including two independent document fragments.
+options(knitr.in.progress = FALSE)
+source(".github/browser/interactive.R")

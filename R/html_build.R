@@ -129,6 +129,13 @@ setMethod(
       template,
       fixed = TRUE
     )
+    if (length(x@html_interactive)) {
+      cells <- x@style_other
+      manual <- cells$rowspan > 1 | cells$colspan > 1
+      if (any(manual & cells$i >= 0 & !cells$i %in% x@group_index_i, na.rm = TRUE)) {
+        stop("Interactive tables do not support manual cell spans. Use automatic row spans or group_tt().", call. = FALSE)
+      }
+    }
     styles <- html_cell_styles(x)
     template[grep("tinytable css entries after", template)] <- paste(styles$rules, collapse = "\n")
 

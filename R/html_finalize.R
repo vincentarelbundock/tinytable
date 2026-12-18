@@ -88,6 +88,7 @@ setMethod(
       }
     }
 
+    if (length(x@html_interactive)) out <- interactive_html(x, out)
     if (isTRUE(getOption("knitr.in.progress"))) {
       out <- html_fragment(out)
     } else {

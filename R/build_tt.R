@@ -95,6 +95,12 @@ build_tt <- function(x, output = NULL) {
     stop("Unsupported output format: '", output, "'. Supported formats are: html, latex, markdown, typst, docx, dataframe", call. = FALSE)
   )
 
+  if (output == "html" && length(x@html_interactive)) {
+    if (x@html_engine == "tabulator") {
+      stop("Use interactive_tt() with the standard or Bootstrap HTML engine.", call. = FALSE)
+    }
+    if (!length(x@names)) stop("Interactive tables require column headers.", call. = FALSE)
+  }
   x <- build_format(x, output)
 
   # insert group rows into body
