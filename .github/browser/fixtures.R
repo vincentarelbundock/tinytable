@@ -10,6 +10,10 @@ x <- tt(data.frame(Label = c("North", "", "South"), Value = 1:3)) |>
 save_tt(x, file.path(out, "linked.html"), overwrite = TRUE)
 save_tt(theme_html(x, portable = TRUE), file.path(out, "portable.html"), overwrite = TRUE)
 
+save_tt(theme_html(x, engine = "bootstrap", portable = TRUE), file.path(out, "bootstrap.html"), overwrite = TRUE)
+grid <- tt(data.frame(Active = c(TRUE, FALSE), Date = as.Date(c("2025-01-02", "2025-01-03"))))
+save_tt(theme_html(grid, engine = "tabulator", portable = TRUE), file.path(out, "tabulator.html"), overwrite = TRUE)
+
 # Exercise two fragments in a real Quarto document without requiring knitr.
 options(knitr.in.progress = TRUE)
 for (theme in c("flatly", "darkly")) {

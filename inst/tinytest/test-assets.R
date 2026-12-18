@@ -39,7 +39,30 @@ linked <- save_tt(tab, "html")
 expect_true(grepl(paste0(cdn, "tabulator_tinytable.min.css"), linked, fixed = TRUE))
 expect_true(grepl(paste0(cdn, "tinytable.js"), linked, fixed = TRUE))
 
-# Supply the third-party library locally to keep this test offline.
+expect_true(grepl("tabulator-tables@6.3.1/dist/js/", linked, fixed = TRUE))
+expect_true(grepl("luxon@3.7.2/", linked, fixed = TRUE))
+expect_false(grepl("fontawesome", linked, fixed = TRUE))
+bootstrap <- theme_html(x, engine = "bootstrap")
+linked <- save_tt(bootstrap, "html")
+expect_equal(lengths(regmatches(linked, gregexpr("bootstrap@5.3.8/", linked, fixed = TRUE))), 2L)
+expect_false(grepl("bootstrap@5.3.2", linked, fixed = TRUE))
+
+# Seed the session cache so package tests never fetch third-party resources.
+ns <- asNamespace("tinytable")
+cache <- get("html_dependency_cache", ns)
+urls <- vapply(names(get("html_dependency_md5", ns)), get("html_dependency_url", ns), character(1))
+previous <- as.list(cache)
+for (file in names(urls)) cache[[urls[[file]]]] <- paste("/* fixture", file, "*/")
+inline <- save_tt(theme_html(bootstrap, portable = TRUE), "html")
+expect_false(grepl("cdn.jsdelivr.net", inline, fixed = TRUE))
+expect_true(grepl("fixture bootstrap.min.css", inline, fixed = TRUE))
+expect_true(grepl("fixture bootstrap.bundle.min.js", inline, fixed = TRUE))
+old <- options(knitr.in.progress = TRUE)
+fragment <- save_tt(theme_html(bootstrap, portable = TRUE), "html")
+options(old)
+expect_false(grepl("fixture bootstrap", fragment, fixed = TRUE))
+
+# A local override takes precedence over cached JavaScript.
 js <- tempfile(fileext = ".js")
 writeLines("// Tabulator fixture", js)
 old <- options(tinytable_tabulator_js_path = js)
@@ -49,3 +72,27 @@ unlink(js)
 expect_false(grepl("vincentarelbundock/tinytable@", inline, fixed = TRUE))
 expect_true(grepl(installed("tabulator_tinytable.min.css"), inline, fixed = TRUE))
 expect_true(grepl(installed("tinytable.js"), inline, fixed = TRUE))
+expect_true(grepl("// Tabulator fixture", inline, fixed = TRUE))
+expect_true(grepl("fixture luxon.min.js", inline, fixed = TRUE))
+expect_true(grepl("fixture tabulator.min.css", inline, fixed = TRUE))
+expect_false(grepl("cdn.jsdelivr.net", inline, fixed = TRUE))
+for (theme in c("tabulator", "simple", "bootstrap3", "midnight")) {
+  inline <- save_tt(theme_html(tab, portable = TRUE, tabulator_stylesheet = theme), "html")
+  expect_false(grepl("cdn.jsdelivr.net", inline, fixed = TRUE))
+  expect_true(grepl("fixture tabulator.min.js", inline, fixed = TRUE))
+  if (theme != "tabulator") {
+    expect_true(grepl(paste0("fixture tabulator_", theme, ".min.css"), inline, fixed = TRUE))
+  }
+}
+custom <- "https://example.org/custom.css"
+inline <- save_tt(theme_html(tab, portable = TRUE, tabulator_stylesheet = custom), "html")
+expect_true(grepl(custom, inline, fixed = TRUE))
+old <- options(tinytable_tabulator_js_url = "")
+expect_warning(save_tt(theme_html(tab, portable = TRUE), "html"), "Could not embed tabulator")
+options(old)
+for (url in urls) cache[[url]] <- previous[[url]]
+
+old <- options(tinytable_html_mathjax = TRUE)
+expect_warning(save_tt(theme_html(x, portable = TRUE), "html"), "MathJax requires network")
+expect_true(grepl("mathjax@4.1.3/", save_tt(x, "html"), fixed = TRUE))
+options(old)
