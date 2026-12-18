@@ -51,7 +51,7 @@ format_vector_numeric <- function(
   }
   if (is.character(out)) {
     out <- trimws(out)
-    if (!num_zero_leading && num_fmt != "scientific") {
+    if (!num_zero_leading) {
       # Check the displayed digits so rounding to zero or one keeps the integer part.
       fraction <- startsWith(out, paste0("0", num_mark_dec)) |
         startsWith(out, paste0("-0", num_mark_dec))
@@ -98,29 +98,26 @@ format_engineering <- function(vec, digits, num_zero, num_mark_dec) {
 
   x <- as.numeric(vec[finite])
   x[x == 0] <- 0 # normalize negative zero
-  # Scale very small values first: 10^-324 would underflow to zero.
-  tiny <- abs(x) < 1e-306 & x != 0
-  x[tiny] <- x[tiny] * 1e300
+  # Find the decimal exponent without scaling the double. Round the original
+  # value once, keeping enough digits to shift the decimal point by 0, 1 or 2.
+  exponent <- as.integer(sub(".*e", "", sprintf("%.16e", x)))
+  sci <- sprintf("%.*e", digits + exponent %% 3L, x)
 
-  # Compare directly with powers of 1000 to avoid log10 rounding at boundaries.
-  powers <- seq(-306, 306, by = 3)
-  # Only zero falls below the first interval and gets exponent zero.
-  exponent <- c(0, powers)[1L + findInterval(abs(x), 10^powers)]
-  mantissa <- formatC(
-    x / 10^exponent,
-    format = "f",
-    digits = digits,
-    width = 1,
-    drop0trailing = !num_zero,
-    decimal.mark = num_mark_dec
+  # Rounding can change the exponent, e.g. 999.999 becomes 1.00e+03.
+  exponent <- as.integer(sub(".*e", "", sci))
+  shift <- exponent %% 3L
+  significant <- gsub("[^0-9]", "", sub("e.*", "", sci))
+  # A carry from 9 to 10 or 99 to 100 needs an extra trailing zero.
+  significant <- paste0(significant, "0")
+  mantissa <- paste0(
+    ifelse(startsWith(sci, "-"), "-", ""),
+    substr(significant, 1L, shift + 1L),
+    if (digits > 0) paste0(".", substr(significant, shift + 2L, shift + 1L + digits))
   )
-  exponent[tiny] <- exponent[tiny] - 300
-
-  # Carry only when the displayed mantissa actually rounds to 1000.
-  carry <- grepl("^-?1000", mantissa)
-  mantissa[carry] <- sub("1000", "1", mantissa[carry], fixed = TRUE)
-  exponent[carry] <- exponent[carry] + 3
-  out[finite] <- paste0(mantissa, sprintf("e%+03d", exponent))
+  mantissa <- prettyNum(
+    mantissa, drop0trailing = !num_zero, decimal.mark = num_mark_dec, input.d.mark = "."
+  )
+  out[finite] <- paste0(mantissa, sprintf("e%+03d", exponent - shift))
   out
 }
 

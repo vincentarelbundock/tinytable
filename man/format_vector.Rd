@@ -39,13 +39,14 @@ format_vector(
 \item \code{num_fmt = "decimal"}: \code{digits} is the number of decimal places (digits after the decimal point) for all values.
 \item \code{num_fmt = "scientific"}: \code{digits} is the number of decimal places in the mantissa of scientific notation (e.g., \code{digits = 2} gives \code{1.23e+04}).
 \item \code{num_fmt = "engineering"}: \code{digits} sets the decimal places in the mantissa.
-The exponent is a multiple of three, so \code{12000} prints as \code{12.00e+03}
-with \code{digits = 2} and \code{num_zero = TRUE}.
+The exponent is a multiple of three, so with \code{digits = 2}, \code{12000} prints
+as \code{12e+03} by default or \code{12.00e+03} with \code{num_zero = TRUE}.
 }}
 
 \item{num_fmt}{The format for numeric values; one of 'significant', 'significant_cell', 'decimal', 'scientific', or 'engineering'. See the \code{digits} argument for details on how each format interprets the \code{digits} value.}
 
-\item{num_zero}{Logical; if TRUE, trailing zeros are kept in "decimal" format (but not in "significant" format).}
+\item{num_zero}{Logical. Set to \code{TRUE} to keep trailing zeros in \code{"decimal"} and
+\code{"engineering"} formats. The default is \code{FALSE}.}
 
 \item{num_suffix}{Logical; if TRUE display short numbers with \code{digits} significant digits and K (thousands), M (millions), B (billions), or T (trillions) suffixes. This takes precedence over \code{num_fmt}.}
 
@@ -89,8 +90,8 @@ with \code{digits = 2} and \code{num_zero = TRUE}.
 
 \item{num_zero_leading}{Logical. When \code{digits} is set, use \code{FALSE} to display
 fractions such as \code{0.35} and \code{-0.35} as \code{.35} and \code{-.35}. Values rounded to
-zero keep their leading zero. Scientific notation and the Tabulator HTML
-engine are unaffected.
+zero keep their leading zero. Scientific and engineering notation
+and the Tabulator HTML engine are unaffected.
 In LaTeX, \code{style_tt(align = "d")} uses siunitx, which restores the leading
 zero by default. Add \code{print-zero-integer=false} to the format string in
 \code{options(tinytable_siunitx_table_format = ...)} to omit it even for zero.}

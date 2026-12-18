@@ -40,3 +40,12 @@ check_engineering(
   c("4.94e-324", "179.77e+306")
 )
 check_engineering(c(12000, 1e6), c("12K", "1M"), num_suffix = TRUE, num_zero = FALSE)
+
+# Round ties before moving the decimal point.
+check_engineering(c(1015, 6935, -1015), c("1.02e+03", "6.94e+03", "-1.02e+03"))
+check_engineering(c(9.999, 99.999), c("10.00e+00", "100.00e+00"))
+check_engineering(c(1000, 12000, 1500000), c("1e+03", "12e+03", "1.5e+06"), num_zero = FALSE)
+expect_identical(
+  format_vector(0.5, digits = 2, num_suffix = TRUE, num_fmt = "scientific", num_zero_leading = FALSE),
+  ".5"
+)

@@ -19,14 +19,15 @@
 #'   - `num_fmt = "decimal"`: `digits` is the number of decimal places (digits after the decimal point) for all values.
 #'   - `num_fmt = "scientific"`: `digits` is the number of decimal places in the mantissa of scientific notation (e.g., `digits = 2` gives `1.23e+04`).
 #'   - `num_fmt = "engineering"`: `digits` sets the decimal places in the mantissa.
-#'     The exponent is a multiple of three, so `12000` prints as `12.00e+03`
-#'     with `digits = 2` and `num_zero = TRUE`.
+#'     The exponent is a multiple of three, so with `digits = 2`, `12000` prints
+#'     as `12e+03` by default or `12.00e+03` with `num_zero = TRUE`.
 #' @param num_fmt The format for numeric values; one of 'significant', 'significant_cell', 'decimal', 'scientific', or 'engineering'. See the `digits` argument for details on how each format interprets the `digits` value.
-#' @param num_zero Logical; if TRUE, trailing zeros are kept in "decimal" format (but not in "significant" format).
+#' @param num_zero Logical. Set to `TRUE` to keep trailing zeros in `"decimal"` and
+#'   `"engineering"` formats. The default is `FALSE`.
 #' @param num_zero_leading Logical. When `digits` is set, use `FALSE` to display
 #'   fractions such as `0.35` and `-0.35` as `.35` and `-.35`. Values rounded to
-#'   zero keep their leading zero. Scientific notation and the Tabulator HTML
-#'   engine are unaffected.
+#'   zero keep their leading zero. Scientific and engineering notation
+#'   and the Tabulator HTML engine are unaffected.
 #'   In LaTeX, `style_tt(align = "d")` uses siunitx, which restores the leading
 #'   zero by default. Add `print-zero-integer=false` to the format string in
 #'   `options(tinytable_siunitx_table_format = ...)` to omit it even for zero.
