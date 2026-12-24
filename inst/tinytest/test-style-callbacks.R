@@ -16,7 +16,8 @@ expect_equal(s$fontsize[s$i > 0], rep(1.2, 3))
 expect_true(is.na(s$bold[s$i == 0]))
 
 # Preserve types, selected order, duplicate indices and literal recycling.
-dat <- data.frame(a = 1:3, b = as.Date("2026-01-01") + 1:3)
+# Unlikely name: `i = callback_num > 1` below finds a global variable before the column.
+dat <- data.frame(callback_num = 1:3, b = as.Date("2026-01-01") + 1:3)
 seen <- new.env()
 record <- function(x) {
   seen$values <- c(seen$values, list(x))
@@ -26,21 +27,21 @@ tab <- tt(dat) |>
   style_tt(i = c(3, 1, 3), j = c(2, 1), italic = record, color = letters[1:6])
 expect_true(is.null(seen$values))
 s <- build_tt(tab, "html")@style
-expect_identical(seen$values, list(dat$b[c(3, 1, 3)], dat$a[c(3, 1, 3)]))
+expect_identical(seen$values, list(dat$b[c(3, 1, 3)], dat$callback_num[c(3, 1, 3)]))
 expect_equal(s$color[!is.na(s$color)], letters[1:6])
 
 seen$values <- NULL
 mask <- matrix(c(TRUE, FALSE, TRUE, FALSE, TRUE, FALSE), 3)
 tab <- style_tt(tt(dat), i = mask, underline = record)
 s <- build_tt(tab, "html")@style
-expect_identical(seen$values, list(dat$a[c(1, 3)], dat$b[2]))
+expect_identical(seen$values, list(dat$callback_num[c(1, 3)], dat$b[2]))
 expect_equal(s$i[which(s$underline)], c(1, 3, 2))
 
 seen$values <- NULL
 tab <- tt(dat, caption = "Title", notes = "Note") |>
   group_tt(i = list(A = 1, B = 3)) |>
   style_tt(i = c(5, 4, 2, 0), j = 1, strikeout = record) |>
-  style_tt(i = a > 1, j = 1, smallcap = record) |>
+  style_tt(i = callback_num > 1, j = 1, smallcap = record) |>
   style_tt(i = "caption", bold = record) |>
   style_tt(i = "notes", italic = record) |>
   style_tt(i = "groupi", color = record) |>

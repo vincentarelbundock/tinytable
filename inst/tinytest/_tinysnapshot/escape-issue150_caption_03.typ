@@ -51,8 +51,8 @@ block[ // start block
   #let tinytable-spans = ()
 
   #context layout(size => {
-    let tinytable-measure = cell => measure(grid(columns: 1, inset: 5pt, cell)).width
-    let tinytable-naturals = tinytable-coldata.map(col => measure(grid(columns: 1, inset: 5pt, ..col)).width)
+    let tinytable-measure = cell => measure(grid(columns: 1, inset: table.inset, cell)).width
+    let tinytable-naturals = tinytable-coldata.map(col => measure(grid(columns: 1, inset: table.inset, ..col)).width)
     for (a, b, cell) in tinytable-spans {
       let w = tinytable-measure(cell)
       let cur = tinytable-naturals.slice(a, b).sum()
