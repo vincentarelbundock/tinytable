@@ -407,7 +407,7 @@ expect_false(grepl("[Old]", coldata, fixed = TRUE))
 # ...but as spans covering all columns
 expect_true(grepl("#let tinytable-spans = ((0, 2, [New rules]), (0, 2, [Old]),)", out, fixed = TRUE))
 # indented cells are measured with their indent
-expect_true(grepl("([Yr], pad(left: 2em)[2025], pad(left: 2em)[2026], pad(left: 2em)[2024],),", out, fixed = TRUE))
+expect_true(grepl("([Yr], pad(left: 2em, [2025]), pad(left: 2em, [2026]), pad(left: 2em, [2024]),),", out, fixed = TRUE))
 expect_true(grepl("([N], [1], [2], [3],),", out, fixed = TRUE))
 # matrix-inserted group rows hold per-column content and are still measured
 tab <- tt(dat695, notes = "n") |>
@@ -418,7 +418,7 @@ expect_true(grepl("#let tinytable-spans = ()", out, fixed = TRUE))
 # column-wide indent is measured; a later indent = 0 overrides an earlier one
 tab <- tt(data.frame(a = c(1000, 2)), notes = "n") |> style_tt(j = 1, indent = 2)
 out <- build_tt(tab, "typst")@table_string
-expect_true(grepl("(pad(left: 2em)[a], pad(left: 2em)[1000], pad(left: 2em)[2],),", out, fixed = TRUE))
+expect_true(grepl("(pad(left: 2em, [a]), pad(left: 2em, [1000]), pad(left: 2em, [2]),),", out, fixed = TRUE))
 tab <- tt(data.frame(a = c(1000, 2)), notes = "n") |>
   style_tt(i = 1, j = 1, indent = 20) |>
   style_tt(i = 1, j = 1, indent = 0)
@@ -428,7 +428,7 @@ expect_true(grepl("([a], [1000], [2],),", out, fixed = TRUE))
 out <- build_tt(tt(data.frame(a = 1, b = 2), theme = "empty", notes = "n"), "typst")@table_string
 expect_true(grepl("([a], [1],),", out, fixed = TRUE))
 
-# Issue #744: with notes, column widths assumed a 5pt inset.
+# Issue #744: with notes, column widths assumed a 5pt inset and ignored styles.
 dat744 <- data.frame(city = c("Oslo", "Trondheim"), count = c(12L, 401L))
 tab <- tt(dat744, notes = "n")
 out <- build_tt(tab, "typst")@table_string
@@ -436,3 +436,28 @@ expect_true(grepl("inset: table.inset, cell", out, fixed = TRUE))
 expect_true(grepl("inset: table.inset, ..col", out, fixed = TRUE))
 expect_false(grepl("inset: 5pt", out, fixed = TRUE))
 expect_true(grepl("([city], [Oslo], [Trondheim],),", out, fixed = TRUE))
+# styles that change the width of text are measured, including in headers
+tab <- tt(dat744, notes = "n") |>
+  style_tt(i = 0, j = 1, italic = TRUE) |>
+  style_tt(i = 1, j = 1, monospace = TRUE) |>
+  style_tt(i = 2, j = 1, bold = TRUE, fontsize = 1.5, indent = 1) |>
+  style_tt(i = 2, j = 2, smallcap = TRUE)
+out <- build_tt(tab, "typst")@table_string
+expect_true(grepl(
+  "(emph([city]), math.mono([Oslo]), strong(pad(left: 1em, text(size: 1.5em, [Trondheim]))),),",
+  out,
+  fixed = TRUE
+))
+expect_true(grepl("([count], [12], smallcaps([401]),),", out, fixed = TRUE))
+# later calls win, and styles without effect on width are not measured
+tab <- tt(dat744, notes = "n") |>
+  style_tt(j = 1, bold = TRUE, color = "red") |>
+  style_tt(j = 1, bold = FALSE)
+out <- build_tt(tab, "typst")@table_string
+expect_true(grepl("([city], [Oslo], [Trondheim],),", out, fixed = TRUE))
+# styled spanning cells
+tab <- tt(dat744, notes = "n") |>
+  group_tt(i = list("Group" = 1)) |>
+  style_tt(i = "groupi", bold = TRUE)
+out <- build_tt(tab, "typst")@table_string
+expect_true(grepl("((0, 2, strong([Group])),)", out, fixed = TRUE))

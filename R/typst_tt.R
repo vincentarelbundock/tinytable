@@ -325,8 +325,9 @@ typst_widths <- function(x, out) {
 #
 # Returns a list with
 # - `cells`: character matrix (header row + body rows) of Typst content
-#   expressions, with each cell's `indent` applied as `pad()`, because the
-#   `show table.cell` rule that normally adds it is bypassed by the measurement.
+#   expressions, wrapped in the cell styles that affect width, because the
+#   `show table.cell` rule that normally adds them is bypassed by the
+#   measurement (#744).
 # - `skip`: logical matrix flagging cells that must not set a single column's
 #   width: cells spanning several columns and cells hidden under a span.
 # - `spans`: Typst `(start, end, content)` triples for multi-column cells.
@@ -353,18 +354,33 @@ typst_measure_cells <- function(x) {
     row_of(sty$i) <= nr & sty$j >= 1 & sty$j <= nc
   sty <- sty[ok, , drop = FALSE]
 
-  if ("indent" %in% names(sty)) {
-    ind <- sty[!is.na(sty$indent) & sty$indent > 0, , drop = FALSE]
-    ind <- ind[!duplicated(ind[, c("i", "j")], fromLast = TRUE), , drop = FALSE]
-    if (nrow(ind) > 0) {
-      idx <- cbind(row_of(ind$i), ind$j)
-      cells[idx] <- sprintf(
-        "pad(left: %s)%s",
-        vapply(ind$indent, format_markup_unit, character(1), "em"),
-        cells[idx]
-      )
+  # Same nesting order as the `show table.cell` rule in templates/typst.typ
+  wrap <- function(cells, prop, fmt, unit = FALSE) {
+    val <- sty[[prop]]
+    if (is.null(val)) {
+      return(cells)
     }
+    # `fontsize` can be smaller than 1, but 0 and FALSE mean "not styled"
+    keep <- which(!is.na(val) & val > 0)
+    keep <- keep[!duplicated(sty[keep, c("i", "j")], fromLast = TRUE)]
+    if (length(keep) == 0) {
+      return(cells)
+    }
+    idx <- cbind(row_of(sty$i[keep]), sty$j[keep])
+    if (unit) {
+      val <- vapply(val[keep], format_markup_unit, character(1), "em")
+      cells[idx] <- sprintf(fmt, val, cells[idx])
+    } else {
+      cells[idx] <- sprintf(fmt, cells[idx])
+    }
+    cells
   }
+  cells <- wrap(cells, "fontsize", "text(size: %s, %s)", unit = TRUE)
+  cells <- wrap(cells, "indent", "pad(left: %s, %s)", unit = TRUE)
+  cells <- wrap(cells, "italic", "emph(%s)")
+  cells <- wrap(cells, "bold", "strong(%s)")
+  cells <- wrap(cells, "monospace", "math.mono(%s)")
+  cells <- wrap(cells, "smallcap", "smallcaps(%s)")
 
   spans <- character(0)
   cs <- if ("colspan" %in% names(sty)) sty$colspan else rep(NA, nrow(sty))

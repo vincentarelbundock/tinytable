@@ -42,11 +42,11 @@ block[ // start block
 
   // tinytable align-figure before
   #let tinytable-coldata = (
-    ([Sepal.Length], [5.1], [4.9], [4.7], [4.6], [5.0], [5.4],),
-    ([Sepal.Width], [3.5], [3.0], [3.2], [3.1], [3.6], [3.9],),
-    ([Petal.Length], [1.4], [1.4], [1.3], [1.5], [1.4], [1.7],),
-    ([Petal.Width], [0.2], [0.2], [0.2], [0.2], [0.2], [0.4],),
-    ([Species], [setosa], [setosa], [setosa], [setosa], [setosa], [setosa],),
+    (smallcaps([Sepal.Length]), [5.1], [4.9], [4.7], [4.6], [5.0], [5.4],),
+    (smallcaps([Sepal.Width]), [3.5], [3.0], [3.2], [3.1], [3.6], [3.9],),
+    (smallcaps([Petal.Length]), [1.4], [1.4], [1.3], [1.5], [1.4], [1.7],),
+    (smallcaps([Petal.Width]), [0.2], [0.2], [0.2], [0.2], [0.2], [0.4],),
+    (smallcaps([Species]), smallcaps([setosa]), smallcaps([setosa]), smallcaps([setosa]), [setosa], [setosa], [setosa],),
   )
 
   #let tinytable-spans = ()
