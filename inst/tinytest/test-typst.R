@@ -427,3 +427,12 @@ expect_true(grepl("([a], [1000], [2],),", out, fixed = TRUE))
 # empty theme (no styles at all) with notes does not error
 out <- build_tt(tt(data.frame(a = 1, b = 2), theme = "empty", notes = "n"), "typst")@table_string
 expect_true(grepl("([a], [1],),", out, fixed = TRUE))
+
+# Issue #744: with notes, column widths assumed a 5pt inset.
+dat744 <- data.frame(city = c("Oslo", "Trondheim"), count = c(12L, 401L))
+tab <- tt(dat744, notes = "n")
+out <- build_tt(tab, "typst")@table_string
+expect_true(grepl("inset: table.inset, cell", out, fixed = TRUE))
+expect_true(grepl("inset: table.inset, ..col", out, fixed = TRUE))
+expect_false(grepl("inset: 5pt", out, fixed = TRUE))
+expect_true(grepl("([city], [Oslo], [Trondheim],),", out, fixed = TRUE))

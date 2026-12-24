@@ -1,5 +1,11 @@
 # News
 
+## Development version
+
+Typst:
+
+* Tables with `notes` no longer wrap or hyphenate the widest cell of a column when the document changes the table inset (as Quarto does) (#744).
+
 ## 0.20.0
 
 New:

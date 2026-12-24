@@ -281,6 +281,7 @@ typst_widths <- function(x, out) {
   spans <- sprintf("  #let tinytable-spans = (%s)\n", spans)
 
   # `grid` with the same inset as `table` measures the same natural width,
+  # including when the document changes it (Quarto uses 6pt instead of 5pt, #744),
   # but is immune to the `show table.cell` styling rule, whose styles are
   # keyed by cell position and would misapply in a single-column layout.
   # Spanning cells (e.g. `group_tt(i=)` labels) are measured separately: when
@@ -291,8 +292,8 @@ typst_widths <- function(x, out) {
       coldata,
       spans,
       "  #context layout(size => {",
-      "    let tinytable-measure = cell => measure(grid(columns: 1, inset: 5pt, cell)).width",
-      "    let tinytable-naturals = tinytable-coldata.map(col => measure(grid(columns: 1, inset: 5pt, ..col)).width)",
+      "    let tinytable-measure = cell => measure(grid(columns: 1, inset: table.inset, cell)).width",
+      "    let tinytable-naturals = tinytable-coldata.map(col => measure(grid(columns: 1, inset: table.inset, ..col)).width)",
       "    for (a, b, cell) in tinytable-spans {",
       "      let w = tinytable-measure(cell)",
       "      let cur = tinytable-naturals.slice(a, b).sum()",
